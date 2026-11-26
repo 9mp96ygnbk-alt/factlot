@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { describe, it } from "node:test";
 
 import {
@@ -32,8 +34,14 @@ import {
   type ListableKV,
 } from "./oauth.ts";
 import { unzip } from "@factlot/reports";
-import { currentExchangeCaller } from "@factlot/tools";
+import { createHandler } from "@factlot/server";
+import {
+  configureRegistryRunner,
+  currentExchangeCaller,
+  tools as catalog,
+} from "@factlot/tools";
 
+import { registryRunner } from "./registry.ts";
 import { handle } from "./router.ts";
 import type { Env, Fetcher, RateLimit } from "./types.ts";
 
@@ -2299,5 +2307,150 @@ describe("answers that find nothing, through OAuth: the hourly guard's meter", (
     await search(e, key);
     assert.equal(await tally(e, "sub:sub_1", 600), 2);
     assert.equal((await e.METER.quota("sub:sub_1", "month", 5000)).used, 0);
+  });
+});
+
+describe("tools/list on the hosted /mcp (the real inner server)", () => {
+  async function realInner() {
+    const handler = createHandler({
+      maxBodyBytes: 1024 * 1024,
+      trustProxy: true,
+      hosted: true,
+      logSink: () => {},
+    });
+    const server = createServer((req, res) => void handler(req, res));
+    await new Promise<void>((res) => server.listen(0, "127.0.0.1", res));
+    const { port } = server.address() as AddressInfo;
+    const api: Fetcher = {
+      fetch: async (r: Request) => {
+        const u = new URL(r.url);
+        const headers = new Headers(r.headers);
+        headers.delete("host");
+        headers.delete("content-length");
+        return fetch(`http://127.0.0.1:${port}${u.pathname}${u.search}`, {
+          method: r.method,
+          headers,
+          body: r.method === "GET" ? undefined : await r.text(),
+        });
+      },
+    };
+    return { api, close: () => server.close() };
+  }
+  type Listed = {
+    name: string;
+    title?: string;
+    description?: string;
+    inputSchema?: { type?: string };
+    annotations?: Record<string, unknown>;
+  };
+
+  async function lists() {
+    const inner2 = await realInner();
+    configureRegistryRunner(
+      registryRunner({
+        fetch: async () =>
+          new Response(JSON.stringify({ ok: true, result: {} })),
+      }),
+    );
+    try {
+      const e = env({ GATING_ENABLED: "true", ANTHROPIC_API_KEY: "x" });
+      const free = (await connect(e, { decision: "free" })).tokens.access_token;
+      const { key } = await issue(e);
+      const paid = (await connect(e, { decision: "key", key })).tokens
+        .access_token;
+      const get = async (bearer: string) => {
+        const res = await handle(
+          new Request(`${API}/mcp`, {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              accept: "application/json, text/event-stream",
+              "cf-connecting-ip": IP,
+              ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
+            },
+            body: JSON.stringify(LIST),
+          }),
+          e,
+          inner2.api,
+        );
+        assert.equal(res.status, 200);
+        const raw = await res.text();
+        const j = JSON.parse(raw) as {
+          result: { tools: Listed[]; nextCursor?: string };
+        };
+        return { tools: j.result.tools, nextCursor: j.result.nextCursor, raw };
+      };
+      return {
+        keyless: await get(""),
+        freeConnection: await get(free),
+        paidKey: await get(key),
+        paidConnection: await get(paid),
+      };
+    } finally {
+      configureRegistryRunner(undefined);
+      inner2.close();
+    }
+  }
+
+  it("lists every catalog tool on every path, and only the documented paid-only tools differ", async () => {
+    const { PAID_ONLY } = await import("./plans.ts");
+    const paidOnly = new Set(
+      PAID_ONLY.filter(
+        (f) => f.id === "model_tools" || f.id === "account_tools",
+      ).flatMap((f) => f.tools),
+    );
+    // What the hosted server adds to the catalog for every caller: the knowledge tools and the
+    // report tool (answered by the router).
+    const everyone = [
+      ...catalog.map((t) => t.name),
+      "search",
+      "fetch",
+      "schema_get",
+      "report_create",
+    ].sort();
+    const all = await lists();
+    for (const [who, l] of Object.entries(all)) {
+      const names = l.tools.map((t) => t.name);
+      assert.equal(new Set(names).size, names.length, `${who}: no duplicates`);
+      assert.equal(l.nextCursor, undefined, `${who}: one page, no nextCursor`);
+      const paid = who.startsWith("paid");
+      assert.deepEqual(
+        [...names].sort(),
+        paid ? [...everyone, ...paidOnly].sort() : everyone,
+        who,
+      );
+      // The catalog is whole, whatever the plan.
+      for (const t of catalog)
+        assert.ok(names.includes(t.name), `${who} ${t.name}`);
+      for (const t of l.tools) {
+        assert.ok(t.title && t.title !== t.name, `${who} ${t.name}: a title`);
+        assert.ok(t.description, `${who} ${t.name}: a description`);
+        assert.equal(t.inputSchema?.type, "object", `${who} ${t.name}`);
+        assert.equal(
+          typeof t.annotations?.readOnlyHint,
+          "boolean",
+          `${who} ${t.name}: annotations`,
+        );
+      }
+    }
+    // The paid-only tools are the only difference between a free and a paid caller.
+    for (const t of paidOnly)
+      assert.ok(!all.freeConnection.tools.some((x) => x.name === t), t);
+    // Both ways of being paid, and both ways of being free, list the same.
+    const sorted = (l: { tools: Listed[] }) =>
+      l.tools.map((t) => t.name).sort();
+    assert.deepEqual(sorted(all.paidKey), sorted(all.paidConnection));
+    assert.deepEqual(sorted(all.keyless), sorted(all.freeConnection));
+  });
+
+  it("the list stays one page of a size a client can load (a budget, so growth is noticed)", async () => {
+    const { paidConnection } = await lists();
+    // About 0.34 MB of JSON (about 85,000 tokens) today, for 71 tools. A client that defers or
+    // hides tools by the size of the list (Claude Code's tool search does, above a share of the
+    // context) decides on this number: raise the budget only on purpose.
+    const minified = JSON.stringify(
+      (JSON.parse(paidConnection.raw) as { result: unknown }).result,
+    ).length;
+    assert.ok(minified < 360_000, `tools/list is ${minified} bytes`);
   });
 });
