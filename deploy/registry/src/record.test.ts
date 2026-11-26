@@ -724,7 +724,11 @@ test("bridge field names: an input error from the bridge names the field the cal
 // G3: an answer of the record's with no rights block (or a malformed one) is an empty rights list: nothing it holds is
 // served, on every record-backed tool.
 const NO_RIGHTS: [string, (a: Row) => Row][] = [
-  ["no rights block", ({ rights: _r, ...rest }) => rest],
+  [
+    "no rights block",
+    (a) =>
+      Object.fromEntries(Object.entries(a).filter(([k]) => k !== "rights")),
+  ],
   ["rights null", (a) => ({ ...a, rights: null })],
   ["rights an object", (a) => ({ ...a, rights: { source: "zz-eq-ai" } })],
   ["rights a string", (a) => ({ ...a, rights: "zz-eq-ai" })],
