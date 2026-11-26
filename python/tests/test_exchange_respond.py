@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 from factlot import configure_exchange, run_tool, run_with_exchange_caller
-from factlot.exchange import citation_problem, document_fingerprints
+from factlot.exchange import bad_capture_documents, citation_problem, document_fingerprints, proof_of
 from test_exchange import Fake, make_package
 
 ID = "11111111-2222-3333-4444-555555555555"
@@ -226,7 +226,72 @@ if __name__ == "__main__":
 class SharedCitationVectors(unittest.TestCase):
     def test_vectors(self):
         spec = json.loads((Path(__file__).resolve().parents[2] / "spec" / "vectors" / "fact_sheet_citation.json").read_text("utf-8"))
-        self.assertEqual(len(spec["cases"]), 9)
+        self.assertEqual(len(spec["cases"]), 14)
         for c in spec["cases"]:
-            problem = citation_problem(c["fact"], document_fingerprints({"documents": c["documents"]}), True)
+            pkg = {"documents": c["documents"]}
+            problem = citation_problem(c["fact"], document_fingerprints(pkg), True, bad_capture_documents(pkg))
             self.assertEqual(problem is None, c["accepted"], f"{c['name']}: {problem}")
+
+
+class ProofStatus(unittest.TestCase):
+    def tearDown(self):
+        configure_exchange()
+
+    def test_vectors(self):
+        spec = json.loads((Path(__file__).resolve().parents[2] / "spec" / "vectors" / "proof_status.json").read_text("utf-8"))
+        self.assertEqual(len(spec["cases"]), 24)
+        for c in spec["cases"]:
+            p = proof_of(c["item"])
+            self.assertEqual(p["proof_status"] if p else None, c["proof_status"], c["name"])
+            if c["proof_label"] is not None:
+                self.assertEqual(p["proof_label"], c["proof_label"], c["name"])
+            if p and p["proof_status"] == "not_checked_against_record":
+                self.assertRegex(p["proof_label"].lower(), "not checked", c["name"])
+
+    def test_status_passes_label_through(self):
+        def f(b):
+            return (200, {"ok": True, "result": {
+                "id": ID, "kind": "fact_sheet", "title": "Fact sheet", "status": "sent", "sandbox": False,
+                "to": {"organisation": "Prospect Co"}, "package_root": "r" * 64, "integrity": "ok", "reliances": [],
+                "items": [{"key": f"k{i}", "label": "L", "value": "v", "position": "state_ours", **x}
+                          for i, x in enumerate([{"proof_status": "proven"}, {"proof": "not_checked"},
+                                                 {"checked_against_record": False}, {"checked_against_record": True}, {}])]}})
+        configure_exchange(transport=Fake(f))
+        r = run_tool("fact_package_status", {"status_link": f"https://site.test/#/r/{ID}/ownertoken1"})
+        self.assertNotIn("error", r, r)
+        self.assertEqual([i.get("proof_status") for i in r["items"]],
+                         ["proven_by_record", "not_checked_against_record", "not_checked_against_record", "proven_by_record", None])
+        self.assertRegex(r["items"][1]["proof_label"], "(?i)not checked")
+        self.assertEqual(r["items_not_checked_against_record"], 2)
+        self.assertIn("not checked against the record", r["proof_note"])
+        for i in r["items"]:
+            self.assertNotIn("proof", i)
+            self.assertNotIn("checked_against_record", i)
+
+    def test_send_refuses_bad_capture_sha(self):
+        for sha in ("0" * 64, "abc", "G" * 64):
+            pkg = {"format": "factlot.fact_package", "documents": [{"document_id": "capture:1", "sha256": sha}],
+                   "facts": [{"id": "pub1", "predicate": "parcel.market_value", "value": 1,
+                              "provenance": {"method": "public_record",
+                                             "sources": [{"document_id": "capture:1", "section": "row 7"}]}}]}
+            fake = Fake(lambda b: (200, {"ok": True, "result": {}}))
+            configure_exchange(transport=fake)
+            inp = sheet_input(pkg, ["pub1", "pub1"])
+            inp["items"] = [{"key": "roll", "label": "Roll", "value": 1, "position": "state_ours", "fact_ids": ["pub1"]}]
+            r = run_tool("fact_package_send", inp)
+            self.assertIn("error", r, sha)
+            self.assertIn("SHA-256", str(r), sha)
+            self.assertEqual(fake.seen, [], "nothing was sent")
+
+    def test_send_passes_item_proof_labels(self):
+        result = {"id": ID, "digest": "d" * 64, "package_root": "r" * 64, "status": "sent", "sandbox": True,
+                  "owner_token": "ownertoken1", "counterparty_token": "countertoken2",
+                  "relier_tokens": [], "reliances_recorded": [],
+                  "items": [{"key": "share", "proof": "not_checked"}, {"key": "roof", "checked_against_record": True}]}
+        configure_exchange(transport=Fake(lambda b: (200, {"ok": True, "result": result})))
+        pkg, ids = make_package()
+        r = run_tool("fact_package_send", sheet_input(pkg, ids))
+        self.assertNotIn("error", r, r)
+        self.assertEqual([(i["key"], i["proof_status"]) for i in r["items_proof"]],
+                         [("share", "not_checked_against_record"), ("roof", "proven_by_record")])
+        self.assertIn("not checked against the record", r["message"])

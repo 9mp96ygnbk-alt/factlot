@@ -134,7 +134,32 @@ def document_fingerprints(pkg: dict[str, Any]) -> set[str]:
     return out
 
 
-def citation_problem(fact: dict[str, Any], fingerprints: set[str], fact_sheet: bool) -> str | None:
+_SHA256_HEX = re.compile(r"[a-f0-9]{64}")
+_SHA_ID_PREFIX = "fl:document:sha256-"
+
+
+def _bad_sha(v: str) -> bool:
+    """A SHA-256 that cannot be a real capture's: not 64 lower-case hexadecimal characters, or all zeros."""
+    return _SHA256_HEX.fullmatch(v) is None or set(v) == {"0"}
+
+
+def bad_capture_documents(pkg: dict[str, Any]) -> set[str]:
+    """The package's documents whose SHA-256 (their own sha256, or the one in a fl:document:sha256- id) is all zeros or
+    malformed (exchange.ts badCaptureDocuments). A public-record fact that cites one is refused before sending."""
+    out: set[str] = set()
+    for d in pkg.get("documents") if isinstance(pkg.get("documents"), list) else []:
+        if not isinstance(d, dict) or not isinstance(d.get("document_id"), str):
+            continue
+        i = d["document_id"]
+        if isinstance(d.get("sha256"), str) and d["sha256"] != "" and _bad_sha(d["sha256"]):
+            out.add(i)
+        if i.startswith(_SHA_ID_PREFIX) and _bad_sha(i[len(_SHA_ID_PREFIX):]):
+            out.add(i)
+    return out
+
+
+def citation_problem(fact: dict[str, Any], fingerprints: set[str], fact_sheet: bool,
+                     bad_captures: set[str] | frozenset[str] = frozenset()) -> str | None:
     """Why a fact does not carry its proof as the FactLot record requires (exchange.ts citationProblem), or None."""
     prov = fact.get("provenance") if isinstance(fact.get("provenance"), dict) else {}
     sources = prov.get("sources") if isinstance(prov.get("sources"), list) else []
@@ -156,6 +181,9 @@ def citation_problem(fact: dict[str, Any], fingerprints: set[str], fact_sheet: b
             return ('needs, in each source, a quote and a page, or, for a public-record fact, the row or line of the captured file '
                     'it was read from (section "row N" or "line N")' if fact_sheet else
                     "needs a quote and a page in each source (only a fact sheet takes a public-record fact's row instead)")
+        if prov.get("method") == "public_record" and isinstance(src.get("document_id"), str) and src["document_id"] in bad_captures:
+            return (f"cites document {src['document_id']}, whose SHA-256 is all zeros or not 64 lower-case hexadecimal characters, "
+                    "so it cannot be a capture's SHA-256")
         if not isinstance(src.get("document_id"), str) or src["document_id"] not in fingerprints:
             return f"cites document {src.get('document_id')}, which has no SHA-256 fingerprint in the package"
     return None
@@ -251,10 +279,11 @@ def send_fact_package(args: dict[str, Any]) -> dict[str, Any]:
     # Every fact an item rests on carries its proof, by the FactLot record's own rule (citation_problem).
     by_id = {f.get("id"): f for f in pkg.get("facts", []) if isinstance(f, dict)} if isinstance(pkg.get("facts"), list) else {}
     fingerprints = document_fingerprints(pkg)
+    bad_captures = bad_capture_documents(pkg)
     for i, it in enumerate(inp["items"]):
         for j, fid in enumerate(it["fact_ids"]):
             f = by_id.get(fid)
-            problem = citation_problem(f, fingerprints, fact_sheet) if f else None
+            problem = citation_problem(f, fingerprints, fact_sheet, bad_captures) if f else None
             if problem:
                 issues.append({"path": f"items.{i}.fact_ids.{j}", "message": f"{fid} {problem}"})
     if rent_roll and isinstance(pkg.get("facts"), list) and len(pkg["facts"]) > RENT_ROLL_PACKAGE_FACTS:
@@ -332,10 +361,16 @@ def send_fact_package(args: dict[str, Any]) -> dict[str, Any]:
                        f"sender's FactLot account.")
     att = sent.get("attestation") if isinstance(sent.get("attestation"), dict) else None
     att_note = (f" {'ATTESTED' if att.get('status') == 'attested' else 'NOT ATTESTED'}: {att.get('line')}" if att else "")
+    # Per-item proof labels, where the record's answer carries them: passed through, never softened.
+    items_proof = [{"key": it.get("key"), **p} for it in (sent.get("items") if isinstance(sent.get("items"), list) else [])
+                   if isinstance(it, dict) and (p := proof_of(it))]
+    sent_note = _proof_note(sum(1 for x in items_proof if x["proof_status"] != "proven_by_record"))
     relier_tokens = sent.get("relier_tokens") if isinstance(sent.get("relier_tokens"), list) else []
     return {
         "package_id": id_, "digest": sent.get("digest"), "package_root": sent.get("package_root"), "status": sent.get("status"),
-        "recorded_as": "sandbox" if sandbox else "real", "test_mode": sandbox, "message": message + att_note,
+        "recorded_as": "sandbox" if sandbox else "real", "test_mode": sandbox,
+        "message": message + att_note + (f" {sent_note}" if sent_note else ""),
+        **({"items_proof": items_proof} if items_proof else {}),
         **({"attestation": att} if att else {}),
         **({"package_signature": sent["package_signature"]} if isinstance(sent.get("package_signature"), dict) else {}),
         "link_for_counterparty": _link(id_, str(sent["counterparty_token"])),
@@ -364,6 +399,89 @@ def send_fact_package(args: dict[str, Any]) -> dict[str, Any]:
                 (f"Send link_for_counterparty to {to_org}; it needs no account. Keep status_link_for_sender private: "
                  f"it reads the answers (fact_package_status)."),
     }
+
+
+_PROOF_LABELS = {
+    "proven_by_record": "Proven by the record",
+    "not_checked_against_record": "Not checked against the record",
+    "unknown": ("The record did not say whether this item was checked against it; "
+                "read it as not checked against the record"),
+}
+# The names the record may use for an item's proof label (exchange.ts PROOF_FIELDS), read on the item, else on its facts.
+_PROOF_FIELDS = ("proof_status", "proof", "checked_against_record")
+_NOT_WORDS = re.compile(r"\b(not|no|never|without|unchecked|unproven|unverified|false|missing|absent|none|failed)\b")
+_PROVEN_WORDS = re.compile(r"\b(proven|proved|checked|verified|confirmed)\b|^(held|ok|yes|true)$")
+
+
+def _classify_proof(v: Any, depth: int = 0) -> str | None:
+    if v is None:
+        return None
+    if isinstance(v, bool):
+        return "proven" if v else "not"
+    if isinstance(v, str):
+        t = re.sub(r"[_\-\s]+", " ", v.strip().lower())
+        if t == "":
+            return None
+        if _NOT_WORDS.search(t):
+            return "not"
+        return "proven" if _PROVEN_WORDS.search(t) else "unknown"
+    if isinstance(v, dict) and depth < 1:
+        for k in ("status", "state", "value", "result", "checked", "proven"):
+            c = _classify_proof(v.get(k), depth + 1)
+            if c is not None:
+                return c
+        return "unknown"
+    return "unknown"
+
+
+def _proof_text(v: Any) -> str | None:
+    # A bare code (not_checked) is not a label; only words with spaces, or an object's label, are the record's own.
+    if isinstance(v, str) and re.search(r"\s", v.strip()):
+        t: Any = v
+    elif isinstance(v, dict):
+        t = next((v[k] for k in ("label", "text", "description") if v.get(k) is not None), None)
+    else:
+        t = None
+    return t.strip()[:200] if isinstance(t, str) and t.strip() != "" else None
+
+
+def proof_of(item: dict[str, Any]) -> dict[str, str] | None:
+    """An item's proof label, normalised to proof_status (proven_by_record, not_checked_against_record or unknown) and
+    proof_label, or None when the record sent none (exchange.ts proofOf; shared vectors spec/vectors/proof_status.json).
+    Where several names disagree, or one fact of the item is not checked, the item is not checked."""
+    rank = {"proven": 0, "unknown": 1, "not": 2}
+    found: list[tuple[str, str | None]] = []
+    for k in _PROOF_FIELDS:
+        c = _classify_proof(item.get(k))
+        if c is not None:
+            found.append((c, _proof_text(item.get(k))))
+    if not found and isinstance(item.get("facts"), list):
+        for f in item["facts"]:
+            if isinstance(f, dict):
+                for k in _PROOF_FIELDS:
+                    c = _classify_proof(f.get(k))
+                    if c is not None:
+                        found.append((c, _proof_text(f.get(k))))
+    if not found:
+        return None
+    worst = found[0]
+    for x in found[1:]:
+        if rank[x[0]] > rank[worst[0]]:
+            worst = x
+    status = {"proven": "proven_by_record", "not": "not_checked_against_record"}.get(worst[0], "unknown")
+    own = worst[1]
+    agrees = own is not None and (
+        (status == "proven_by_record" and not _NOT_WORDS.search(own.lower()))
+        or (status == "not_checked_against_record" and re.search(r"not checked|unchecked", own.lower()) is not None))
+    return {"proof_status": status, "proof_label": own if agrees and own else _PROOF_LABELS[status]}
+
+
+def _proof_note(not_checked: int) -> str | None:
+    if not_checked <= 0:
+        return None
+    return (f"{not_checked} item{'' if not_checked == 1 else 's'} cite{'s' if not_checked == 1 else ''} a public-record fact that was "
+            "not checked against the record (proof_status not_checked_against_record, or unknown where the record did not say). "
+            "Say so when you pass them on: they are carried with that label, and are not proven by the record.")
 
 
 def _id_and_token(inp: dict[str, Any]) -> tuple[str, str]:
@@ -410,7 +528,9 @@ def fact_package_status(args: dict[str, Any]) -> dict[str, Any]:
         row["answer"] = answer
         if fact_sheet:
             row["relied_by"] = _relied_by(s, str(it.get("key")))
+        row.update(proof_of(it) or {})
         items.append(row)
+    not_checked = sum(1 for x in items if x.get("proof_status") not in (None, "proven_by_record"))
     return {
         "package_id": s.get("id"), **({"kind": "fact_sheet"} if fact_sheet else {}),
         "title": s.get("title"), "status": s.get("status"), "sandbox": s.get("sandbox"),
@@ -421,6 +541,7 @@ def fact_package_status(args: dict[str, Any]) -> dict[str, Any]:
         "disputed": sum(1 for x in items if (x["answer"] or {}).get("decision") == "disputed"),
         **({"items_relied_on": sum(1 for x in items if x["relied_by"]),
             "items_not_yet_relied_on": sum(1 for x in items if not x["relied_by"])} if fact_sheet else {}),
+        **({"items_not_checked_against_record": not_checked, "proof_note": _proof_note(not_checked)} if not_checked > 0 else {}),
         "reliances": s.get("reliances"),
         **({"attestation": s["attestation"]} if isinstance(s.get("attestation"), dict) else {}),
         **({"package_signature": s["package_signature"]} if isinstance(s.get("package_signature"), dict) else {}),

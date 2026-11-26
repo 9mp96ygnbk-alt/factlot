@@ -336,3 +336,107 @@ test("the fake refuses what the record refuses (contract test, 2026-11-26): a fa
   assert.equal(st.ok, false);
   assert.match(st.error, /sender's private link/);
 });
+
+test("the fake refuses an all-zero or malformed capture SHA-256 on a public-record fact, and says what it holds", async () => {
+  const fx = createFakeExchange();
+  const post = async (body: Json) =>
+    (await (
+      await fx.fetch("x", { body: JSON.stringify(body) } as never)
+    ).json()) as Json;
+  for (const sha of ["0".repeat(64), "abc", "G".repeat(64)]) {
+    const r = await post({
+      action: "send",
+      kind: "fact_sheet",
+      ...parties,
+      title: "Sheet",
+      package: {
+        format: "factlot.fact_package",
+        documents: [{ document_id: "capture:1", sha256: sha }],
+        facts: [
+          {
+            id: "pub1",
+            predicate: "parcel.market_value",
+            value: 1,
+            provenance: {
+              method: "public_record",
+              sources: [{ document_id: "capture:1", section: "row 7" }],
+            },
+          },
+        ],
+      },
+      items: [
+        {
+          key: "roll",
+          label: "Roll",
+          value: 1,
+          position: "state_ours",
+          fact_ids: ["pub1"],
+        },
+      ],
+    });
+    assert.equal(r.ok, false, sha);
+    assert.match(r.error, /SHA-256/, sha);
+  }
+});
+
+test("a fact sheet item that cites a public-record fact comes back proven or not checked, under each field name the record may use, and fact_package_status says which", async () => {
+  const GOOD = "ab12".repeat(16);
+  const HELD = `fl:document:sha256-${GOOD}`;
+  const OTHER = `fl:document:sha256-${"cd34".repeat(16)}`;
+  const pkg: Json = {
+    format: "factlot.fact_package",
+    documents: [{ document_id: HELD }, { document_id: OTHER }],
+    facts: [HELD, OTHER].map((doc, i) => ({
+      id: `pub${i}`,
+      predicate: "parcel.market_value",
+      value: 1,
+      provenance: {
+        method: "public_record",
+        sources: [{ document_id: doc, section: "row 7" }],
+      },
+    })),
+  };
+  for (const field of [
+    "proof_status",
+    "proof",
+    "checked_against_record",
+  ] as const) {
+    const fx = createFakeExchange([], {
+      recordHolds: new Set([HELD]),
+      proofField: field,
+    });
+    configureExchange({ fetch: fx.fetch });
+    const sent = (await (
+      await fx.fetch("x", {
+        body: JSON.stringify({
+          action: "send",
+          kind: "fact_sheet",
+          ...parties,
+          title: "Sheet",
+          package: pkg,
+          items: [0, 1].map((i) => ({
+            key: `k${i}`,
+            label: `L${i}`,
+            value: 1,
+            position: "state_ours",
+            fact_ids: [`pub${i}`],
+          })),
+        }),
+      } as never)
+    ).json()) as Json;
+    assert.equal(sent.ok, true, JSON.stringify(sent));
+    const st = (
+      (await runToolAsync("fact_package_status", {
+        package_id: sent.result.id,
+        token: sent.result.owner_token,
+      })) as { result: Json }
+    ).result;
+    assert.deepEqual(
+      st.items.map((i: Json) => i.proof_status),
+      ["proven_by_record", "not_checked_against_record"],
+      field,
+    );
+    assert.equal(st.items_not_checked_against_record, 1, field);
+    assert.match(st.items[1].proof_label, /not checked/i, field);
+  }
+});

@@ -10,9 +10,11 @@ import {
   runWithExchangeCaller,
 } from "./index.ts";
 import {
+  badCaptureDocuments,
   citationProblem,
   cleanActingFor,
   documentFingerprints,
+  proofOf,
 } from "./exchange.ts";
 
 afterEach(() => configureExchange({}));
@@ -1309,12 +1311,14 @@ test("citationProblem: the shared vectors (spec/vectors/fact_sheet_citation.json
       accepted: boolean;
     }[];
   };
-  assert.equal(spec.cases.length, 9);
+  assert.equal(spec.cases.length, 14);
   for (const c of spec.cases) {
+    const pkgLike = { documents: c.documents };
     const problem = citationProblem(
       c.fact,
-      documentFingerprints({ documents: c.documents }),
+      documentFingerprints(pkgLike),
       true,
+      badCaptureDocuments(pkgLike),
     );
     assert.equal(problem === undefined, c.accepted, `${c.name}: ${problem}`);
   }
@@ -1358,4 +1362,155 @@ test("acting_for: recorded_by_record is true only when the mark was forwarded; t
     /sent with the package, but the FactLot record did not return it/,
   );
   assert.doesNotMatch(bf.note as string, /only with a package sent for real/);
+});
+
+test("proofOf: the shared vectors (spec/vectors/proof_status.json), as the Python mirror runs them", () => {
+  const spec = JSON.parse(
+    readFileSync(
+      new URL("../../../spec/vectors/proof_status.json", import.meta.url),
+      "utf8",
+    ),
+  ) as {
+    cases: {
+      name: string;
+      item: Json;
+      proof_status: string | null;
+      proof_label: string | null;
+    }[];
+  };
+  assert.equal(spec.cases.length, 24);
+  for (const c of spec.cases) {
+    const p = proofOf(c.item);
+    assert.equal(p?.proof_status ?? null, c.proof_status, c.name);
+    if (c.proof_label !== null)
+      assert.equal(p?.proof_label, c.proof_label, c.name);
+    if (p?.proof_status === "not_checked_against_record")
+      assert.match(p.proof_label, /not checked/i, c.name);
+    if (p) assert.ok(p.proof_label.length > 0, c.name);
+  }
+});
+
+const statusOfSheet = (itemExtra: Json[]) =>
+  fakeExchange(() => ({
+    json: {
+      ok: true,
+      result: {
+        id: ID,
+        kind: "fact_sheet",
+        title: "Fact sheet",
+        status: "sent",
+        sandbox: false,
+        to: { organisation: "Prospect Co" },
+        package_root: "r".repeat(64),
+        integrity: "ok",
+        items: itemExtra.map((x, i) => ({
+          key: `k${i}`,
+          label: `L${i}`,
+          value: "v",
+          position: "state_ours",
+          ...x,
+        })),
+        reliances: [],
+      },
+    },
+  }));
+
+test("fact_package_status: the record's per-item proof label is passed through under any accepted field name, and a not-checked item is never called checked", async () => {
+  const x = statusOfSheet([
+    { proof_status: "proven" },
+    { proof: "not_checked" },
+    { checked_against_record: false },
+    { checked_against_record: true },
+    {},
+  ]);
+  configureExchange({ fetch: x.f });
+  const o = await runToolAsync("fact_package_status", {
+    status_link: `https://site.test/#/r/${ID}/ownertoken1`,
+  });
+  assert.ok(o.ok, JSON.stringify(o));
+  const r = o.result as Json;
+  const items = r.items as Json[];
+  assert.deepEqual(
+    items.map((i) => i.proof_status),
+    [
+      "proven_by_record",
+      "not_checked_against_record",
+      "not_checked_against_record",
+      "proven_by_record",
+      undefined,
+    ],
+  );
+  assert.match(items[1]!.proof_label as string, /not checked/i);
+  assert.equal(r.items_not_checked_against_record, 2);
+  assert.match(r.proof_note as string, /not checked against the record/);
+  assert.doesNotMatch(r.proof_note as string, /\b(is|are) (checked|proven)\b/i);
+  // None of the record's original field names is left beside ours.
+  for (const i of items) {
+    assert.equal("proof" in i, false);
+    assert.equal("checked_against_record" in i, false);
+  }
+});
+
+test("fact_package_send refuses an all-zero or malformed capture SHA-256 on a public-record fact, before sending", async () => {
+  for (const sha of ["0".repeat(64), "abc", "G".repeat(64)]) {
+    const doc = "capture:1";
+    const pkg: Json = {
+      format: "factlot.fact_package",
+      documents: [{ document_id: doc, sha256: sha }],
+      facts: [
+        {
+          id: "pub1",
+          predicate: "parcel.market_value",
+          value: 1,
+          provenance: {
+            method: "public_record",
+            sources: [{ document_id: doc, section: "row 7" }],
+          },
+        },
+      ],
+    };
+    const x = fakeExchange(sheetSent(true));
+    configureExchange({ fetch: x.f });
+    const o = await runToolAsync("fact_package_send", {
+      ...sheetInput(pkg, ["pub1", "pub1"]),
+      items: [
+        {
+          key: "roll",
+          label: "Roll",
+          value: 1,
+          position: "state_ours",
+          fact_ids: ["pub1"],
+        },
+      ],
+    });
+    assert.equal(o.ok, false, sha);
+    assert.match(JSON.stringify(o), /SHA-256/, sha);
+    assert.equal(x.seen.length, 0, "nothing was sent");
+  }
+});
+
+test("fact_package_send: a send answer that carries per-item proof labels is passed through, and a not-checked item is said to be not checked", async () => {
+  const { pkg, ids } = makePackage();
+  const x = fakeExchange(() => {
+    const r = sheetSent(false)();
+    (r.json.result as Json).items = [
+      { key: "share", proof: "not_checked" },
+      { key: "roof", checked_against_record: true },
+    ];
+    return r;
+  });
+  configureExchange({ fetch: x.f, siteUrl: "https://site.test" });
+  const o = await runWithExchangeCaller({ accountId: "acct_1" }, () =>
+    runToolAsync("fact_package_send", sheetInput(pkg, ids)),
+  );
+  assert.ok(o.ok, JSON.stringify(o));
+  const r = o.result as Json;
+  assert.deepEqual(
+    (r.items_proof as Json[]).map((i) => [i.key, i.proof_status]),
+    [
+      ["share", "not_checked_against_record"],
+      ["roof", "proven_by_record"],
+    ],
+  );
+  assert.match(r.message as string, /not checked against the record/);
 });

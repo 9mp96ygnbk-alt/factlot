@@ -25,6 +25,14 @@ export interface FakeExchangeOptions {
    * the old, looser behaviour (no job does: a relying party reads a package on its own link's page, get).
    */
   statusForOwnerOnly?: boolean;
+  /**
+   * Capture document ids the fake "record" holds. A fact sheet item that cites a public-record fact comes back
+   * proven when every such fact's capture is held, else carried as not checked against the record (as the record
+   * does since 2026-11-26). Default: none held.
+   */
+  recordHolds?: ReadonlySet<string>;
+  /** The per-item field name that carries it (the record's exact name was still being decided). Default proof_status. */
+  proofField?: "proof_status" | "proof" | "checked_against_record";
 }
 
 export interface FakeExchange {
@@ -50,6 +58,10 @@ const RELIANCE_GRADES = new Set([
 /** A public-record fact's place in its captured file ("row 12", "line 2"), as the record takes it on a fact sheet. */
 const RECORD_LOCATOR = /^(row|line) [1-9][0-9]{0,8}$/;
 const SHA_DOCUMENT = /^fl:document:sha256-[a-f0-9]{64}$/;
+const SHA_ID_PREFIX = "fl:document:sha256-";
+/** An all-zero or malformed SHA-256 (not 64 lower-case hex characters) is refused, as the record refuses it. */
+const badSha = (v: string): boolean =>
+  !/^[a-f0-9]{64}$/.test(v) || /^0+$/.test(v);
 
 /** The record's check of the facts an item rests on (supabase/functions/exchange send), with its own wording. */
 function checkItemFacts(b: Json, factSheet: boolean): void {
@@ -97,6 +109,22 @@ function checkItemFacts(b: Json, factSheet: boolean): void {
               : `item "${it.key}": fact ${fid} needs a quote and a page in each source`,
           );
         const d = docs.get(s.document_id) as Json | undefined;
+        if (f.provenance?.method === "public_record" && d) {
+          const own =
+            typeof d.sha256 === "string" && d.sha256 !== ""
+              ? d.sha256
+              : undefined;
+          const inId = String(d.document_id).startsWith(SHA_ID_PREFIX)
+            ? String(d.document_id).slice(SHA_ID_PREFIX.length)
+            : undefined;
+          if (
+            (own !== undefined && badSha(own)) ||
+            (inId !== undefined && badSha(inId))
+          )
+            throw new Bad(
+              `item "${it.key}": the SHA-256 of document ${String(s.document_id)} is all zeros or malformed (64 lower-case hex characters are needed)`,
+            );
+        }
         if (!d || !(d.sha256 || SHA_DOCUMENT.test(String(d.document_id))))
           throw new Bad(
             `item "${it.key}": the document ${String(s.document_id)} has no SHA-256 fingerprint in the package`,
@@ -136,6 +164,32 @@ export function createFakeExchange(
     p.kind === "rent_roll" || p.kind === "fact_sheet" || p.kind === "estoppel";
   const verifiedKey = (role: string, link?: number) => `${role}:${link ?? 0}`;
 
+  /** The per-item proof label of a fact sheet item citing a public-record fact (nothing for any other item). */
+  const proofFields = (p: Json, it: Json): Json => {
+    if (p.kind !== "fact_sheet") return {};
+    const pkgFacts = new Map(
+      ((p.package?.facts ?? []) as Json[]).map((f) => [f.id, f]),
+    );
+    const record = ((it.fact_ids ?? []) as string[])
+      .map((fid) => pkgFacts.get(fid) as Json | undefined)
+      .filter((f) => f?.provenance?.method === "public_record");
+    if (!record.length) return {};
+    const held = record.every((f) =>
+      ((f!.provenance.sources ?? []) as Json[]).every((s) =>
+        options.recordHolds?.has(String(s.document_id)),
+      ),
+    );
+    const name = options.proofField ?? "proof_status";
+    return {
+      [name]:
+        name === "checked_against_record"
+          ? held
+          : held
+            ? "proven"
+            : "not_checked",
+    };
+  };
+
   const view = (p: Json, role: string) => {
     const owner = role === "owner";
     const pkgFacts = new Map(
@@ -160,6 +214,7 @@ export function createFakeExchange(
         };
       }),
       response: p.responses.get(it.key) ?? null,
+      ...proofFields(p, it),
     }));
     const reliers = (p.events as Json[])
       .filter((e) => e.action === "relied")

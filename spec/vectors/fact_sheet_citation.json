@@ -190,6 +190,111 @@
     }
    ],
    "accepted": true
+  },
+  {
+   "name": "capture id all zeros",
+   "fact": {
+    "provenance": {
+     "method": "public_record",
+     "sources": [
+      {
+       "document_id": "fl:document:sha256-0000000000000000000000000000000000000000000000000000000000000000",
+       "section": "row 3"
+      }
+     ]
+    }
+   },
+   "documents": [
+    {
+     "document_id": "fl:document:sha256-0000000000000000000000000000000000000000000000000000000000000000"
+    }
+   ],
+   "accepted": false
+  },
+  {
+   "name": "capture sha256 all zeros",
+   "fact": {
+    "provenance": {
+     "method": "public_record",
+     "sources": [
+      {
+       "document_id": "d1",
+       "section": "row 3"
+      }
+     ]
+    }
+   },
+   "documents": [
+    {
+     "document_id": "d1",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+   ],
+   "accepted": false
+  },
+  {
+   "name": "capture sha256 malformed",
+   "fact": {
+    "provenance": {
+     "method": "public_record",
+     "sources": [
+      {
+       "document_id": "d1",
+       "section": "row 3"
+      }
+     ]
+    }
+   },
+   "documents": [
+    {
+     "document_id": "d1",
+     "sha256": "abc"
+    }
+   ],
+   "accepted": false
+  },
+  {
+   "name": "capture sha256 not hex",
+   "fact": {
+    "provenance": {
+     "method": "public_record",
+     "sources": [
+      {
+       "document_id": "d1",
+       "quote": "q",
+       "page": 1
+      }
+     ]
+    }
+   },
+   "documents": [
+    {
+     "document_id": "d1",
+     "sha256": "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ"
+    }
+   ],
+   "accepted": false
+  },
+  {
+   "name": "capture sha256 well formed",
+   "fact": {
+    "provenance": {
+     "method": "public_record",
+     "sources": [
+      {
+       "document_id": "d1",
+       "section": "row 3"
+      }
+     ]
+    }
+   },
+   "documents": [
+    {
+     "document_id": "d1",
+     "sha256": "ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12"
+    }
+   ],
+   "accepted": true
   }
  ]
 }

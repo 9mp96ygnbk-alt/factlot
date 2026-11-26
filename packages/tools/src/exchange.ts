@@ -510,17 +510,43 @@ export function documentFingerprints(pkg: Json): Set<string> {
   return out;
 }
 
+const SHA256_HEX = /^[a-f0-9]{64}$/;
+const SHA_ID_PREFIX = "fl:document:sha256-";
+/** A SHA-256 that cannot be a real capture's: not 64 lower-case hexadecimal characters, or all zeros. */
+const badSha = (v: string): boolean => !SHA256_HEX.test(v) || /^0+$/.test(v);
+
+/**
+ * The package's documents whose SHA-256 (their own sha256, or the one in a fl:document:sha256- id) is all zeros or
+ * malformed. A public-record fact that cites one is refused before sending: the record cannot hold such a capture.
+ */
+export function badCaptureDocuments(pkg: Json): Set<string> {
+  const out = new Set<string>();
+  for (const d of Array.isArray(pkg.documents)
+    ? (pkg.documents as Json[])
+    : []) {
+    if (typeof d?.document_id !== "string") continue;
+    const id = d.document_id;
+    if (typeof d.sha256 === "string" && d.sha256 !== "" && badSha(d.sha256))
+      out.add(id);
+    if (id.startsWith(SHA_ID_PREFIX) && badSha(id.slice(SHA_ID_PREFIX.length)))
+      out.add(id);
+  }
+  return out;
+}
+
 /**
  * Why a fact an item rests on does not carry its proof as the FactLot record requires, or undefined when it does.
  * Each source needs a verbatim quote and its page; on a fact sheet a public-record fact (method public_record) may
  * instead give its row or line in the captured file (section "row N" or "line N"). Either way the source's document
  * must carry a SHA-256 fingerprint in the package (for a public record, the capture's). A fact sheet refuses an
- * inferred fact (provenance method inferred).
+ * inferred fact (provenance method inferred). A public-record fact whose document is in `badCaptures` (an all-zero
+ * or malformed SHA-256, see badCaptureDocuments) is refused.
  */
 export function citationProblem(
   fact: Json,
   fingerprints: Set<string>,
   factSheet: boolean,
+  badCaptures: ReadonlySet<string> = new Set(),
 ): string | undefined {
   const prov = fact.provenance as Json | undefined;
   const sources = Array.isArray(prov?.sources) ? (prov!.sources as Json[]) : [];
@@ -542,6 +568,12 @@ export function citationProblem(
       return factSheet
         ? 'needs, in each source, a quote and a page, or, for a public-record fact, the row or line of the captured file it was read from (section "row N" or "line N")'
         : "needs a quote and a page in each source (only a fact sheet takes a public-record fact's row instead)";
+    if (
+      prov?.method === "public_record" &&
+      typeof src?.document_id === "string" &&
+      badCaptures.has(src.document_id)
+    )
+      return `cites document ${src.document_id}, whose SHA-256 is all zeros or not 64 lower-case hexadecimal characters, so it cannot be a capture's SHA-256`;
     if (
       typeof src?.document_id !== "string" ||
       !fingerprints.has(src.document_id)
@@ -789,10 +821,12 @@ export async function sendFactPackage(
       ).map((f) => [f?.id, f]),
     );
     const fingerprints = documentFingerprints(input.package);
+    const badCaptures = badCaptureDocuments(input.package);
     input.items.forEach((it, i) =>
       it.fact_ids.forEach((fid, j) => {
         const f = byId.get(fid);
-        const problem = f && citationProblem(f, fingerprints, factSheet);
+        const problem =
+          f && citationProblem(f, fingerprints, factSheet, badCaptures);
         if (problem)
           issues.push({
             path: `items.${i}.fact_ids.${j}`,
@@ -921,6 +955,16 @@ export async function sendFactPackage(
       ? ` ATTESTED: ${String(att.line)}`
       : ` NOT ATTESTED: ${String(att.line)}`
     : "";
+  // Per-item proof labels, where the record's answer carries them: passed through, never softened.
+  const itemsProof = (Array.isArray(sent.items) ? (sent.items as Json[]) : [])
+    .filter(isJson)
+    .flatMap((it) => {
+      const p = proofOf(it);
+      return p ? [{ key: it.key ?? null, ...p }] : [];
+    });
+  const sentNote = proofNote(
+    itemsProof.filter((x) => x.proof_status !== "proven_by_record").length,
+  );
   const relierTokens = Array.isArray(sent.relier_tokens)
     ? (sent.relier_tokens as Json[])
     : [];
@@ -931,7 +975,8 @@ export async function sendFactPackage(
     status: sent.status,
     recorded_as: sandbox ? "sandbox" : "real",
     test_mode: sandbox,
-    message: `${message}${attNote}`,
+    message: `${message}${attNote}${sentNote ? ` ${sentNote}` : ""}`,
+    ...(itemsProof.length ? { items_proof: itemsProof } : {}),
     ...(att ? { attestation: att } : {}),
     ...(isJson(sent.package_signature)
       ? { package_signature: sent.package_signature }
@@ -976,6 +1021,126 @@ export async function sendFactPackage(
           ? `Send link_for_counterparty to ${input.to.organisation} (the tenant); it needs no account. Give each lender or buyer its own link from links_for_relying_parties only after the tenant has answered: it shows the statements, the tenant's answers and the document fingerprints, and lets that party record reliance. The tenant gives the signer's full name and title and signs electronically on the same page before the answers are accepted. Keep status_link_for_sender private: it reads the answers, the signer, who opened each lender or buyer link and who relied (fact_package_status).`
           : `Send link_for_counterparty to ${input.to.organisation}; it needs no account. Keep status_link_for_sender private: it reads the answers (fact_package_status).`,
   };
+}
+
+// --- proof label (a public-record fact checked against the record, or not) ------------------------
+
+export type ProofStatus =
+  "proven_by_record" | "not_checked_against_record" | "unknown";
+export type ProofLabel = { proof_status: ProofStatus; proof_label: string };
+
+const PROOF_LABELS: Record<ProofStatus, string> = {
+  proven_by_record: "Proven by the record",
+  not_checked_against_record: "Not checked against the record",
+  unknown:
+    "The record did not say whether this item was checked against it; read it as not checked against the record",
+};
+
+/**
+ * The field names the record may use for an item's proof label (its exact name was still being decided):
+ * proof_status, proof or checked_against_record, read on the item, else on its facts. Each value may be a string,
+ * a boolean (checked_against_record) or an object with status/state/value/result/checked/proven and a label.
+ */
+const PROOF_FIELDS = ["proof_status", "proof", "checked_against_record"];
+const NOT_WORDS =
+  /\b(not|no|never|without|unchecked|unproven|unverified|false|missing|absent|none|failed)\b/;
+const PROVEN_WORDS =
+  /\b(proven|proved|checked|verified|confirmed)\b|^(held|ok|yes|true)$/;
+
+function classifyProof(
+  v: unknown,
+  depth = 0,
+): "proven" | "not" | "unknown" | undefined {
+  if (v === undefined || v === null) return undefined;
+  if (typeof v === "boolean") return v ? "proven" : "not";
+  if (typeof v === "string") {
+    const t = v
+      .trim()
+      .toLowerCase()
+      .replace(/[_\-\s]+/g, " ");
+    if (t === "") return undefined;
+    if (NOT_WORDS.test(t)) return "not";
+    return PROVEN_WORDS.test(t) ? "proven" : "unknown";
+  }
+  if (isJson(v) && depth < 1) {
+    for (const k of [
+      "status",
+      "state",
+      "value",
+      "result",
+      "checked",
+      "proven",
+    ]) {
+      const c = classifyProof(v[k], depth + 1);
+      if (c !== undefined) return c;
+    }
+    return "unknown";
+  }
+  return "unknown";
+}
+
+function proofText(v: unknown): string | undefined {
+  // A bare code (not_checked) is not a label; only words with spaces, or an object's label, are the record's own.
+  const t =
+    typeof v === "string" && /\s/.test(v.trim())
+      ? v
+      : isJson(v)
+        ? (v.label ?? v.text ?? v.description)
+        : undefined;
+  return typeof t === "string" && t.trim() !== ""
+    ? t.trim().slice(0, 200)
+    : undefined;
+}
+
+/**
+ * An item's proof label, normalised to proof_status (proven_by_record, not_checked_against_record or unknown) and
+ * proof_label (the record's own words where it gave a string, else ours), or undefined when the record sent none.
+ * Where several names disagree, or one fact of the item is not checked, the item is not checked: a doubt is never
+ * read as proof. Shared vectors with the Python mirror: spec/vectors/proof_status.json.
+ */
+export function proofOf(item: Json): ProofLabel | undefined {
+  const rank = { proven: 0, unknown: 1, not: 2 } as const;
+  const found: { c: "proven" | "not" | "unknown"; label?: string }[] = [];
+  for (const k of PROOF_FIELDS) {
+    const c = classifyProof(item[k]);
+    if (c !== undefined) found.push({ c, label: proofText(item[k]) });
+  }
+  if (!found.length && Array.isArray(item.facts))
+    for (const f of item.facts as Json[])
+      if (isJson(f))
+        for (const k of PROOF_FIELDS) {
+          const c = classifyProof(f[k]);
+          if (c !== undefined) found.push({ c, label: proofText(f[k]) });
+        }
+  if (!found.length) return undefined;
+  const worst = found.reduce((a, b) => (rank[b.c] > rank[a.c] ? b : a));
+  const status: ProofStatus =
+    worst.c === "proven"
+      ? "proven_by_record"
+      : worst.c === "not"
+        ? "not_checked_against_record"
+        : "unknown";
+  // The record's own words are used only where they agree with the status: a not-checked or unknown item never
+  // carries wording that reads as checked, and a proven one never wording that reads as not checked.
+  const own = worst.label;
+  const agrees =
+    own !== undefined &&
+    (status === "proven_by_record"
+      ? !NOT_WORDS.test(own.toLowerCase())
+      : status === "not_checked_against_record"
+        ? /not checked|unchecked/.test(own.toLowerCase())
+        : false);
+  return {
+    proof_status: status,
+    proof_label: agrees ? own : PROOF_LABELS[status],
+  };
+}
+
+/** What a caller is told about items that are not proven by the record (never that they are checked). */
+function proofNote(notChecked: number): string | undefined {
+  return notChecked > 0
+    ? `${notChecked} item${notChecked === 1 ? "" : "s"} cite${notChecked === 1 ? "s" : ""} a public-record fact that was not checked against the record (proof_status not_checked_against_record, or unknown where the record did not say). Say so when you pass them on: they are carried with that label, and are not proven by the record.`
+    : undefined;
 }
 
 // --- fact_package_status --------------------------------------------------------------------------
@@ -1299,7 +1464,13 @@ export async function factPackageStatus(
           ? { decision: "asserted_by_sender" }
           : null,
     ...(factSheet ? { relied_by: reliedBy(s, String(it.key)) } : {}),
+    ...(proofOf(it) ?? {}),
   }));
+  const notChecked = items.filter(
+    (x) =>
+      (x as Json).proof_status !== undefined &&
+      (x as Json).proof_status !== "proven_by_record",
+  ).length;
   return {
     package_id: s.id,
     ...(factSheet ? { kind: "fact_sheet" } : {}),
@@ -1315,6 +1486,12 @@ export async function factPackageStatus(
     awaiting_answer: items.filter(
       (x) => x.position === "state_ours" && x.answer === null,
     ).length,
+    ...(notChecked > 0
+      ? {
+          items_not_checked_against_record: notChecked,
+          proof_note: proofNote(notChecked),
+        }
+      : {}),
     ...(factSheet
       ? {
           items_relied_on: items.filter(
