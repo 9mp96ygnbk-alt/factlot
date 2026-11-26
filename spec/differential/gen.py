@@ -154,4 +154,22 @@ cases.extend(reconcile_cases(int(sys.argv[1]), int(sys.argv[2])))
 # rules_tx_property_tax_protest_deadline_batch: its own stream, after every other
 from gen_tx import deadline_batch_cases
 cases.extend(deadline_batch_cases(int(sys.argv[1]), int(sys.argv[2])))
+# calculate_batch: its own stream, after every other. Groups of the calculator cases above (valid and deliberately
+# invalid alike) plus items that are not calculations, answered through the tool (the whole result compared).
+import random as _random
+_r = _random.Random(f"calc-batch-{sys.argv[1]}")
+_calcs = [c for c in cases if "calc" in c and "input" in c]
+_junk = ["x", 7, None, [1], {"arguments": {}}, {"tool": "calc_nope", "arguments": {}}, {"tool": "calculate_batch"},
+         {"tool": "rules_tx_property_tax_protest_deadline", "arguments": {}}, {"tool": "calc_irr", "arguments": [1]},
+         {"tool": "calc_irr", "argument": {}}, {"tool": "calc_irr", "id": ""}]
+for _ in range(max(1, int(sys.argv[2]) // 25)):
+    _items = []
+    for _c in _r.sample(_calcs, min(len(_calcs), _r.randint(1, 12))):
+        _it = {"tool": "calc_" + _c["calc"], "arguments": _c["input"]}
+        if _r.random() < 0.5:
+            _it["id"] = f"row-{_r.randint(1, 999)}"
+        _items.append(_it)
+    for _ in range(_r.choice([0, 0, 1, 2])):
+        _items.insert(_r.randint(0, len(_items)), _r.choice(_junk))
+    cases.append({"tool": "calculate_batch", "arguments": {"calculations": _items}})
 json.dump(cases,open(sys.argv[3],"w"))

@@ -32,7 +32,12 @@ import {
   type LookupItem,
 } from "@factlot/tools";
 
-import { exchangeAccountId, exchangeTestReason } from "./exchange-account.ts";
+import {
+  actingForStore,
+  exchangeAccountId,
+  exchangeActingFor,
+  exchangeTestReason,
+} from "./exchange-account.ts";
 import {
   callsDocumentTool,
   freeDocumentCovers,
@@ -2050,6 +2055,10 @@ async function route(
       {
         accountId: exchangeAccount,
         testReason: exchangeTestReason(paid),
+        ...(exchangeActingFor(paid)
+          ? { actingFor: exchangeActingFor(paid) }
+          : {}),
+        actingForStore: actingForStore(env.KEYS),
         fullAudit: !gating || paid !== undefined,
         hosted: true,
         ...(freeDocument ? { freeDocument } : {}),

@@ -33,6 +33,7 @@ import {
   settleSubscription,
   stripeStatusIsTerminal,
   subscriptionKeys,
+  validActingFor,
   writeKey,
   type KeyRecord,
 } from "./keys.ts";
@@ -933,6 +934,7 @@ function freshRecord(record: KeyRecord, now: number): KeyRecord {
   delete next.revoked_at;
   delete next.inactive_since;
   delete next.guest;
+  delete next.acting_for;
   return next;
 }
 
@@ -1049,6 +1051,8 @@ export interface AccountSummary {
       last_used_at: string | null;
       /** A guest key (on its own meter; see GET /v1/account with that key). */
       guest?: true;
+      /** The party this key acts for (an organisation and a role), when the maintainer marked it. */
+      acting_for?: { organisation: string; role: string };
     }[];
   };
   /** Set for a guest key: tools only, on its own allowance; no billing or key changes. */
@@ -1152,6 +1156,9 @@ export async function accountSummary(
               () => undefined,
             )) ?? null,
           ...(k.record.guest ? { guest: true as const } : {}),
+          ...(validActingFor(k.record.acting_for)
+            ? { acting_for: validActingFor(k.record.acting_for)! }
+            : {}),
         })),
       ),
     },

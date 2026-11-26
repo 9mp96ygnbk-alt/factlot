@@ -4936,6 +4936,31 @@
       },
       {
         "toolSpec": {
+          "name": "calculate_batch",
+          "description": "Up to 100 calculations in one call (a pipeline's, a portfolio's, a model's checks): each item names one calculator in tool (a calc_ tool such as calc_net_effective_rent) and gives its arguments exactly as that tool takes them, with an optional id of your own echoed back. Each item is answered or refused on its own, by the single calculator: results has one entry per item in the order sent (index, id, tool, ok), with result (exactly the single tool's result: formula, steps, warnings, provenance) when ok is true, and error (exactly the single tool's error: error, message, issues) when it is false; a wrong or missing field, an unknown tool or a misspelled item field is that item's error and does not stop the others. summary counts items, ok, failed and failed_indexes. Only a call that is not a list of 1 to 100 items fails whole. Input errors are free and never metered. Deterministic arithmetic on what you supply; not an appraisal, a valuation opinion or advice.",
+          "inputSchema": {
+            "json": {
+              "type": "object",
+              "properties": {
+                "calculations": {
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "description": "One calculation: { tool: a calc_ tool name, arguments: that tool's arguments, id?: your own label }. Checked on its own: invalid input is an error for this item only."
+                  },
+                  "description": "The calculations to run (1 to 100), each { tool, arguments, id? }. Results come back in this order."
+                }
+              },
+              "required": ["calculations"],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      {
+        "toolSpec": {
           "name": "rules_tx_property_tax_protest_deadline",
           "description": "Deadline to file a Texas property tax protest with the appraisal review board: the later of May 15 or 30 days after the notice of appraised value was delivered, rolled past weekends and Texas legal holidays, plus a conservative file-by date (the last business day on or before the unadjusted deadline). status says where as_of (default: today in US Central time; echoed in as_of) falls: not_yet_open before January 1 of the tax year, open from then through the deadline, passed after it; days_remaining counts the days to the deadline (null once passed), and once passed next_season gives the same rule for the next tax year (May 15 basis). notes says what the rule does not cover (late protests, other §41.44 deadlines, §25.25 corrections) and which sections to read. Returns the statute citations, the rule's verification status and a disclaimer. Information about a statutory deadline: not legal or tax advice and not a substitute for the advice of an attorney. Verification status: verified. The answer carries rule rules.tx.property_tax_protest_deadline@2 and the statutes it rests on.",
           "inputSchema": {

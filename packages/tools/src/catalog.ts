@@ -173,6 +173,111 @@ const calcTools: ToolSpec[] = Object.entries(calculators).map(([name, c]) => ({
   },
 }));
 
+/** Most calculations in one calculate_batch call. */
+export const CALC_BATCH_MAX_ITEMS = 100;
+
+/** The notice calculate_batch carries: what each entry is and what a failed one costs. */
+export const CALC_BATCH_NOTICE =
+  "Each entry is the answer of the single calculator named in its tool, on the arguments given for it: results[i].result is exactly that tool's result (formula, steps, warnings, provenance), and results[i].error is exactly its error. An entry with an error does not stop the others. Results come back in the order sent. Input errors are never counted against any allowance.";
+
+const CALC_BATCH_ITEM_KEYS = ["tool", "arguments", "id"] as const;
+
+function calcBatchEntryError(
+  index: number,
+  id: string | null,
+  tool: string | null,
+  error: ToolError,
+) {
+  return { index, id, tool, ok: false as const, error };
+}
+
+function calcBatchItem(item: unknown, index: number) {
+  const bad = (
+    path: string,
+    message: string,
+    id: string | null = null,
+    tool: string | null = null,
+  ) =>
+    calcBatchEntryError(index, id, tool, {
+      error: "CalcInputError",
+      message: `invalid input: ${path || "(root)"}: ${message}`,
+      issues: [{ path, message }],
+    });
+  if (item === null || typeof item !== "object" || Array.isArray(item))
+    return bad("", "expected object");
+  const o = item as Record<string, unknown>;
+  const id = typeof o.id === "string" ? o.id : null;
+  const tool = typeof o.tool === "string" ? o.tool : null;
+  for (const k of Object.keys(o))
+    if (!(CALC_BATCH_ITEM_KEYS as readonly string[]).includes(k))
+      return bad(
+        k,
+        `unknown field; known fields here: ${CALC_BATCH_ITEM_KEYS.join(", ")}`,
+        id,
+        tool,
+      );
+  if (
+    o.id !== undefined &&
+    (typeof o.id !== "string" || o.id.length < 1 || o.id.length > 200)
+  )
+    return bad("id", "expected a text of 1 to 200 characters", null, tool);
+  if (tool === null)
+    return bad(
+      "tool",
+      "expected a calculator name such as calc_net_effective_rent",
+      id,
+    );
+  if (!tool.startsWith("calc_") || !calcTools.some((t) => t.name === tool))
+    return calcBatchEntryError(index, id, tool, {
+      error: "UnknownTool",
+      message: `no FactLot calculator named "${tool}" (a calc_ tool)`,
+      issues: [],
+    });
+  const args = o.arguments === undefined ? {} : o.arguments;
+  if (args === null || typeof args !== "object" || Array.isArray(args))
+    return bad("arguments", "expected object", id, tool);
+  const out = runTool(tool, args);
+  return out.ok
+    ? { index, id, tool, ok: true as const, result: out.result }
+    : calcBatchEntryError(index, id, tool, out.error);
+}
+
+const calculateBatchTool: ToolSpec = {
+  name: "calculate_batch",
+  title: "Run many calculations in one call (batch)",
+  description: `Up to ${CALC_BATCH_MAX_ITEMS} calculations in one call (a pipeline's, a portfolio's, a model's checks): each item names one calculator in tool (a calc_ tool such as calc_net_effective_rent) and gives its arguments exactly as that tool takes them, with an optional id of your own echoed back. Each item is answered or refused on its own, by the single calculator: results has one entry per item in the order sent (index, id, tool, ok), with result (exactly the single tool's result: formula, steps, warnings, provenance) when ok is true, and error (exactly the single tool's error: error, message, issues) when it is false; a wrong or missing field, an unknown tool or a misspelled item field is that item's error and does not stop the others. summary counts items, ok, failed and failed_indexes. Only a call that is not a list of 1 to ${CALC_BATCH_MAX_ITEMS} items fails whole. Input errors are free and never metered. Deterministic arithmetic on what you supply; not an appraisal, a valuation opinion or advice.`,
+  input: z.strictObject({
+    calculations: z
+      .array(
+        z.unknown().meta({
+          type: "object",
+          description:
+            "One calculation: { tool: a calc_ tool name, arguments: that tool's arguments, id?: your own label }. Checked on its own: invalid input is an error for this item only.",
+        }),
+      )
+      .min(1)
+      .max(CALC_BATCH_MAX_ITEMS)
+      .describe(
+        `The calculations to run (1 to ${CALC_BATCH_MAX_ITEMS}), each { tool, arguments, id? }. Results come back in this order.`,
+      ),
+  }),
+  path: "/v1/calc/batch",
+  run: (input: { calculations: unknown[] }) => {
+    const results = input.calculations.map(calcBatchItem);
+    const failed = results.flatMap((r) => (r.ok ? [] : [r.index]));
+    return {
+      results,
+      summary: {
+        items: results.length,
+        ok: results.length - failed.length,
+        failed: failed.length,
+        failed_indexes: failed,
+      },
+      notice: CALC_BATCH_NOTICE,
+    };
+  },
+};
+
 const ruleTools: ToolSpec[] = Object.entries(rulePacks).map(([name, r]) => ({
   name: `rules_${name}`,
   title: r.title,
@@ -1255,6 +1360,7 @@ const registryTools: ToolSpec[] = [
 /** Every FactLot tool, in a stable order. */
 export const tools: readonly ToolSpec[] = [
   ...calcTools,
+  calculateBatchTool,
   ...ruleTools,
   ...idTools,
   ...docTools,

@@ -9,7 +9,8 @@
  *     subscription (a reviewer), so nothing they send may count as the subscription's reliance.
  *   anything else (no key, a free OAuth connection that shares a meter by address): no account
  */
-import { hashKey, meterSubject } from "./keys.ts";
+import { hashKey, meterSubject, validActingFor } from "./keys.ts";
+import type { KV } from "./types.ts";
 import type { PaidCaller } from "./router.ts";
 
 export async function exchangeAccountId(
@@ -31,4 +32,36 @@ export function exchangeTestReason(
   return paid?.record.guest
     ? "the call came with a guest key (a key given to someone outside the subscription, such as a reviewer), and a full FactLot account key (a paid fl_live_ key or an email-verified fl_free_ key) is needed to send for real; a guest key sends test packages only"
     : undefined;
+}
+
+/**
+ * Who the key acts for, when the key is marked (keys.ts acting_for): its organisation and role,
+ * read from the key's own record, never from the request. A guest key and a key that is not active
+ * give none; a key without the mark gives none.
+ */
+export function exchangeActingFor(
+  paid: PaidCaller | undefined,
+): { organisation: string; role: string } | undefined {
+  if (!paid?.active || paid.record.guest) return undefined;
+  return validActingFor(paid.record.acting_for);
+}
+
+/** Per package id, who the sending key acted for (KV `actingfor:<package id>`, no key and no private detail). */
+export function actingForStore(kv: KV) {
+  const k = (id: string) => `actingfor:${id}`;
+  return {
+    async put(id: string, v: { organisation: string; role: string }) {
+      await kv.put(k(id), JSON.stringify(v));
+    },
+    async get(id: string) {
+      if (!/^[0-9a-f-]{36}$/.test(id)) return undefined;
+      const raw = await kv.get(k(id));
+      if (!raw) return undefined;
+      try {
+        return validActingFor(JSON.parse(raw));
+      } catch {
+        return undefined;
+      }
+    },
+  };
 }

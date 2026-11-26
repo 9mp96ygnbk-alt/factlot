@@ -1182,6 +1182,62 @@ _REGISTRY_TOOLS = {
     "registry_lookup_batch": _lookup_batch,
 }
 
+# calculate_batch (catalog.ts calculateBatchTool): each item is answered by the single calculator it names.
+CALC_BATCH_MAX_ITEMS = 100
+CALC_BATCH_NOTICE = (
+    "Each entry is the answer of the single calculator named in its tool, on the arguments given for it: "
+    "results[i].result is exactly that tool's result (formula, steps, warnings, provenance), and results[i].error is "
+    "exactly its error. An entry with an error does not stop the others. Results come back in the order sent. Input "
+    "errors are never counted against any allowance.")
+_CALC_BATCH_ITEM_KEYS = ("tool", "arguments", "id")
+
+
+def _calculate_batch_item(item: Any, index: int) -> dict[str, Any]:
+    def bad(path: str, message: str, id_: str | None = None, tool: str | None = None) -> dict[str, Any]:
+        return {"index": index, "id": id_, "tool": tool, "ok": False,
+                "error": {"error": "CalcInputError", "message": f"invalid input: {path or '(root)'}: {message}",
+                          "issues": [{"path": path, "message": message}]}}
+
+    if not isinstance(item, dict):
+        return bad("", "expected object")
+    id_ = item.get("id") if isinstance(item.get("id"), str) else None
+    tool = item.get("tool") if isinstance(item.get("tool"), str) else None
+    for k in item:
+        if k not in _CALC_BATCH_ITEM_KEYS:
+            return bad(k, f"unknown field; known fields here: {', '.join(_CALC_BATCH_ITEM_KEYS)}", id_, tool)
+    if "id" in item and (not isinstance(item["id"], str) or len(item["id"]) < 1 or len(item["id"]) > 200):
+        return bad("id", "expected a text of 1 to 200 characters", None, tool)
+    if tool is None:
+        return bad("tool", "expected a calculator name such as calc_net_effective_rent", id_)
+    if not tool.startswith("calc_") or tool[5:] not in CALCULATORS:
+        return {"index": index, "id": id_, "tool": tool, "ok": False,
+                "error": {"error": "UnknownTool",
+                          "message": f'no FactLot calculator named "{tool}" (a calc_ tool)',
+                          "issues": []}}
+    args = item["arguments"] if "arguments" in item else {}
+    if not isinstance(args, dict):
+        return bad("arguments", "expected object", id_, tool)
+    out = run_tool(tool, args)
+    if "error" in out and "issues" in out:
+        return {"index": index, "id": id_, "tool": tool, "ok": False, "error": out}
+    return {"index": index, "id": id_, "tool": tool, "ok": True, "result": out}
+
+
+def _calculate_batch(args: dict[str, Any]) -> dict[str, Any]:
+    # The envelope only: an item of any shape passes here and is answered or refused on its own below.
+    envelope = copy.deepcopy(_input_schemas()["calculate_batch"])
+    envelope["properties"]["calculations"]["items"] = {}
+    invalid = input_schema_issues(envelope, args)[:20]
+    if invalid:
+        raise _MultiInputError(invalid)
+    results = [_calculate_batch_item(item, k) for k, item in enumerate(args["calculations"])]
+    failed = [r["index"] for r in results if not r["ok"]]
+    return {"results": results,
+            "summary": {"items": len(results), "ok": len(results) - len(failed), "failed": len(failed),
+                        "failed_indexes": failed},
+            "notice": CALC_BATCH_NOTICE}
+
+
 _OTHER_TOOLS = {
     "id_parcel": lambda a: parcel_id(_str(a, "state_fips"), _str(a, "county_fips"), _str(a, "apn")).as_dict(),
     "id_entity": lambda a: entity_id(_str(a, "jurisdiction"), _str(a, "registry_number")).as_dict(),
@@ -1191,6 +1247,7 @@ _OTHER_TOOLS = {
     "id_document": _id_document,
     "id_parse": _id_parse,
     "fact_validate": _fact_validate,
+    "calculate_batch": _calculate_batch,
 }
 
 

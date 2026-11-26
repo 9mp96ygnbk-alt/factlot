@@ -507,3 +507,143 @@ test("fact_package_send and fact_package_status need runToolAsync; runTool says 
   const b = runTool("fact_package_status", { package_id: "x", token: "y" });
   assert.ok(!b.ok && /call runToolAsync/.test(b.error.message));
 });
+
+// --- acting for a named party ----------------------------------------------------------------------
+
+const PKG_ID = "11111111-2222-3333-4444-555555555555";
+const statusLink = `https://site.test/#/r/${PKG_ID}/ownertoken1`;
+const statusView = {
+  ok: true,
+  result: {
+    id: PKG_ID,
+    title: "T",
+    status: "sent",
+    sandbox: false,
+    to: { organisation: "Landlord Co" },
+    package_root: "r",
+    integrity: "ok",
+    responded_at: null,
+    reliances: [],
+    items: [],
+  },
+};
+function memoryStore() {
+  const m = new Map<string, { organisation: string; role: string }>();
+  return {
+    m,
+    store: {
+      put: async (id: string, v: { organisation: string; role: string }) => {
+        m.set(id, v);
+      },
+      get: async (id: string) => m.get(id),
+    },
+  };
+}
+const AGENT = { organisation: "Agent Services Co", role: "property_manager" };
+
+test("a key marked as acting for a party: the package records it, and fact_package_status shows it", async () => {
+  const { pkg, ids } = makePackage();
+  const { f, seen } = fakeExchange((b) =>
+    b.action === "status" ? { json: statusView } : sentOk(false)(),
+  );
+  configureExchange({ fetch: f, token: "cre_app" });
+  const { m, store } = memoryStore();
+  const caller = {
+    accountId: "acct_x",
+    actingFor: AGENT,
+    actingForStore: store,
+  };
+  const sent = await runWithExchangeCaller(caller, () =>
+    runToolAsync("fact_package_send", baseInput(pkg, ids)),
+  );
+  assert.ok(sent.ok, JSON.stringify(sent));
+  const r = sent.result as Json;
+  assert.deepEqual((r.acting_for as Json).organisation, AGENT.organisation);
+  assert.equal((r.acting_for as Json).role, AGENT.role);
+  assert.equal((r.acting_for as Json).recorded, true);
+  assert.deepEqual(seen[0]!.body.acting_for, AGENT);
+  assert.deepEqual(m.get(PKG_ID), AGENT);
+  // Status, read by anyone holding the link (even a call with no marked key), shows who the agent acts for.
+  const st = await runWithExchangeCaller({ actingForStore: store }, () =>
+    runToolAsync("fact_package_status", { status_link: statusLink }),
+  );
+  assert.ok(st.ok);
+  assert.deepEqual((st.result as Json).acting_for, AGENT);
+});
+
+test("a key without the mark behaves as before: nothing about a party in the request, the answer or the status", async () => {
+  const { pkg, ids } = makePackage();
+  const { f, seen } = fakeExchange((b) =>
+    b.action === "status" ? { json: statusView } : sentOk(false)(),
+  );
+  configureExchange({ fetch: f, token: "cre_app" });
+  const { m, store } = memoryStore();
+  const sent = await runWithExchangeCaller(
+    { accountId: "acct_x", actingForStore: store },
+    () => runToolAsync("fact_package_send", baseInput(pkg, ids)),
+  );
+  assert.ok(sent.ok);
+  assert.ok(!("acting_for" in (sent.result as Json)));
+  assert.ok(!("acting_for" in seen[0]!.body));
+  assert.equal(m.size, 0);
+  const st = await runWithExchangeCaller({ actingForStore: store }, () =>
+    runToolAsync("fact_package_status", { status_link: statusLink }),
+  );
+  assert.ok(st.ok);
+  assert.ok(!("acting_for" in (st.result as Json)));
+  // No caller at all (a local call): the same.
+  const local = await runToolAsync("fact_package_send", baseInput(pkg, ids));
+  assert.ok(local.ok && !("acting_for" in (local.result as Json)));
+});
+
+test("a caller cannot claim to act for a party by typing it in the request", async () => {
+  const { pkg, ids } = makePackage();
+  const { f, seen } = fakeExchange(sentOk(false));
+  configureExchange({ fetch: f, token: "cre_app" });
+  const claim = { organisation: "Someone Else LLC", role: "attorney" };
+  const typed = {
+    ...baseInput(pkg, ids),
+    acting_for: claim,
+    actingFor: claim,
+    from: {
+      ...(baseInput(pkg, ids).from as Json),
+      acting_for: claim,
+    },
+  };
+  // Unmarked key: the claim is not recorded anywhere (it is refused or ignored, never kept).
+  const { m, store } = memoryStore();
+  const a = await runWithExchangeCaller(
+    { accountId: "acct_x", actingForStore: store },
+    () => runToolAsync("fact_package_send", typed),
+  );
+  if (a.ok) assert.ok(!("acting_for" in (a.result as Json)));
+  for (const s of seen)
+    assert.ok(!JSON.stringify(s.body).includes("Someone Else"));
+  assert.equal(m.size, 0);
+  // Marked key: the key's own mark is recorded, never the typed one.
+  const b = await runWithExchangeCaller(
+    { accountId: "acct_x", actingFor: AGENT, actingForStore: store },
+    () => runToolAsync("fact_package_send", typed),
+  );
+  if (b.ok) {
+    assert.equal(
+      ((b.result as Json).acting_for as Json).organisation,
+      AGENT.organisation,
+    );
+  }
+  for (const s of seen)
+    assert.ok(!JSON.stringify(s.body).includes("Someone Else"));
+  assert.ok(
+    [...m.values()].every((v) => v.organisation === AGENT.organisation),
+  );
+  // A mark that is not an organisation and a role (a host's mistake) is dropped, not shown.
+  const c = await runWithExchangeCaller(
+    {
+      accountId: "acct_x",
+      actingFor: { organisation: "", role: "x" } as never,
+      actingForStore: store,
+    },
+    () => runToolAsync("fact_package_send", baseInput(pkg, ids)),
+  );
+  assert.ok(c.ok && !("acting_for" in (c.result as Json)));
+});
