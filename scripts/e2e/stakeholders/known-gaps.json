@@ -1,0 +1,13 @@
+{
+  "about": "Honest FAILs of the stakeholder jobs: a missing capability the jobs name. The runner exits non-zero for a FAIL that is not listed here (a new failure) and prints a note when a listed job passes (a closed gap: remove its entry). Matching is by job id and a phrase the reported capability must contain.",
+  "gaps": {
+    "landlord": {
+      "capability_contains": "no tool lets the receiving party answer a fact package",
+      "note": "fact_package_send and fact_package_status send and read; the counterparty's answer is given on the package's web page by a person."
+    },
+    "broker": {
+      "capability_contains": "a one-way fact sheet cannot be sent for the recipient's reliance",
+      "note": "relying_parties exist only for estoppel and rent_roll packages; a fact_confirmation needs the counterparty's own figure for every item."
+    }
+  }
+}
