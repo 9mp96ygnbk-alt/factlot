@@ -1,0 +1,195 @@
+{
+ "note": "Fact sheet citation rule (citationProblem / citation_problem), run by exchange.test.ts and python/tests/test_exchange_respond.py. accepted false means a problem is reported.",
+ "cases": [
+  {
+   "name": "made-up sha id, row 12",
+   "fact": {
+    "provenance": {
+     "method": "public_record",
+     "sources": [
+      {
+       "document_id": "fl:document:sha256-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "section": "row 12"
+      }
+     ]
+    }
+   },
+   "documents": [
+    {
+     "document_id": "fl:document:sha256-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+   ],
+   "accepted": true
+  },
+  {
+   "name": "row, no capture doc",
+   "fact": {
+    "provenance": {
+     "method": "public_record",
+     "sources": [
+      {
+       "document_id": "fl:document:sha256-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "section": "row 12"
+      }
+     ]
+    }
+   },
+   "documents": [],
+   "accepted": false
+  },
+  {
+   "name": "section trailing newline",
+   "fact": {
+    "provenance": {
+     "method": "public_record",
+     "sources": [
+      {
+       "document_id": "d1",
+       "section": "row 12\n"
+      }
+     ]
+    }
+   },
+   "documents": [
+    {
+     "document_id": "d1",
+     "sha256": "x"
+    }
+   ],
+   "accepted": false
+  },
+  {
+   "name": "doc id trailing newline",
+   "fact": {
+    "provenance": {
+     "method": "public_record",
+     "sources": [
+      {
+       "document_id": "fl:document:sha256-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n",
+       "section": "row 1"
+      }
+     ]
+    }
+   },
+   "documents": [
+    {
+     "document_id": "fl:document:sha256-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n"
+    }
+   ],
+   "accepted": false
+  },
+  {
+   "name": "quote is BOM only",
+   "fact": {
+    "provenance": {
+     "method": "extracted",
+     "sources": [
+      {
+       "document_id": "d1",
+       "quote": "﻿",
+       "page": 1
+      }
+     ]
+    }
+   },
+   "documents": [
+    {
+     "document_id": "d1",
+     "sha256": "x"
+    }
+   ],
+   "accepted": false
+  },
+  {
+   "name": "inferred",
+   "fact": {
+    "provenance": {
+     "method": "inferred",
+     "sources": [
+      {
+       "document_id": "d1",
+       "quote": "q",
+       "page": 1
+      }
+     ]
+    }
+   },
+   "documents": [
+    {
+     "document_id": "d1",
+     "sha256": "a"
+    }
+   ],
+   "accepted": false
+  },
+  {
+   "name": "sha256 1 char",
+   "fact": {
+    "provenance": {
+     "method": "extracted",
+     "sources": [
+      {
+       "document_id": "d1",
+       "quote": "q",
+       "page": 1
+      }
+     ]
+    }
+   },
+   "documents": [
+    {
+     "document_id": "d1",
+     "sha256": "x"
+    }
+   ],
+   "accepted": true
+  },
+  {
+   "name": "no document_id, doc named None/undefined",
+   "fact": {
+    "provenance": {
+     "method": "extracted",
+     "sources": [
+      {
+       "quote": "q",
+       "page": 1
+      }
+     ]
+    }
+   },
+   "documents": [
+    {
+     "document_id": "None",
+     "sha256": "x"
+    },
+    {
+     "document_id": "undefined",
+     "sha256": "x"
+    }
+   ],
+   "accepted": false
+  },
+  {
+   "name": "page float 1.5",
+   "fact": {
+    "provenance": {
+     "method": "extracted",
+     "sources": [
+      {
+       "document_id": "d1",
+       "quote": "q",
+       "page": 1.5
+      }
+     ]
+    }
+   },
+   "documents": [
+    {
+     "document_id": "d1",
+     "sha256": "x"
+    }
+   ],
+   "accepted": true
+  }
+ ]
+}

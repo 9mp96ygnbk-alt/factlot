@@ -129,7 +129,7 @@ def document_fingerprints(pkg: dict[str, Any]) -> set[str]:
     for d in pkg.get("documents") if isinstance(pkg.get("documents"), list) else []:
         if not isinstance(d, dict) or not isinstance(d.get("document_id"), str):
             continue
-        if (isinstance(d.get("sha256"), str) and d["sha256"]) or _SHA_DOCUMENT.match(d["document_id"]):
+        if (isinstance(d.get("sha256"), str) and d["sha256"]) or _SHA_DOCUMENT.fullmatch(d["document_id"]):
             out.add(d["document_id"])
     return out
 
@@ -148,15 +148,15 @@ def citation_problem(fact: dict[str, Any], fingerprints: set[str], fact_sheet: b
         src = src if isinstance(src, dict) else {}
         quote = src.get("quote")
         page = src.get("page")
-        quoted = isinstance(quote, str) and quote.strip() != "" and isinstance(page, (int, float)) and not isinstance(page, bool)
+        quoted = isinstance(quote, str) and quote.replace("\ufeff", "").strip() != "" and isinstance(page, (int, float)) and not isinstance(page, bool)
         section = src.get("section")
         located = (fact_sheet and prov.get("method") == "public_record" and isinstance(section, str)
-                   and RECORD_LOCATOR.match(section) is not None)
+                   and RECORD_LOCATOR.fullmatch(section) is not None)
         if not quoted and not located:
             return ('needs, in each source, a quote and a page, or, for a public-record fact, the row or line of the captured file '
                     'it was read from (section "row N" or "line N")' if fact_sheet else
                     "needs a quote and a page in each source (only a fact sheet takes a public-record fact's row instead)")
-        if str(src.get("document_id")) not in fingerprints:
+        if not isinstance(src.get("document_id"), str) or src["document_id"] not in fingerprints:
             return f"cites document {src.get('document_id')}, which has no SHA-256 fingerprint in the package"
     return None
 

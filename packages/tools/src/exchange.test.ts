@@ -1,5 +1,6 @@
 // fact_package_send and fact_package_status, against a fake exchange (no network).
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
 
 import {
@@ -1289,4 +1290,32 @@ test("fact_package_send refuses, before any call, an item whose fact does not ca
   assert.equal(o.ok, false);
   assert.match(JSON.stringify(o), /quote and a page/);
   assert.equal(seen.length, 0);
+});
+
+test("citationProblem: the shared vectors (spec/vectors/fact_sheet_citation.json), as the Python mirror runs them", () => {
+  const spec = JSON.parse(
+    readFileSync(
+      new URL(
+        "../../../spec/vectors/fact_sheet_citation.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  ) as {
+    cases: {
+      name: string;
+      fact: Record<string, unknown>;
+      documents: Record<string, unknown>[];
+      accepted: boolean;
+    }[];
+  };
+  assert.equal(spec.cases.length, 9);
+  for (const c of spec.cases) {
+    const problem = citationProblem(
+      c.fact,
+      documentFingerprints({ documents: c.documents }),
+      true,
+    );
+    assert.equal(problem === undefined, c.accepted, `${c.name}: ${problem}`);
+  }
 });

@@ -2,9 +2,12 @@
 fact_sheet and fact_package_respond tests of packages/tools/src/exchange.test.ts."""
 
 import copy
+import json
 import unittest
+from pathlib import Path
 
 from factlot import configure_exchange, run_tool, run_with_exchange_caller
+from factlot.exchange import citation_problem, document_fingerprints
 from test_exchange import Fake, make_package
 
 ID = "11111111-2222-3333-4444-555555555555"
@@ -218,3 +221,12 @@ class Respond(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SharedCitationVectors(unittest.TestCase):
+    def test_vectors(self):
+        spec = json.loads((Path(__file__).resolve().parents[2] / "spec" / "vectors" / "fact_sheet_citation.json").read_text("utf-8"))
+        self.assertEqual(len(spec["cases"]), 9)
+        for c in spec["cases"]:
+            problem = citation_problem(c["fact"], document_fingerprints({"documents": c["documents"]}), True)
+            self.assertEqual(problem is None, c["accepted"], f"{c['name']}: {problem}")

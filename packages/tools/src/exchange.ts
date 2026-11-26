@@ -531,7 +531,7 @@ export function citationProblem(
   for (const src of sources) {
     const quoted =
       typeof src?.quote === "string" &&
-      src.quote.trim() !== "" &&
+      src.quote.replace(/\uFEFF/g, "").trim() !== "" &&
       typeof src.page === "number";
     const located =
       factSheet &&
@@ -542,8 +542,11 @@ export function citationProblem(
       return factSheet
         ? 'needs, in each source, a quote and a page, or, for a public-record fact, the row or line of the captured file it was read from (section "row N" or "line N")'
         : "needs a quote and a page in each source (only a fact sheet takes a public-record fact's row instead)";
-    if (!fingerprints.has(String(src.document_id)))
-      return `cites document ${String(src.document_id)}, which has no SHA-256 fingerprint in the package`;
+    if (
+      typeof src?.document_id !== "string" ||
+      !fingerprints.has(src.document_id)
+    )
+      return `cites document ${String(src?.document_id)}, which has no SHA-256 fingerprint in the package`;
   }
   return undefined;
 }
