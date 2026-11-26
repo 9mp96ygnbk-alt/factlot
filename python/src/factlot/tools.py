@@ -1196,11 +1196,28 @@ CALC_BATCH_NOTICE = (
 _CALC_BATCH_ITEM_KEYS = ("tool", "arguments", "id")
 
 
+def _short_key(k: str) -> str:
+    return k[:64] + "..." if len(k) > 64 else k
+
+
+def _batch_item_fix(path: str, message: str) -> str:
+    if "unknown field" in message:
+        return f"remove {_short_key(path)}; an item has only tool, arguments and id"
+    if path == "tool":
+        return "send tool as the name of a calc_ calculator, for example calc_net_effective_rent"
+    if path == "arguments":
+        return "send arguments as an object holding that calculator's arguments"
+    if path == "id":
+        return "send id as a text of 1 to 200 characters, or leave it out"
+    return "send each item as an object { tool, arguments, id? }"
+
+
 def _calculate_batch_item(item: Any, index: int) -> dict[str, Any]:
     def bad(path: str, message: str, id_: str | None = None, tool: str | None = None) -> dict[str, Any]:
         return {"index": index, "id": id_, "tool": tool, "ok": False,
-                "error": {"error": "CalcInputError", "message": f"invalid input: {path or '(root)'}: {message}",
-                          "issues": [{"path": path, "message": message}]}}
+                "error": {"error": "CalcInputError", "message": f"invalid input: {_short_key(path) or '(root)'}: {message}",
+                          "issues": [{"path": path, "message": message}],
+                          "fields": [_short_key(path) or "tool"], "fix": _batch_item_fix(path, message)}}
 
     if not isinstance(item, dict):
         return bad("", "expected object")
@@ -1217,7 +1234,8 @@ def _calculate_batch_item(item: Any, index: int) -> dict[str, Any]:
         return {"index": index, "id": id_, "tool": tool, "ok": False,
                 "error": {"error": "UnknownTool",
                           "message": f'no FactLot calculator named "{tool}" (a calc_ tool)',
-                          "issues": []}}
+                          "issues": [], "fields": ["tool"],
+                          "fix": "send tool as the name of a calc_ calculator from tools/list, for example calc_net_effective_rent"}}
     args = item["arguments"] if "arguments" in item else {}
     if not isinstance(args, dict):
         return bad("arguments", "expected object", id_, tool)

@@ -124,3 +124,14 @@ test("the whole call fails only on its own shape: 1 to the cap, and nothing else
   });
   assert.equal(full.summary.ok, CALC_BATCH_MAX_ITEMS);
 });
+
+test("F7: an unknown item key is echoed cut to 64 characters in the fix, the message and the fields", () => {
+  const key = "K".repeat(5000);
+  const batch = ok("calculate_batch", {
+    calculations: [{ tool: "calc_irr", arguments: irr, [key]: 1 }],
+  });
+  const e = batch.results[0].error as Json;
+  assert.ok(e.fix.length < 300, `fix is ${e.fix.length} long`);
+  assert.ok(e.message.length < 400, `message is ${e.message.length} long`);
+  assert.ok(e.fields[0].length < 100);
+});

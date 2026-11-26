@@ -198,9 +198,13 @@ function calcBatchEntryError(
 }
 
 /** The fix for a batch item whose own shape is wrong. */
+/** A caller's own key as echoed back: at most 64 characters (as in actionable.ts). */
+const shortKey = (k: string): string =>
+  k.length > 64 ? `${k.slice(0, 64)}...` : k;
+
 function batchItemFix(path: string, message: string): string {
   if (/unknown field/.test(message))
-    return `remove ${path}; an item has only tool, arguments and id`;
+    return `remove ${shortKey(path)}; an item has only tool, arguments and id`;
   if (path === "tool")
     return "send tool as the name of a calc_ calculator, for example calc_net_effective_rent";
   if (path === "arguments")
@@ -219,10 +223,10 @@ function calcBatchItem(item: unknown, index: number) {
   ) =>
     calcBatchEntryError(index, id, tool, {
       error: "CalcInputError",
-      message: `invalid input: ${path || "(root)"}: ${message}`,
+      message: `invalid input: ${shortKey(path) || "(root)"}: ${message}`,
       issues: [{ path, message }],
       // Fields are named within the item, as { tool, arguments, id }.
-      fields: [path || "tool"],
+      fields: [shortKey(path) || "tool"],
       fix: batchItemFix(path, message),
     });
   if (item === null || typeof item !== "object" || Array.isArray(item))

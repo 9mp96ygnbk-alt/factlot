@@ -45,3 +45,15 @@ class Actionable(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BatchItems(unittest.TestCase):
+    def test_calculate_batch_item_errors_carry_fields_and_fix(self):
+        key = "K" * 5000
+        out = factlot.run_tool("calculate_batch", {"calculations": [
+            {"tool": "calc_irr", "id": ""}, {"tool": "nope_x"}, {"tool": "calc_irr", "arguments": {"cash_flows": [-1, 2]}, key: 1}]})
+        e = [r["error"] for r in out["results"]]
+        self.assertEqual(e[0]["fields"], ["id"])
+        self.assertEqual(e[0]["fix"], "send id as a text of 1 to 200 characters, or leave it out")
+        self.assertEqual(e[1]["fields"], ["tool"])
+        self.assertLess(len(e[2]["fix"]) + len(e[2]["message"]), 400)
