@@ -22,6 +22,7 @@ import {
   registrySnapshot,
   runToolAsync,
   tools,
+  withGuide,
 } from "@factlot/tools";
 import { z } from "zod";
 
@@ -164,12 +165,18 @@ function structured(data: Record<string, unknown>): CallToolResult {
   };
 }
 
-const SEARCH_DESCRIPTION =
-  "Search FactLot's knowledge base (tools, inputs, CRE predicates, ID and fact specifications). Returns matching document ids, titles, and URLs; call fetch for full text. A query on a subject the knowledge base does not cover returns no results and a note.";
-const FETCH_DESCRIPTION =
-  "Fetch the full text of a FactLot knowledge document by the id returned from search. With a registry loaded, a registry fact's source document_id (fl:document:sha256-…) returns that source snapshot: publisher, dataset, URL, retrieval date, as-of date, licence, AI-use and redistribution rights, file name and size.";
-const SCHEMA_GET_DESCRIPTION =
-  "Return the FactLot data model (Fact, Provenance, SourceRef, Rights, Relationship) as JSON Schema.";
+const SEARCH_DESCRIPTION = withGuide(
+  "search",
+  "Search FactLot's knowledge base (tools, inputs, CRE predicates, ID and fact specifications). Returns matching document ids, titles, and URLs; call fetch for full text. A query on a subject the knowledge base does not cover returns no results and a note.",
+);
+const FETCH_DESCRIPTION = withGuide(
+  "fetch",
+  "Fetch the full text of a FactLot knowledge document by the id returned from search. With a registry loaded, a registry fact's source document_id (fl:document:sha256-…) returns that source snapshot: publisher, dataset, URL, retrieval date, as-of date, licence, AI-use and redistribution rights, file name and size.",
+);
+const SCHEMA_GET_DESCRIPTION = withGuide(
+  "schema_get",
+  "Return the FactLot data model (Fact, Provenance, SourceRef, Rights, Relationship) as JSON Schema.",
+);
 
 const DOCUMENT_ID = /^fl:document:sha256-[a-f0-9]{64}$/;
 

@@ -19,6 +19,7 @@ import {
   getTool,
   rentRollCase,
   runTool,
+  runToolPlain,
   runToolAsync,
 } from "@factlot/tools";
 
@@ -3444,7 +3445,7 @@ describe("registry runner: the candidate batch, one service call per subject", (
           await new Promise((res) => setTimeout(res, opts.delay?.(k) ?? 0));
           const a = opts.answer
             ? opts.answer(tool, input)
-            : runTool(tool, input);
+            : runToolPlain(tool, input);
           return a instanceof Response ? a : new Response(JSON.stringify(a));
         } finally {
           stats.inFlight--;
@@ -3558,7 +3559,7 @@ describe("registry runner: the candidate batch, one service call per subject", (
     try {
       for (const [k, s] of subjects.entries()) {
         const { id, ...subject } = s;
-        const single = runTool(SINGLE, { ...subject, tax_year: 2026 });
+        const single = runToolPlain(SINGLE, { ...subject, tax_year: 2026 });
         if (!single.ok) {
           // The subject's own error object, coverage and all.
           assert.deepEqual(r.results[k], { id, error: single.error }, id);
@@ -3609,7 +3610,7 @@ describe("registry runner: the candidate batch, one service call per subject", (
       answer: (tool, input) =>
         (input as { urn?: string }).urn === subjects[1]!.urn
           ? unavailable
-          : runTool(tool, input),
+          : runToolPlain(tool, input),
     });
     const out = await withRunner(one.binding, () =>
       runToolAsync(BATCH, { subjects }),

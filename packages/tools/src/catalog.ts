@@ -2,6 +2,8 @@
  * The FactLot tool catalog: one list of tools, with identical names, inputs, and
  * outputs on every surface (MCP, REST, OpenAPI, and each AI provider's function calling).
  */
+import { actionableOutcome } from "./actionable.ts";
+import { withGuide } from "./guide.ts";
 import { ATTESTED_TOOLS, attestResult } from "./attestation.ts";
 import { CalcInputError, IsoDate, calculators, rulePacks } from "@factlot/calc";
 import {
@@ -140,6 +142,10 @@ export interface ToolError {
     | "ExchangeUnavailable";
   message: string;
   issues: { path: string; message: string }[];
+  /** For an input error: the fields it is about (issues[].path where the check named one). */
+  fields?: string[];
+  /** For an input error: what to change, in a sentence. */
+  fix?: string;
   /** On a registry NotFound: whether the region or registry asked about is loaded in this file. */
   coverage?: unknown;
 }
@@ -1243,7 +1249,7 @@ const registryTools: ToolSpec[] = [
     run: (i: never) => {
       const outcome = lookupBatchSync(
         (i as { items: LookupItem[] }).items,
-        (tool, input) => runTool(tool, input),
+        (tool, input) => runToolPlain(tool, input),
       );
       if (outcome.ok) return outcome.result;
       // No registry is no answer for any item: the whole call fails, as the single tools do.
@@ -1261,7 +1267,11 @@ export const tools: readonly ToolSpec[] = [
   ...packageTools,
   ...compTools,
   ...registryTools,
-];
+].map((t) => ({
+  ...t,
+  // Needs, one worked call, cost and what the tool never does (guide.ts).
+  description: withGuide(t.name, t.description, requiredFields(t)),
+}));
 
 export function getTool(name: string): ToolSpec | undefined {
   return tools.find((t) => t.name === name);
@@ -1454,6 +1464,14 @@ function errorOutcome(err: unknown): ToolOutcome {
  * need runToolAsync; every other tool runs here.
  */
 export function runTool(name: string, args: unknown): ToolOutcome {
+  return actionable(name, args, runToolPlain(name, args));
+}
+
+/**
+ * runTool without the `fields` and `fix` an input error gets: the answer a registry service, and the
+ * batch entries, give (each batch entry carries its error as the check made it).
+ */
+export function runToolPlain(name: string, args: unknown): ToolOutcome {
   const c = checkInput(name, args);
   if ("error" in c) return c.error;
   if (c.tool.async)
@@ -1529,6 +1547,24 @@ export async function runToolAsync(
   name: string,
   args: unknown,
 ): Promise<ToolOutcome> {
+  return actionable(name, args, await runToolAsyncPlain(name, args));
+}
+
+/** An input error with its field named and a fix (actionable.ts); any other outcome as it is. */
+function actionable<T extends ToolOutcome>(
+  name: string,
+  args: unknown,
+  o: T,
+): T {
+  if (o.ok) return o;
+  const tool = getTool(name);
+  return actionableOutcome(o, args, tool ? schemaOf(tool) : undefined);
+}
+
+async function runToolAsyncPlain(
+  name: string,
+  args: unknown,
+): Promise<ToolOutcome> {
   const c = checkInput(name, args);
   if ("error" in c) return c.error;
   if (c.tool.requires === "registry" && registryRunner) {
@@ -1572,6 +1608,12 @@ function schemaOf(tool: ToolSpec): Record<string, unknown> {
   let s = schemaCache.get(tool);
   if (!s) schemaCache.set(tool, (s = inputJsonSchema(tool)));
   return s;
+}
+
+/** The names of a tool's required input fields (none for an input that is not an object). */
+function requiredFields(tool: ToolSpec): string[] {
+  const r = (inputJsonSchema(tool) as { required?: unknown }).required;
+  return Array.isArray(r) ? (r as string[]) : [];
 }
 
 /** JSON Schema (draft 2020-12) of a tool's input, without the `$schema` key. */

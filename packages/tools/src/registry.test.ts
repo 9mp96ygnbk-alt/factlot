@@ -551,7 +551,12 @@ test("registry tools: TypeScript matches Python on the shared fixture", () => {
     assert.ok(!tarrant.ok);
     assert.deepEqual(b.results[1], {
       id: "T",
-      error: tarrant.ok ? null : tarrant.error,
+      // A batch entry carries the error as the check made it, without the single call's fields and fix.
+      error: tarrant.ok
+        ? null
+        : (({ fields: _f, fix: _x, ...e }) => (void _f, void _x, e))(
+            tarrant.error,
+          ),
     });
     assert.equal((b.results[2]?.error as { error: string }).error, "NotFound");
     // Answered subjects are what the hosted API meters, one lookup each.

@@ -36,14 +36,16 @@ import {
 import { unzip } from "@factlot/reports";
 import { createHandler } from "@factlot/server";
 import {
+  COST_TEXT,
   configureRegistryRunner,
   currentExchangeCaller,
+  inputJsonSchema,
   tools as catalog,
 } from "@factlot/tools";
 
 import { registryRunner } from "./registry.ts";
 import { handle } from "./router.ts";
-import type { Env, Fetcher, RateLimit } from "./types.ts";
+import type { Env, Fetcher, QuotaSpec, RateLimit } from "./types.ts";
 
 // --- Fakes ---------------------------------------------------------------------------------------
 
@@ -2426,6 +2428,18 @@ describe("tools/list on the hosted /mcp (the real inner server)", () => {
         assert.ok(t.title && t.title !== t.name, `${who} ${t.name}: a title`);
         assert.ok(t.description, `${who} ${t.name}: a description`);
         assert.equal(t.inputSchema?.type, "object", `${who} ${t.name}`);
+        // Self-describing: what it needs, a worked call, its cost, what it never does.
+        for (const marker of ["Needs: ", "Example: ", "Cost: ", "Never: "])
+          assert.ok(
+            t.description!.includes(marker),
+            `${who} ${t.name}: no "${marker}"`,
+          );
+        assert.ok(
+          Object.values(COST_TEXT).some((c) =>
+            t.description!.includes(`Cost: ${c}`),
+          ),
+          `${who} ${t.name}: a cost the guide names`,
+        );
         assert.equal(
           typeof t.annotations?.readOnlyHint,
           "boolean",
@@ -2445,12 +2459,122 @@ describe("tools/list on the hosted /mcp (the real inner server)", () => {
 
   it("the list stays one page of a size a client can load (a budget, so growth is noticed)", async () => {
     const { paidConnection } = await lists();
-    // About 0.34 MB of JSON (about 85,000 tokens) today, for 71 tools. A client that defers or
+    // About 0.38 MB of JSON (about 95,000 tokens) today, for 71 tools, the worked examples included. A client that defers or
     // hides tools by the size of the list (Claude Code's tool search does, above a share of the
     // context) decides on this number: raise the budget only on purpose.
     const minified = JSON.stringify(
       (JSON.parse(paidConnection.raw) as { result: unknown }).result,
     ).length;
-    assert.ok(minified < 360_000, `tools/list is ${minified} bytes`);
+    assert.ok(minified < 400_000, `tools/list is ${minified} bytes`);
+  });
+
+  it("an invalid input to any tool names the field, the rule and the fix, and is never counted", async () => {
+    const inner3 = await realInner();
+    // A registry that would answer anything: only an input check stops these calls.
+    configureRegistryRunner(
+      registryRunner({
+        fetch: async () =>
+          new Response(JSON.stringify({ ok: true, result: {} })),
+      }),
+    );
+    try {
+      const e = env({
+        GATING_ENABLED: "true",
+        ANTHROPIC_API_KEY: "x",
+        RL_ANON: new CountingLimit(1_000_000),
+      });
+      const { key } = await issue(e);
+      const free = (await connect(e, { decision: "free" })).tokens.access_token;
+      const used = async () => ({
+        sub: (await e.METER.quota("sub:sub_1", "month", 5000)).used,
+        address: (
+          await e.METER.quota(await addressSubject(IP, clock), "day", 5000)
+        ).used,
+      });
+      // Probing is not a request rate: the minute limit is lifted for this meter; the quota meters stay.
+      const meter = e.METER;
+      e.METER = Object.create(meter, {
+        hit: {
+          value: (s: string, _m: number, q?: QuotaSpec) =>
+            meter.hit(s, 1_000_000, q),
+        },
+      }) as typeof meter;
+      const clock = Date.now();
+      let id = 100;
+      const call = async (bearer: string, name: string, args: unknown) => {
+        const res = await handle(
+          new Request(`${API}/mcp`, {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              accept: "application/json, text/event-stream",
+              "cf-connecting-ip": IP,
+              ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
+            },
+            body: JSON.stringify({
+              jsonrpc: "2.0",
+              id: ++id,
+              method: "tools/call",
+              params: { name, arguments: args },
+            }),
+          }),
+          e,
+          inner3.api,
+          { now: () => clock },
+        );
+        const j = (await res.json()) as {
+          result?: { isError?: boolean; content?: { text: string }[] };
+        };
+        return j.result ?? (j as never);
+      };
+      const before = await used();
+      let checked = 0;
+      for (const t of catalog) {
+        const schema = inputJsonSchema(t) as { required?: string[] };
+        const bad: unknown[] = [{ zzz_not_a_field: 1 }];
+        if (schema.required?.length) bad.push({});
+        for (const bearer of ["", free, key]) {
+          for (const args of bad) {
+            const r = await call(bearer, t.name, args);
+            const who = `${t.name} ${JSON.stringify(args)}`;
+            assert.equal(
+              r?.isError,
+              true,
+              `${who}: an error ${JSON.stringify(r).slice(0, 200)}`,
+            );
+            const err = JSON.parse(r!.content![0]!.text) as {
+              error: string;
+              message: string;
+              fix?: string;
+              counted?: boolean;
+              fields?: string[];
+              issues: { path: string; message: string }[];
+            };
+            // A tool of the paid plans is refused a free caller before its input is read.
+            if (err.error === "PlanRequired" && bearer !== key) {
+              assert.notEqual(err.counted, true, `${who}: not counted`);
+              continue;
+            }
+            assert.ok(
+              /InputError$/.test(err.error),
+              `${who}: ${err.error} ${err.message.slice(0, 120)}`,
+            );
+            assert.ok((err.fields ?? []).length > 0, `${who}: names a field`);
+            assert.ok(
+              err.message.includes(err.fields![0]!),
+              `${who}: the message names the field`,
+            );
+            assert.ok((err.fix ?? "").length > 10, `${who}: a fix`);
+            assert.notEqual(err.counted, true, `${who}: not counted`);
+            checked++;
+          }
+        }
+      }
+      assert.ok(checked >= catalog.length * 3, `${checked} calls`);
+      assert.deepEqual(await used(), before, "no input error was counted");
+    } finally {
+      configureRegistryRunner(undefined);
+      inner3.close();
+    }
   });
 });

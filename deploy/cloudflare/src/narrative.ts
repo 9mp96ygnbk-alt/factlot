@@ -24,6 +24,7 @@ import {
   canonicalJson,
   runToolAsync,
   tools,
+  withGuide,
   type ToolSpec,
 } from "@factlot/tools";
 
@@ -60,8 +61,10 @@ const NARRATABLE = new Map<string, ToolSpec>(tools.map((t) => [t.name, t]));
 export const REPORT_NARRATIVE_TOOL = {
   name: REPORT_NARRATIVE,
   title: "Plain-English summary of a result (model), figures verified",
-  description:
+  description: withGuide(
+    "report_narrative",
     'Hosted FactLot tool (api.factlot.com, Pro and Team keys; one narrative from the plan\'s monthly allowance). Give a FactLot tool\'s name and its input (FactLot recomputes the result itself; required for Texas tools) or its result, and an audience: summary, client_memo or plain_english. A model, called by FactLot for this request only, drafts prose from the result alone; FactLot then checks every number, percentage, money amount, date and statute citation in the prose against the result and removes any sentence with a figure the result does not contain (listed in unverified_sentences), and removes advice and any wording that calls the result an appraisal or opinion of value. Returns text, label ("Drafted by a model; figures verified by FactLot against <tool>@<version>" when FactLot recomputed the result, "Drafted by a model; figures matched against the result you supplied (not recomputed by FactLot)" otherwise), for Texas tools the notice that the arithmetic is not an appraisal or legal advice, what was removed and why, and nothing_stored: true. Describes; never advises or recommends.',
+  ),
   inputSchema: {
     type: "object",
     properties: {

@@ -4346,7 +4346,7 @@
       "post": {
         "operationId": "id_space",
         "summary": "FactLot space (suite) ID",
-        "description": "FactLot ID for a suite or unit within a building, given the building's FactLot URN (from id_building). Suite designators are normalized: \"Suite 100\", \"Ste 100\" and \"#100\" agree, while \"1-20\" and \"120\" stay distinct.",
+        "description": "FactLot ID for a suite or unit within a building, given the building's FactLot URN (from id_building). Suite designators are normalized: \"Suite 100\", \"Ste 100\" and \"#100\" agree, while \"1-20\" and \"120\" stay distinct.\n\n Needs: building_urn, suite (every other field is optional).",
         "x-openai-isConsequential": false,
         "requestBody": {
           "required": true,
@@ -4424,7 +4424,7 @@
       "post": {
         "operationId": "id_document",
         "summary": "FactLot document ID",
-        "description": "Content-addressed FactLot ID (SHA-256) for a document such as a lease, amendment, or estoppel.",
+        "description": "Content-addressed FactLot ID (SHA-256) for a document such as a lease, amendment, or estoppel.\n\n Needs: no required field (every field is optional). Example: id_document {\"content_base64\":\"SGVsbG8=\"}. Cost: free, not counted as a registry lookup or a report; an input error is never counted.",
         "x-openai-isConsequential": false,
         "requestBody": {
           "required": true,

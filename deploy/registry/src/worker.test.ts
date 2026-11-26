@@ -40,7 +40,7 @@ import {
   equityRule,
   getTool,
   hostedWithheldCounties,
-  runTool,
+  runToolPlain as runTool,
   selectEquityCandidates,
 } from "../../../packages/tools/src/index.ts";
 

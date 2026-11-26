@@ -9,6 +9,8 @@
  * ```
  */
 export * from "./catalog.ts";
+export { COST_TEXT, TOOL_GUIDE, withGuide } from "./guide.ts";
+export type { CostClass, ToolGuide } from "./guide.ts";
 export {
   ExchangeUnavailableError,
   configureExchange,

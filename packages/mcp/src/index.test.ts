@@ -403,3 +403,18 @@ test("tool descriptions state what a tool does and never instruct the model", as
   }
   await client.close();
 });
+
+test("every tool the server lists, the local ones too, says what it needs, one call, its cost and what it never does", async () => {
+  const [ct, st] = InMemoryTransport.createLinkedPair();
+  await createServer({ registry: true, localFiles: true }).connect(st);
+  const client = new Client({ name: "test", version: "0.0.0" });
+  await client.connect(ct);
+  const { tools: listed, nextCursor } = await client.listTools();
+  assert.equal(nextCursor, undefined);
+  assert.ok(listed.length >= 60, `${listed.length} tools`);
+  for (const t of listed) {
+    for (const marker of ["Needs: ", "Example: ", "Cost: ", "Never: "])
+      assert.ok(t.description?.includes(marker), `${t.name}: no "${marker}"`);
+    assert.ok(t.title && t.annotations, `${t.name}: title and annotations`);
+  }
+});
