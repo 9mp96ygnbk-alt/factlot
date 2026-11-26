@@ -87,6 +87,26 @@ test("a bad item is its own error: unknown tool, not a calculator, bad shapes, u
   assert.equal(r[6]!.error.issues[0].path, "argument");
   assert.equal(r[7]!.error.issues[0].path, "id");
   assert.equal(batch.summary.failed, 8);
+  // Every failed item names its field and a fix, the same as the single tools do.
+  for (const e of r.filter((x) => !x.ok)) {
+    assert.ok(Array.isArray(e.error.fields) && e.error.fields.length > 0);
+    assert.ok(typeof e.error.fix === "string" && e.error.fix.length > 10);
+  }
+  assert.deepEqual(r[1]!.error.fields, ["tool"]);
+  assert.deepEqual(r[2]!.error.fields, ["tool"]);
+  assert.deepEqual(r[5]!.error.fields, ["arguments"]);
+  assert.deepEqual(r[6]!.error.fields, ["argument"]);
+  assert.deepEqual(r[7]!.error.fields, ["id"]);
+});
+
+test("an item whose calculator refuses its arguments carries the calculator's own fields and fix", () => {
+  const batch = ok("calculate_batch", {
+    calculations: [{ tool: "calc_irr", arguments: {} }],
+  });
+  const e = (batch.results as Json[])[0]!;
+  assert.equal(e.ok, false);
+  assert.ok(e.error.fields.length > 0);
+  assert.ok(e.error.fix.length > 10);
 });
 
 test("the whole call fails only on its own shape: 1 to the cap, and nothing else at the top", () => {

@@ -195,6 +195,20 @@ export const TOOL_GUIDE: Record<string, ToolGuide> = {
     },
     never: "decides what the lease allows: it applies the terms you enter",
   },
+  calculate_batch: {
+    cost: "free",
+    example: {
+      calculations: [
+        {
+          tool: "calc_capex_recovery",
+          arguments: { cost: 250000, amortization_years: 7 },
+          id: "roof",
+        },
+      ],
+    },
+    never:
+      "runs anything but the calc_ calculators named in each item, or reads a lease: each item's arguments are the ones you enter",
+  },
   calc_cam_reconciliation_batch: {
     cost: "free",
     example: {

@@ -197,6 +197,19 @@ function calcBatchEntryError(
   return { index, id, tool, ok: false as const, error };
 }
 
+/** The fix for a batch item whose own shape is wrong. */
+function batchItemFix(path: string, message: string): string {
+  if (/unknown field/.test(message))
+    return `remove ${path}; an item has only tool, arguments and id`;
+  if (path === "tool")
+    return "send tool as the name of a calc_ calculator, for example calc_net_effective_rent";
+  if (path === "arguments")
+    return "send arguments as an object holding that calculator's arguments";
+  if (path === "id")
+    return "send id as a text of 1 to 200 characters, or leave it out";
+  return "send each item as an object { tool, arguments, id? }";
+}
+
 function calcBatchItem(item: unknown, index: number) {
   const bad = (
     path: string,
@@ -208,6 +221,9 @@ function calcBatchItem(item: unknown, index: number) {
       error: "CalcInputError",
       message: `invalid input: ${path || "(root)"}: ${message}`,
       issues: [{ path, message }],
+      // Fields are named within the item, as { tool, arguments, id }.
+      fields: [path || "tool"],
+      fix: batchItemFix(path, message),
     });
   if (item === null || typeof item !== "object" || Array.isArray(item))
     return bad("", "expected object");
@@ -238,6 +254,8 @@ function calcBatchItem(item: unknown, index: number) {
       error: "UnknownTool",
       message: `no FactLot calculator named "${tool}" (a calc_ tool)`,
       issues: [],
+      fields: ["tool"],
+      fix: "send tool as the name of a calc_ calculator from tools/list, for example calc_net_effective_rent",
     });
   const args = o.arguments === undefined ? {} : o.arguments;
   if (args === null || typeof args !== "object" || Array.isArray(args))
