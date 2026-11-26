@@ -351,10 +351,19 @@ export function oauthHelpers(env: Env): OAuthHelpers {
 
 /**
  * Stored encrypted with the grant: the subscription, never a key. A sign-in with a guest key
- * (keys.ts) also keeps that key's public id, so the connection stays on the guest's meter.
+ * (keys.ts) also keeps that key's public id, so the connection stays on the guest's meter. A
+ * sign-in with any key keeps that key's public id in `key`: only that key, while it is live and
+ * still marked, gives the connection an acting_for mark (an email sign-in, or a grant from before
+ * `key` existed, carries none).
  */
 type OAuthProps =
-  | { v: 1; tier: "paid"; subscription: string; guest_key?: string }
+  | {
+      v: 1;
+      tier: "paid";
+      subscription: string;
+      guest_key?: string;
+      key?: string;
+    }
   | {
       v: 1;
       tier: "free";
@@ -427,6 +436,12 @@ export type OAuthCaller =
       subject: string;
       /** The subscription's newest live key: plan, status and quotas, as for a key. */
       paid: PaidCaller;
+      /**
+       * The key the grant was signed in with, while it is still live on the subscription (not
+       * rotated, not revoked); undefined for an email sign-in or an older grant. Only its own
+       * acting_for mark may reach the tools (exchange-account.ts exchangeActingFor).
+       */
+      signInKey?: { hash: string; record: KeyRecord };
     };
 
 export interface ResolveOptions {
@@ -487,6 +502,10 @@ export async function resolveOAuthToken(
   const d = billingDeps(env, opts.fetchImpl, opts.now);
   if (d) record = await refreshIfStale(d, newest.hash, record);
   if (stripeStatusIsTerminal(record.stripe_status)) return ended();
+  const signedIn =
+    typeof props.key === "string"
+      ? keys.find((k) => keyId(k.hash) === props.key)
+      : undefined;
   return {
     tier: "paid",
     grantId,
@@ -497,6 +516,14 @@ export async function resolveOAuthToken(
       record,
       active: deriveStatus(record) === "active",
     },
+    ...(signedIn
+      ? {
+          signInKey: {
+            hash: signedIn.hash,
+            record: signedIn.hash === newest.hash ? record : signedIn.record,
+          },
+        }
+      : {}),
   };
 }
 
@@ -839,6 +866,7 @@ async function grant(
         subscription: string;
         via: "key" | "email";
         guest_key?: string;
+        key?: string;
       }
     | { tier: "free"; meter: string },
   view: ConsentView,
@@ -850,6 +878,7 @@ async function grant(
           tier: "paid",
           subscription: who.subscription,
           ...(who.guest_key ? { guest_key: who.guest_key } : {}),
+          ...(who.key ? { key: who.key } : {}),
         }
       : { v: 1, tier: "free", meter: who.meter };
   const metadata: GrantMeta = {
@@ -1239,6 +1268,7 @@ async function authorizeRoute(
         tier: "paid",
         subscription: caller.record.subscription,
         via: "key",
+        key: keyId(caller.hash),
         ...(caller.record.guest ? { guest_key: keyId(caller.hash) } : {}),
       },
       txn.view,

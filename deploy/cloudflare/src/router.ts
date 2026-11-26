@@ -2051,13 +2051,20 @@ async function route(
     // fact_package_send reads which account is calling from here; the key itself never passes.
     // audit_expense_statement reads the plan rule: with gating on, only a Pro or Team caller gets
     // the whole answer (a free key or no key gets the summary).
+    // An OAuth connection carries only the mark of the key it was signed in with (never another key's).
+    const actingFor = exchangeActingFor(
+      paid,
+      oauth === undefined
+        ? undefined
+        : oauth.tier === "paid"
+          ? { signInKey: oauth.signInKey }
+          : {},
+    );
     return runWithExchangeCaller(
       {
         accountId: exchangeAccount,
         testReason: exchangeTestReason(paid),
-        ...(exchangeActingFor(paid)
-          ? { actingFor: exchangeActingFor(paid) }
-          : {}),
+        ...(actingFor ? { actingFor } : {}),
         actingForStore: actingForStore(env.KEYS),
         fullAudit: !gating || paid !== undefined,
         hosted: true,

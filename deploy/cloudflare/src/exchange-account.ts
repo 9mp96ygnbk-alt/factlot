@@ -9,7 +9,13 @@
  *     subscription (a reviewer), so nothing they send may count as the subscription's reliance.
  *   anything else (no key, a free OAuth connection that shares a meter by address): no account
  */
-import { hashKey, meterSubject, validActingFor } from "./keys.ts";
+import {
+  hashKey,
+  isLiveKey,
+  meterSubject,
+  validActingFor,
+  type KeyRecord,
+} from "./keys.ts";
 import type { KV } from "./types.ts";
 import type { PaidCaller } from "./router.ts";
 
@@ -38,11 +44,22 @@ export function exchangeTestReason(
  * Who the key acts for, when the key is marked (keys.ts acting_for): its organisation and role,
  * read from the key's own record, never from the request. A guest key and a key that is not active
  * give none; a key without the mark gives none.
+ *
+ * An OAuth connection (`oauth` given) stands for the subscription, and `paid` is then its newest
+ * key, which may be a different key from the one the person signed in with. Such a connection
+ * carries a mark only from the key the grant was signed in with (`oauth.signInKey`), while that key
+ * is live (not rotated, not revoked), not a guest's, and still marked; never another key's mark.
  */
 export function exchangeActingFor(
   paid: PaidCaller | undefined,
+  oauth?: { signInKey?: { record: KeyRecord } },
 ): { organisation: string; role: string } | undefined {
   if (!paid?.active || paid.record.guest) return undefined;
+  if (oauth !== undefined) {
+    const signedIn = oauth.signInKey?.record;
+    if (!signedIn || signedIn.guest || !isLiveKey(signedIn)) return undefined;
+    return validActingFor(signedIn.acting_for);
+  }
   return validActingFor(paid.record.acting_for);
 }
 

@@ -2578,3 +2578,106 @@ describe("tools/list on the hosted /mcp (the real inner server)", () => {
     }
   });
 });
+
+describe("acting_for over OAuth: only the marked key's own grant carries its mark", () => {
+  const MARK = { organisation: "Invented Agency LLC", role: "authorized_agent" };
+  /** What a tool sees as the caller's acting_for, for one tools/call through the connection. */
+  const seen = async (e: Env, bearer: string) => {
+    const marks: unknown[] = [];
+    const spy: Fetcher = {
+      fetch: async (r: Request) => {
+        marks.push(currentExchangeCaller()?.actingFor ?? null);
+        return inner.fetch(r);
+      },
+    };
+    const res = await handle(
+      new Request(`${API}/mcp`, {
+        method: "POST",
+        headers: {
+          "cf-connecting-ip": IP,
+          "content-type": "application/json",
+          accept: "application/json, text/event-stream",
+          authorization: `Bearer ${bearer}`,
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 7,
+          method: "tools/call",
+          params: { name: "calc_noi", arguments: {} },
+        }),
+      }),
+      e,
+      spy,
+    );
+    assert.equal(res.status, 200, await res.clone().text());
+    await res.body?.cancel();
+    assert.equal(marks.length, 1);
+    return marks[0];
+  };
+
+  it("a sign-in with the unmarked owner key never carries a newer key's mark", async () => {
+    const e = env({ RL_ANON: new CountingLimit(1000) });
+    const owner = await issue(e, { created: "2026-11-01T00:00:00Z" });
+    await issue(e, { created: "2026-11-05T00:00:00Z", acting_for: MARK });
+    const { tokens } = await connect(e, { decision: "key", key: owner.key });
+    assert.equal(await seen(e, tokens.access_token), null);
+    // The same key used directly carries none either.
+    assert.equal(await seen(e, owner.key), null);
+  });
+
+  it("a sign-in with the marked key carries its mark, even when a newer unmarked key exists", async () => {
+    const e = env({ RL_ANON: new CountingLimit(1000) });
+    await issue(e, { created: "2026-11-01T00:00:00Z" });
+    const marked = await issue(e, {
+      created: "2026-11-05T00:00:00Z",
+      acting_for: MARK,
+    });
+    const { tokens } = await connect(e, { decision: "key", key: marked.key });
+    assert.deepEqual(await seen(e, tokens.access_token), MARK);
+    await issue(e, { created: "2026-11-09T00:00:00Z" });
+    assert.deepEqual(await seen(e, tokens.access_token), MARK);
+  });
+
+  it("the mark ends when the marked key is rotated, even to a key with the same mark", async () => {
+    const e = env({ RL_ANON: new CountingLimit(1000) });
+    await issue(e, { created: "2026-11-01T00:00:00Z" });
+    const marked = await issue(e, {
+      created: "2026-11-05T00:00:00Z",
+      acting_for: MARK,
+    });
+    const { tokens } = await connect(e, { decision: "key", key: marked.key });
+    assert.deepEqual(await seen(e, tokens.access_token), MARK);
+    await writeKey(e.KEYS, marked.hash, {
+      ...(await readKey(e.KEYS, marked.hash))!,
+      replaced_by: "abc",
+    });
+    await issue(e, { created: "2026-11-09T00:00:00Z", acting_for: MARK });
+    assert.equal(await seen(e, tokens.access_token), null);
+  });
+
+  it("the mark ends when the marked key loses its mark", async () => {
+    const e = env({ RL_ANON: new CountingLimit(1000) });
+    const marked = await issue(e, { acting_for: MARK });
+    const { tokens } = await connect(e, { decision: "key", key: marked.key });
+    assert.deepEqual(await seen(e, tokens.access_token), MARK);
+    const rec = (await readKey(e.KEYS, marked.hash))!;
+    delete rec.acting_for;
+    await writeKey(e.KEYS, marked.hash, rec);
+    assert.equal(await seen(e, tokens.access_token), null);
+  });
+
+  it("the mark ends when the marked key is revoked; the connection stays on the subscription", async () => {
+    const e = env({ RL_ANON: new CountingLimit(1000) });
+    await issue(e, { created: "2026-11-01T00:00:00Z", acting_for: MARK });
+    const marked = await issue(e, {
+      created: "2026-11-05T00:00:00Z",
+      acting_for: MARK,
+    });
+    const { tokens } = await connect(e, { decision: "key", key: marked.key });
+    await writeKey(e.KEYS, marked.hash, {
+      ...(await readKey(e.KEYS, marked.hash))!,
+      revoked_at: "2026-11-10T00:00:00Z",
+    });
+    assert.equal(await seen(e, tokens.access_token), null);
+  });
+});
