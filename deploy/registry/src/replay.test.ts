@@ -222,3 +222,30 @@ test("F5: a difference is explained only by its own object's newer as_of, never 
     "differ",
   );
 });
+
+test("G8: a text difference outside the object whose as_of changed is never explained", () => {
+  const ok = (result: unknown): ToolOutcome => ({ ok: true, result });
+  const a = ok({
+    warnings: ["value is an appraisal opinion"],
+    coverage: { as_of: "2026-01-01" },
+  });
+  const b = ok({
+    warnings: ["something unrelated"],
+    coverage: { as_of: "2026-02-01" },
+  });
+  assert.equal(compareOutcomes(a, b).verdict, "differ");
+  // Inside one fact, a sibling object's date explains nothing either.
+  const f = (note: string, as_of: string) =>
+    ok({ facts: [{ id: "f1", note, citation: { as_of } }] });
+  assert.equal(
+    compareOutcomes(f("x", "2026-01-01"), f("y", "2026-02-01")).verdict,
+    "differ",
+  );
+  // The object's own date still explains its own change.
+  const own = (value: number, as_of: string) =>
+    ok({ facts: [{ id: "f1", value, as_of }] });
+  assert.equal(
+    compareOutcomes(own(1, "2026-01-01"), own(2, "2026-02-01")).verdict,
+    "explained",
+  );
+});

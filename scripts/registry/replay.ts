@@ -206,8 +206,10 @@ function child(v: unknown, step: string): unknown {
 /**
  * True when the difference at `path` is the data's own newer date: the nearest object on the path (the differing
  * value's own object or the closest one above it) that holds an `as_of` anywhere inside it has a different newest
- * `as_of` in the two outcomes. A path under `rights` is never explained (a change of rights is not newer data), and a date elsewhere in
- * the answer (another fact's) explains nothing.
+ * `as_of` in the two outcomes. The answer as a whole (`$.result`) is never that object, so a date elsewhere in the
+ * answer (another fact's, the coverage's) explains nothing. A text difference (a string on either side) is explained
+ * only by an object with its own `as_of` key: text beside or outside the object whose as_of changed (warnings beside
+ * coverage.as_of) is never explained. A path under `rights` is never explained (a change of rights is not newer data).
  */
 function ownDateDiffers(a: unknown, b: unknown, path: string): boolean {
   const steps = pathSteps(path);
@@ -217,8 +219,17 @@ function ownDateDiffers(a: unknown, b: unknown, path: string): boolean {
     const [x, y] = chain[chain.length - 1]!;
     chain.push([child(x, st), child(y, st)]);
   }
-  for (let n = chain.length - 1; n >= 0; n--) {
+  const ownAsOf = (v: unknown) =>
+    v !== null &&
+    typeof v === "object" &&
+    !Array.isArray(v) &&
+    Object.hasOwn(v, "as_of");
+  const [va, vb] = chain[chain.length - 1]!;
+  const text = typeof va === "string" || typeof vb === "string";
+  // chain[0] is the outcome and chain[1] the answer as a whole: neither explains a part of it.
+  for (let n = chain.length - 1; n >= 2; n--) {
     const [x, y] = chain[n]!;
+    if (text && !ownAsOf(x) && !ownAsOf(y)) continue;
     const xa = newestAsOf(x);
     const ya = newestAsOf(y);
     if (xa !== null || ya !== null)
