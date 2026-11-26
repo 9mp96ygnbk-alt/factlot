@@ -58,6 +58,10 @@ Mountain time, so pass `as_of` there.
 - `notes`: plain statements of what the rule does not cover, with the sections to read (late
   protests and the other §41.44 deadlines, §41.44(b)-(c-3); roll corrections, §25.25).
 
+Wherever FactLot offers a coming season's dates (`next_season`, the protest calendar, the property sheet's
+protest line, the site's deadline page), it says: "Season dates are computed from statute text and are a draft
+pending review." There is no calendar tool; the calendar stays a report until it has been reviewed.
+
 The warning that a notice delivered after April 15 moves the deadline later appears only when no
 notice date is given and the deadline is open or not yet open. These fields were added without a
 version change: every earlier field keeps its value and meaning.

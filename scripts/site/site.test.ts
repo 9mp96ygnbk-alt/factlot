@@ -347,6 +347,16 @@ describe("texas hub", () => {
     ])
       assert.ok(html.includes(sentence) && deadline.includes(sentence));
   });
+  it("says on the protest deadline page, wherever it offers season dates, that they are computed from statute text and are a draft pending review", () => {
+    const sentence =
+      "Season dates are computed from statute text and are a draft pending review.";
+    assert.ok(
+      deadline.split(sentence).length - 1 >= 2,
+      "after the table and after the next_season description",
+    );
+    // The statement describes the software; it does not conclude anything about a deadline in law.
+    assert.ok(!/\byou (must|have to|will lose)\b/i.test(deadline));
+  });
   it("names the tools and the connection URLs", () => {
     for (const t of [
       "registry_get",
