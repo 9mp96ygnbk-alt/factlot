@@ -63,12 +63,48 @@ const appToken = (): string | undefined =>
   config.token ?? envOf("FACTLOT_EXCHANGE_TOKEN");
 
 /**
+ * The party a key acts for: an organisation's name and a role in it. A key is marked by the
+ * maintainer, never by a caller. It names an organisation, never a private individual's details.
+ */
+export interface ActingFor {
+  organisation: string;
+  role: string;
+}
+
+/** The mark as shown: only its two fields, whatever else a store or the Record returned. */
+export function cleanActingFor(v: unknown): ActingFor | undefined {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return undefined;
+  const { organisation, role } = v as Record<string, unknown>;
+  return typeof organisation === "string" &&
+    organisation.length > 0 &&
+    organisation.length <= 120 &&
+    typeof role === "string" &&
+    role.length > 0 &&
+    role.length <= 80
+    ? { organisation, role }
+    : undefined;
+}
+
+/**
  * Who is calling, set by a host that knows (the hosted Worker, after it has checked a FactLot
  * key). accountId is a stable id for the account behind the key (never the key itself). Without it
  * a package is sent in test mode.
  */
 export interface ExchangeCaller {
   accountId?: string;
+  /**
+   * Set by the host when the key behind the call is marked as acting for a named party (an
+   * organisation and a role). It never comes from the request: a caller cannot type it in.
+   */
+  actingFor?: ActingFor;
+  /**
+   * Where the host keeps, per package id, who the sending key acted for, so fact_package_status can
+   * show it. Both calls may fail; a failure never stops a send or a status read.
+   */
+  actingForStore?: {
+    put(packageId: string, actingFor: ActingFor): Promise<void>;
+    get(packageId: string): Promise<ActingFor | undefined>;
+  };
   /** Why this caller sends test packages only, when the host knows (a guest key). */
   testReason?: string;
   /**
@@ -617,6 +653,8 @@ export async function sendFactPackage(
   // the Record can only take as a test.
   const caller = callerStore.getStore();
   const accountId = caller?.accountId;
+  // Only the host's mark on the key counts; nothing in the request can set it.
+  const actingFor = cleanActingFor(caller?.actingFor);
   const forward = Boolean(appToken() && accountId);
   const sent = await call(
     {
@@ -637,10 +675,21 @@ export async function sendFactPackage(
       approval_confirmed: true,
       ...(input.attestation ? { attestation: input.attestation } : {}),
       ...(forward ? { sender_account: accountId } : {}),
+      ...(actingFor ? { acting_for: actingFor } : {}),
     },
     forward,
   );
   const id = String(sent.id);
+  // Who the key acts for is kept by the host beside the package, so fact_package_status can show it.
+  let actingRecorded = false;
+  if (actingFor && caller?.actingForStore) {
+    try {
+      await caller.actingForStore.put(id, actingFor);
+      actingRecorded = true;
+    } catch {
+      actingRecorded = false;
+    }
+  }
   const reliances = (sent.reliances_recorded as Json[]) ?? [];
   const sandbox = sent.sandbox === true;
   const reason = !appToken()
@@ -676,6 +725,17 @@ export async function sendFactPackage(
     ...(att ? { attestation: att } : {}),
     ...(isJson(sent.package_signature)
       ? { package_signature: sent.package_signature }
+      : {}),
+    ...(actingFor
+      ? {
+          acting_for: {
+            ...actingFor,
+            recorded: actingRecorded,
+            note: actingRecorded
+              ? `This package records that it was sent by an agent acting for ${actingFor.organisation} (${actingFor.role}), as marked on the key. fact_package_status shows it.`
+              : `The key is marked as acting for ${actingFor.organisation} (${actingFor.role}), but this could not be stored with the package; fact_package_status may not show it.`,
+          },
+        }
       : {}),
     link_for_counterparty: link(id, String(sent.counterparty_token)),
     status_link_for_sender: link(id, String(sent.owner_token)),
@@ -734,6 +794,17 @@ export async function factPackageStatus(
 ): Promise<Json> {
   const { id, token } = idAndToken(input);
   const s = await call({ action: "status", id, token }, false);
+  // Who the sending key acted for: from the Record if it returns it, else from the host's own note.
+  let actingFor = cleanActingFor(s.acting_for);
+  if (!actingFor) {
+    try {
+      actingFor = cleanActingFor(
+        await callerStore.getStore()?.actingForStore?.get(String(s.id ?? id)),
+      );
+    } catch {
+      actingFor = undefined;
+    }
+  }
   const items = (s.items as Json[]).map((it) => ({
     key: it.key,
     label: it.label,
@@ -769,6 +840,7 @@ export async function factPackageStatus(
   }));
   return {
     package_id: s.id,
+    ...(actingFor ? { acting_for: actingFor } : {}),
     title: s.title,
     status: s.status,
     sandbox: s.sandbox,

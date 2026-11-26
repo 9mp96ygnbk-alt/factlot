@@ -228,7 +228,8 @@ The server provides these tools:
   `calc_irr`, `calc_lease_vs_own`, `calc_renew_vs_relocate`, `calc_hotel_metrics`,
   `calc_dcf_pro_forma`, `calc_direct_cap`, `calc_amortization_schedule`, `calc_equity_waterfall`,
   `calc_exchange_1031`, `calc_critical_dates`, `calc_reconcile_dcf`, `calc_reconcile_cam`,
-  `calc_tx_unequal_appraisal`
+  `calc_tx_unequal_appraisal`, and `calculate_batch` (up to 100 of these calculations in one call, each
+  answered or refused on its own)
 - **Rules:** `rules_tx_property_tax_protest_deadline`, `rules_tx_property_tax_protest_deadline_batch`
 - **IDs and facts:** `id_parcel`, `id_entity`, `id_space`, `id_building`, `id_document`,
   `id_parse`, `fact_validate`, `fact_package_create`, `fact_package_verify`, `fact_package_send`, `fact_package_status`, `audit_expense_statement`, `audit_expense_portfolio`, `estoppel_prepare`, `rent_roll_certify`, `lease_comp_validate`

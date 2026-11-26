@@ -17,6 +17,8 @@ export {
   runWithExchangeCaller,
   currentExchangeCaller,
   type ExchangeCaller,
+  type ActingFor,
+  cleanActingFor,
   EXCHANGE_URL,
   EXCHANGE_SITE_URL,
   type ExchangeConfig,

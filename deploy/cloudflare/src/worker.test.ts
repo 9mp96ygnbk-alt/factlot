@@ -13741,6 +13741,96 @@ describe("fact_package_send: which account is calling", () => {
     assert.ok(!JSON.stringify(r).includes(guest.key));
   });
 
+  describe("a key marked as acting for a named party", () => {
+    const actingProbe = () => ({
+      fetch: async (r: Request) => {
+        const c = currentExchangeCaller();
+        // What the inner tool would do: keep the mark beside a package, and read it back.
+        await c?.actingForStore?.put(
+          "11111111-2222-3333-4444-555555555555",
+          c.actingFor ?? { organisation: "none", role: "none" },
+        );
+        return new Response(
+          JSON.stringify({
+            acting: c?.actingFor ?? null,
+            hasStore: c?.actingForStore !== undefined,
+            body: await r.text(),
+            back:
+              (await c?.actingForStore?.get(
+                "11111111-2222-3333-4444-555555555555",
+              )) ?? null,
+          }),
+          { headers: { "content-type": "application/json" } },
+        );
+      },
+    });
+    const run = async (
+      e: ReturnType<typeof env>,
+      key: string | undefined,
+      body?: unknown,
+    ) =>
+      (await (
+        await call(e, actingProbe(), "/v1/facts/package/send", { key, body })
+      ).json()) as {
+        acting: { organisation: string; role: string } | null;
+        hasStore: boolean;
+        body: string;
+        back: unknown;
+      };
+    const MARK = {
+      organisation: "Agent Services Co",
+      role: "property_manager",
+    };
+
+    it("the marked key's organisation and role reach the tool; the key does not", async () => {
+      const e = env();
+      e.RL_ANON = new CountingLimit(1000);
+      const k = await issue(e, { acting_for: MARK });
+      const r = await run(e, k.key);
+      assert.deepEqual(r.acting, MARK);
+      assert.equal(r.hasStore, true);
+      assert.deepEqual(r.back, MARK);
+      assert.ok(!JSON.stringify(r).includes(k.key));
+    });
+
+    it("a key of the same subscription without the mark, and a keyless call, carry none", async () => {
+      const e = env();
+      e.RL_ANON = new CountingLimit(1000);
+      await issue(e, { acting_for: MARK });
+      const plain = await issue(e);
+      assert.equal((await run(e, plain.key)).acting, null);
+      assert.equal((await run(e, undefined)).acting, null);
+    });
+
+    it("typing it in the request body does not mark the call", async () => {
+      const e = env();
+      e.RL_ANON = new CountingLimit(1000);
+      const plain = await issue(e);
+      const typed = { acting_for: MARK, actingFor: MARK };
+      assert.equal((await run(e, plain.key, typed)).acting, null);
+      assert.equal((await run(e, undefined, typed)).acting, null);
+      // A marked key is not changed by a different claim in the body either.
+      const marked = await issue(e, { acting_for: MARK });
+      const other = { organisation: "Someone Else LLC", role: "attorney" };
+      assert.deepEqual(
+        (await run(e, marked.key, { acting_for: other })).acting,
+        MARK,
+      );
+    });
+
+    it("a malformed mark on a record (a free-text role) is not used", async () => {
+      const e = env();
+      e.RL_ANON = new CountingLimit(1000);
+      const bad = await issue(e, {
+        acting_for: {
+          organisation: "Agent Services Co",
+          role: "lives at 1 Main St",
+        },
+      });
+      assert.equal((await run(e, bad.key)).acting, null);
+    });
+  });
+
   it("an inactive paid key is refused before any tool runs, so it is never an account", async () => {
     const e = env();
     e.RL_ANON = new CountingLimit(1000);

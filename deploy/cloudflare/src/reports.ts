@@ -69,17 +69,33 @@ export const REPORT_QUOTA_HEADERS = [
   "x-factlot-reports-quota-reset",
 ];
 
+/** Most properties in one report_create batch (the Pro month's whole allowance). */
+export const REPORT_BATCH_MAX_ITEMS = 50;
+
 /** The MCP tool definition, listed for every caller (hosted only; not in the open catalog). */
 export const REPORT_TOOL = {
   name: REPORT_TOOL_NAME,
   title: "Create a client-ready report (XLSX, PDF, ICS)",
   description: withGuide(
     "report_create",
-    "Hosted FactLot tool (api.factlot.com only). Builds a client-ready document by code, with no model: tx_unequal_appraisal (calc_tx_unequal_appraisal: evidence packet PDF or adjustment-grid workbook with live formulas; send registry_tx_equity_candidates' sources as context.sources to print each cited source's as-of date, URL and rights, the rows of its subject and of the candidates used as comparables as context.candidates (value and improvement area must match the calculation) to print each property's account number, codes, land area and year built as sent, with value per SF computed by FactLot, and its selection_rule as context.selection_rule to print the candidate rule as applied), lease_abstract (doc_abstract_lease), cam_reconciliation (calc_cam_reconciliation or _batch), debt_sizing (calc_debt_sizing), asc842_schedule (calc_lease_remeasurement_asc842), compare_proposals (calc_compare_proposals), dcf_summary (calc_dcf_pro_forma), critical_dates (calc_critical_dates; also ics: a calendar with each notice window and deadline dated on its contractual day and a reminder 30 days before; dates before today are left out unless include_past is true), tx_protest_deadline (rules_tx_property_tax_protest_deadline on tax_year, notice_delivered_date?, as_of?, or the _batch rule when arguments has items: ics, one calendar with each notice's statutory filing deadline and conservative file-by date as all-day events, reminders 30 and 7 days before the file-by date, the rule's basis, status, warnings and notes in each description, and the rule's next_season dates when the requested year has passed; or pdf, a deadline sheet), expense_audit (audit_expense_statement: a PDF of a tenant's audit of a landlord's expense statement, each finding with its lease quote, page and calculation, the audit deadline and the checks that could not run; part of the paid plans, Pro and Team, when gating is on; a free, email-verified account's one free full document covers its report for 24 hours), expense_audit_portfolio (audit_expense_portfolio: a PDF or XLSX of a tenant's audit of up to 50 landlord expense statements at once: key figures, totals by landlord, the locations ranked by dollars at stake, dispute deadlines in date order, repeated issues and one short section per location; the XLSX has one row per location and one row per finding; part of the paid plans, Pro and Team, when gating is on, and the free account's one free full document does not cover it; it counts one report for each location audited in full, locations with invalid input are not counted and the answer's reports shows the month's use), estoppel_certificate (estoppel_prepare: a PDF tenant estoppel certificate, numbered statements each with its lease quote and page, the tenant's answer beside each when you send them as context.estoppel_answers and who has recorded reliance as context.estoppel_reliers, a signature block that says the tenant's signature, not FactLot, makes it an estoppel, and the document fingerprints; part of the paid plans, Pro and Team, when gating is on; a free, email-verified account's one free full document covers its report for 24 hours), rent_roll_certificate (rent_roll_certify: a PDF or XLSX rent roll certificate, each line with its grade, the roll and lease figures, quotes and pages, a differences section, the rollover schedule, WALT and the document fingerprints; send who has recorded reliance as context.rent_roll_reliers; the certifying party's certification, not FactLot, is what a lender or buyer relies on; part of the paid plans, Pro and Team, when gating is on; a free, email-verified account's one free full document covers its report for 24 hours), property_sheet (pdf or xlsx: one page for one parcel, arguments { urn } only, the parcel's FactLot ID from registry_search_address: FactLot runs registry_get on it as your own call, so it costs one lookup and is gated like any registry_get of yours (free: the current roll year only, with a line naming the earlier years a Pro or Team key adds), then lays out the address, IDs, owner of record when the registry holds an organisation (or why there is none), the linked registered entity as the registry's match with its confidence, values by roll year with each file's as-of date, building and land facts, for a Texas parcel the next general protest deadline under Tex. Tax Code §41.44(a)(1) labelled as the general rule, and every source with its licence or attribution; no context is accepted). Every kind but lease_abstract requires the tool's arguments: FactLot runs the tool on them and builds the document from that run only, so its numbers are FactLot's results; a result sent as input is not used (the answer's result_mismatch says whether it differs). lease_abstract takes doc_abstract_lease's arguments, or its result as input: built from a supplied result, every page says the abstract values are as supplied by the caller and FactLot did not recompute them. Caller text (title, prepared_for, citation locators, comparable ids, labels and reasons, tx_protest_deadline item ids) is printed as supplied by the caller; advice or valuation wording in it is refused (TextNotAllowed). One report per request (one report_create per MCP batch). Returns download_url (works 24 hours), expires_at, bytes, sha256, filename and billed (true when this request counted against the month; every refusal has billed: false); inline: true also returns files under 1 MiB as base64. Counts against reports_per_month (free: 3 a month per IP address; Pro 50; Team 1,000); input errors are free.",
+    "Hosted FactLot tool (api.factlot.com only). Builds a client-ready document by code, with no model: tx_unequal_appraisal (calc_tx_unequal_appraisal: evidence packet PDF or adjustment-grid workbook with live formulas; send registry_tx_equity_candidates' sources as context.sources to print each cited source's as-of date, URL and rights, the rows of its subject and of the candidates used as comparables as context.candidates (value and improvement area must match the calculation) to print each property's account number, codes, land area and year built as sent, with value per SF computed by FactLot, and its selection_rule as context.selection_rule to print the candidate rule as applied), lease_abstract (doc_abstract_lease), cam_reconciliation (calc_cam_reconciliation or _batch), debt_sizing (calc_debt_sizing), asc842_schedule (calc_lease_remeasurement_asc842), compare_proposals (calc_compare_proposals), dcf_summary (calc_dcf_pro_forma), critical_dates (calc_critical_dates; also ics: a calendar with each notice window and deadline dated on its contractual day and a reminder 30 days before; dates before today are left out unless include_past is true), tx_protest_deadline (rules_tx_property_tax_protest_deadline on tax_year, notice_delivered_date?, as_of?, or the _batch rule when arguments has items: ics, one calendar with each notice's statutory filing deadline and conservative file-by date as all-day events, reminders 30 and 7 days before the file-by date, the rule's basis, status, warnings and notes in each description, and the rule's next_season dates when the requested year has passed; or pdf, a deadline sheet), expense_audit (audit_expense_statement: a PDF of a tenant's audit of a landlord's expense statement, each finding with its lease quote, page and calculation, the audit deadline and the checks that could not run; part of the paid plans, Pro and Team, when gating is on; a free, email-verified account's one free full document covers its report for 24 hours), expense_audit_portfolio (audit_expense_portfolio: a PDF or XLSX of a tenant's audit of up to 50 landlord expense statements at once: key figures, totals by landlord, the locations ranked by dollars at stake, dispute deadlines in date order, repeated issues and one short section per location; the XLSX has one row per location and one row per finding; part of the paid plans, Pro and Team, when gating is on, and the free account's one free full document does not cover it; it counts one report for each location audited in full, locations with invalid input are not counted and the answer's reports shows the month's use), estoppel_certificate (estoppel_prepare: a PDF tenant estoppel certificate, numbered statements each with its lease quote and page, the tenant's answer beside each when you send them as context.estoppel_answers and who has recorded reliance as context.estoppel_reliers, a signature block that says the tenant's signature, not FactLot, makes it an estoppel, and the document fingerprints; part of the paid plans, Pro and Team, when gating is on; a free, email-verified account's one free full document covers its report for 24 hours), rent_roll_certificate (rent_roll_certify: a PDF or XLSX rent roll certificate, each line with its grade, the roll and lease figures, quotes and pages, a differences section, the rollover schedule, WALT and the document fingerprints; send who has recorded reliance as context.rent_roll_reliers; the certifying party's certification, not FactLot, is what a lender or buyer relies on; part of the paid plans, Pro and Team, when gating is on; a free, email-verified account's one free full document covers its report for 24 hours), property_sheet (pdf or xlsx: one page for one parcel, arguments { urn } only, the parcel's FactLot ID from registry_search_address: FactLot runs registry_get on it as your own call, so it costs one lookup and is gated like any registry_get of yours (free: the current roll year only, with a line naming the earlier years a Pro or Team key adds), then lays out the address, IDs, owner of record when the registry holds an organisation (or why there is none), the linked registered entity as the registry's match with its confidence, values by roll year with each file's as-of date, building and land facts, for a Texas parcel the next general protest deadline under Tex. Tax Code §41.44(a)(1) labelled as the general rule, and every source with its licence or attribution; no context is accepted). Every kind but lease_abstract requires the tool's arguments: FactLot runs the tool on them and builds the document from that run only, so its numbers are FactLot's results; a result sent as input is not used (the answer's result_mismatch says whether it differs). lease_abstract takes doc_abstract_lease's arguments, or its result as input: built from a supplied result, every page says the abstract values are as supplied by the caller and FactLot did not recompute them. Caller text (title, prepared_for, citation locators, comparable ids, labels and reasons, tx_protest_deadline item ids) is printed as supplied by the caller; advice or valuation wording in it is refused (TextNotAllowed). One report per request (one report_create per MCP batch), except a Texas batch: tx_unequal_appraisal with properties (up to 50, each { ref?, arguments, context? }) builds one evidence packet per property in one request, from the comparables and adjustments you chose for each (FactLot selects none), and counts one report for each packet built and stored (a property with an input error is not built and not counted; an answer's reports_counted says how many); dry_run: true builds and counts nothing and says how many reports the batch will count (will_count). Returns download_url (works 24 hours), expires_at, bytes, sha256, filename and billed (true when this request counted against the month; every refusal has billed: false); inline: true also returns files under 1 MiB as base64. Counts against reports_per_month (free: 3 a month per IP address; Pro 50; Team 1,000); input errors are free.",
   ),
   inputSchema: (() => {
     const s = reportRequestJsonSchema() as {
       properties: Record<string, unknown>;
+    };
+    s.properties.properties = {
+      type: "array",
+      minItems: 1,
+      maxItems: REPORT_BATCH_MAX_ITEMS,
+      description: `Batch (kind tx_unequal_appraisal only): one evidence packet per property in one request, instead of arguments. Each item is { ref?, arguments, context? }: arguments are exactly calc_tx_unequal_appraisal's, with the comparables and adjustments you chose for that property (FactLot selects none); context replaces the top-level context for that property. At most ${REPORT_BATCH_MAX_ITEMS} properties. The answer lists each property in order (status created with its download_url, or input_error, or not_built) and counts one report for each packet built and stored; a property with an input error is not built and not counted. Send dry_run: true to be told, before anything is built, how many reports the batch will count (will_count) and whether it fits the month.`,
+      items: { type: "object" },
+    };
+    s.properties.dry_run = {
+      type: "boolean",
+      default: false,
+      description:
+        "Batch only: build nothing and count nothing; answer how many reports the batch would count and whether it fits the month.",
     };
     s.properties.inline = {
       type: "boolean",
@@ -230,6 +246,16 @@ export type ReportOutcome =
       headers?: Record<string, string>;
     }
   | {
+      /** A batch (properties): one entry per property in body.items; no single file. */
+      ok: true;
+      batch: true;
+      /** 200 when nothing was built (a dry run, or every property had an input error), 201 otherwise. */
+      status: 200 | 201;
+      body: Record<string, unknown>;
+      quota?: QuotaState;
+      headers?: Record<string, string>;
+    }
+  | {
       ok: false;
       status: number;
       body: Record<string, unknown>;
@@ -309,8 +335,13 @@ export async function runReport(
   request: unknown,
   o: ReportOptions,
 ): Promise<ReportOutcome> {
-  const out = await runReportInner(env, caller, request, o);
+  const batch = isBatchRequest(request);
+  const out = batch
+    ? await runBatchInner(env, caller, request, o)
+    : await runReportInner(env, caller, request, o);
   countEvent(env, "report", [out.ok ? "created" : "refused", caller.tier]);
+  // A batch says how many it counted (body.reports_counted) and sets billed itself.
+  if (batch && out.ok) return out;
   // Every answer says whether it counted against the month: only a stored build does.
   return { ...out, body: { ...out.body, billed: out.ok } } as ReportOutcome;
 }
@@ -678,6 +709,444 @@ async function buildAndStore(
   };
 }
 
+// --- batch: one evidence packet per property ------------------------------------------------------
+
+const BATCH_NOTICE =
+  "One evidence packet is built for each property from the comparables and adjustments given for it: FactLot selects no comparables and gives no opinion of value. Each packet counts as one report, and only a packet that was built and stored counts; a property with an input error is not built and is not counted.";
+
+/** A report_create request with a `properties` list is a batch. */
+export function isBatchRequest(request: unknown): boolean {
+  return (
+    typeof request === "object" &&
+    request !== null &&
+    !Array.isArray(request) &&
+    "properties" in request
+  );
+}
+
+interface BatchItemError {
+  status: number;
+  error: string;
+  message: string;
+  issues: unknown[];
+  next?: string;
+}
+
+function batchEnvelope(request: unknown): {
+  kind: "tx_unequal_appraisal";
+  format: "pdf" | "xlsx";
+  properties: unknown[];
+  dryRun: boolean;
+  context: unknown;
+} {
+  const r = request as Record<string, unknown>;
+  const issues: { path: string; message: string }[] = [];
+  const known = ["kind", "format", "properties", "dry_run", "context"];
+  for (const k of Object.keys(r))
+    if (!known.includes(k))
+      issues.push({
+        path: k,
+        message: `not accepted with properties (known: ${known.join(", ")}); each property carries its own arguments`,
+      });
+  if (r.kind !== "tx_unequal_appraisal")
+    issues.push({
+      path: "kind",
+      message: 'a batch is for kind "tx_unequal_appraisal"',
+    });
+  if (r.format !== "pdf" && r.format !== "xlsx")
+    issues.push({ path: "format", message: 'one of "pdf", "xlsx"' });
+  if (r.dry_run !== undefined && typeof r.dry_run !== "boolean")
+    issues.push({ path: "dry_run", message: "expected a boolean" });
+  if (
+    r.context !== undefined &&
+    (typeof r.context !== "object" ||
+      r.context === null ||
+      Array.isArray(r.context))
+  )
+    issues.push({ path: "context", message: "expected an object" });
+  if (
+    !Array.isArray(r.properties) ||
+    r.properties.length < 1 ||
+    r.properties.length > REPORT_BATCH_MAX_ITEMS
+  )
+    issues.push({
+      path: "properties",
+      message: `expected a list of 1 to ${REPORT_BATCH_MAX_ITEMS} properties, each { ref?, arguments, context? }`,
+    });
+  if (issues.length)
+    throw new ReportInputError(
+      "InputError",
+      "invalid batch report request",
+      issues,
+      `send { kind: "tx_unequal_appraisal", format, properties: [{ ref?, arguments, context? }], dry_run? } with at most ${REPORT_BATCH_MAX_ITEMS} properties`,
+    );
+  return {
+    kind: "tx_unequal_appraisal",
+    format: r.format as "pdf" | "xlsx",
+    properties: r.properties as unknown[],
+    dryRun: r.dry_run === true,
+    context: r.context,
+  };
+}
+
+function itemError(err: unknown): BatchItemError {
+  if (err instanceof ReportInputError) {
+    const o = inputError(err);
+    return {
+      status: o.ok ? 400 : o.status,
+      error: err.code,
+      message: err.message,
+      issues: err.issues,
+      ...(o.ok ? {} : { next: String(o.body.next) }),
+    };
+  }
+  return {
+    status: 500,
+    error: "ReportFailed",
+    message:
+      "FactLot could not prepare this packet (a fault on our side, not in the request).",
+    issues: [],
+  };
+}
+
+async function runBatchInner(
+  env: Env,
+  caller: ReportCaller,
+  request: unknown,
+  o: ReportOptions,
+): Promise<ReportOutcome> {
+  try {
+    return await buildBatch(env, caller, request, o);
+  } catch (err) {
+    if (err instanceof Unavailable) {
+      console.error(
+        JSON.stringify({ msg: "reports: meter or store unavailable (batch)" }),
+      );
+      return UNAVAILABLE;
+    }
+    console.error(
+      JSON.stringify({
+        msg: "reports: batch failed",
+        error: err instanceof Error ? err.name : typeof err,
+      }),
+    );
+    return FAILED;
+  }
+}
+
+async function buildBatch(
+  env: Env,
+  caller: ReportCaller,
+  request: unknown,
+  o: ReportOptions,
+): Promise<ReportOutcome> {
+  let env_: ReturnType<typeof batchEnvelope>;
+  try {
+    env_ = batchEnvelope(request);
+  } catch (err) {
+    if (err instanceof ReportInputError) return inputError(err);
+    throw err;
+  }
+  // Every property is checked on its own first (input errors are free and never counted).
+  const items = env_.properties.map((p, index) => {
+    const ref =
+      typeof (p as { ref?: unknown } | null)?.ref === "string"
+        ? (p as { ref: string }).ref
+        : null;
+    try {
+      if (typeof p !== "object" || p === null || Array.isArray(p))
+        throw new ReportInputError("InputError", "a property is an object", [
+          { path: "", message: "expected object" },
+        ]);
+      const keys = Object.keys(p);
+      const bad = keys.filter(
+        (k) => !["ref", "arguments", "context"].includes(k),
+      );
+      const refBad =
+        (p as { ref?: unknown }).ref !== undefined &&
+        (typeof (p as { ref?: unknown }).ref !== "string" ||
+          (p as { ref: string }).ref.length < 1 ||
+          (p as { ref: string }).ref.length > 200);
+      if (bad.length || refBad)
+        throw new ReportInputError(
+          "InputError",
+          "invalid property",
+          [
+            ...bad.map((k) => ({
+              path: k,
+              message:
+                "unknown field; known fields here: ref, arguments, context",
+            })),
+            ...(refBad
+              ? [
+                  {
+                    path: "ref",
+                    message: "expected a text of 1 to 200 characters",
+                  },
+                ]
+              : []),
+          ],
+          "each property is { ref?, arguments, context? }",
+        );
+      const item = p as { arguments?: unknown; context?: unknown };
+      const prepared = prepareReport(
+        {
+          kind: env_.kind,
+          format: env_.format,
+          arguments: item.arguments,
+          ...(item.context !== undefined
+            ? { context: item.context }
+            : env_.context !== undefined
+              ? { context: env_.context }
+              : {}),
+        },
+        { now: o.now() },
+      );
+      return {
+        index,
+        ref,
+        prepared,
+        error: undefined as BatchItemError | undefined,
+      };
+    } catch (err) {
+      return {
+        index,
+        ref,
+        prepared: undefined as PreparedReport | undefined,
+        error: itemError(err),
+      };
+    }
+  });
+  const toBuild = items.filter((i) => i.prepared !== undefined);
+  const n = toBuild.reduce((sum, i) => sum + reportUnits(i.prepared!), 0);
+  const subject = await caller.subject();
+  const alsoSubject = caller.also ? await caller.also.subject() : undefined;
+  const spec = quotaSpec(caller.tier);
+  const before = await infra(
+    env.METER.quota(subject, "month", spec.limit, "reports"),
+  );
+  const shared =
+    alsoSubject !== undefined
+      ? await infra(
+          env.METER.quota(alsoSubject, "month", spec.limit, "reports"),
+        )
+      : undefined;
+  const tighter =
+    shared && shared.remaining < before.remaining ? shared : before;
+  const itemsView = (built: Map<number, Record<string, unknown>>) =>
+    items.map((i) => ({
+      index: i.index,
+      ref: i.ref,
+      ...(built.get(i.index) ??
+        (i.error
+          ? { status: "input_error", error: i.error }
+          : { status: "would_build" })),
+    }));
+  const reportsOf = (q: QuotaState, refunded = 0) => ({
+    used: q.used - refunded,
+    limit: q.limit,
+    remaining: q.remaining + refunded,
+    resets_at: q.resets_at,
+  });
+
+  // Dry run: say what the batch would count, build and count nothing.
+  if (env_.dryRun)
+    return {
+      ok: true,
+      batch: true,
+      status: 200,
+      body: {
+        dry_run: true,
+        billed: false,
+        kind: env_.kind,
+        format: env_.format,
+        properties: items.length,
+        will_count: n,
+        input_errors: items.length - toBuild.length,
+        fits_the_month: n <= tighter.remaining,
+        remaining_after: Math.max(0, tighter.remaining - n),
+        reports: reportsOf(tighter),
+        max_properties: REPORT_BATCH_MAX_ITEMS,
+        items: itemsView(new Map()),
+        notice: `This batch would count ${n} of this month's ${tighter.limit} reports (${tighter.remaining} remain): one for each property that is built, none for the ${items.length - toBuild.length} with an input error. Nothing was built or counted. ${BATCH_NOTICE}`,
+      },
+      quota: tighter,
+    };
+
+  // Nothing to build: every property had an input error, nothing is counted.
+  if (n === 0)
+    return {
+      ok: true,
+      batch: true,
+      status: 200,
+      body: {
+        billed: false,
+        kind: env_.kind,
+        format: env_.format,
+        properties: items.length,
+        reports_counted: 0,
+        built: 0,
+        input_errors: items.length,
+        reports: reportsOf(tighter),
+        items: itemsView(new Map()),
+        notice: `No packet was built and nothing was counted: every property has an input error (items[i].error). ${BATCH_NOTICE}`,
+      },
+      quota: tighter,
+    };
+
+  // The month must have room for every packet before any is built; otherwise nothing is counted.
+  if (tighter.remaining < n) {
+    const holder = tighter === shared ? caller.also!.per : caller.per;
+    return {
+      ok: false,
+      status: 429,
+      body: {
+        ...reportQuotaError(tighter, caller.tier, o.now(), holder),
+        message: `This batch would count ${n} reports (one for each of its ${n} valid properties) and ${tighter.remaining} of this month's ${tighter.limit} remain. Nothing was built or counted. They reset at ${tighter.resets_at}.`,
+        units_needed: n,
+        remaining: tighter.remaining,
+      },
+      quota: tighter,
+    };
+  }
+
+  // Charge every packet up front (a build the runtime kills is not free); each packet that is not
+  // built and stored is given back below.
+  const charge: QuotaSpec = { ...spec, n };
+  const charged = await infra(env.METER.consume(subject, charge));
+  if (charged.granted >= n && charged.quota && alsoSubject !== undefined) {
+    const second = await infra(env.METER.consume(alsoSubject, charge));
+    if (second.granted < n || !second.quota) {
+      if (second.granted > 0 && second.quota)
+        await refundReport(env, alsoSubject, second.quota, second.granted);
+      await refundReport(env, subject, charged.quota, n);
+      return {
+        ok: false,
+        status: 429,
+        body: reportQuotaError(
+          second.quota ?? before,
+          caller.tier,
+          o.now(),
+          caller.also!.per,
+        ),
+        ...(second.quota ? { quota: second.quota } : {}),
+      };
+    }
+  }
+  if (charged.granted < n || !charged.quota) {
+    if (charged.granted > 0 && charged.quota)
+      await refundReport(env, subject, charged.quota, charged.granted);
+    return {
+      ok: false,
+      status: 429,
+      body: reportQuotaError(
+        charged.quota ?? before,
+        caller.tier,
+        o.now(),
+        caller.per,
+      ),
+      ...(charged.quota ? { quota: charged.quota } : {}),
+    };
+  }
+  const quota = charged.quota;
+  let refunded = 0;
+  const giveBack = async (units: number) => {
+    refunded += units;
+    await refundReport(env, subject, quota, units);
+    if (alsoSubject !== undefined)
+      await refundReport(env, alsoSubject, quota, units);
+  };
+
+  const built = new Map<number, Record<string, unknown>>();
+  let counted = 0;
+  for (const i of toBuild) {
+    const units = reportUnits(i.prepared!);
+    try {
+      const file = await renderReport(i.prepared!, { now: o.now() });
+      if (file.bytes.byteLength > MAX_REPORT_BYTES)
+        throw new ReportInputError("TooLarge", "the report is over 25 MiB");
+      const token = randomToken();
+      const sha256 = hex(
+        await crypto.subtle.digest(
+          "SHA-256",
+          file.bytes as unknown as ArrayBuffer,
+        ),
+      );
+      const expiresAt = new Date(
+        o.now() + REPORT_TTL_SECONDS * 1000,
+      ).toISOString();
+      const meta: StoredMeta = {
+        content_type: file.content_type,
+        filename: file.filename,
+        expires_at: expiresAt,
+        sha256,
+      };
+      await (env.KEYS as unknown as BinaryKV).put(
+        `report:${await hashKey(token)}`,
+        file.bytes.slice().buffer as ArrayBuffer,
+        { expirationTtl: REPORT_TTL_SECONDS, metadata: meta },
+      );
+      counted += units;
+      built.set(i.index, {
+        status: "created",
+        download_url: `${o.apiBase}${DOWNLOAD_PATH}${token}`,
+        expires_at: expiresAt,
+        bytes: file.bytes.byteLength,
+        sha256,
+        filename: file.filename,
+        content_type: file.content_type,
+        source: file.source,
+        check: file.check,
+        ...(file.result_mismatch !== undefined
+          ? { result_mismatch: file.result_mismatch }
+          : {}),
+        generated_at: file.generated_at,
+      });
+    } catch (err) {
+      // Not built or not stored: this packet is given back and says why.
+      await giveBack(units);
+      built.set(i.index, {
+        status: "not_built",
+        counted: false,
+        error:
+          err instanceof ReportInputError
+            ? itemError(err)
+            : {
+                status: 500,
+                error: "ReportFailed",
+                message:
+                  "FactLot could not build or store this packet (a fault on our side, not in the request). It was not counted.",
+                issues: [],
+                next: `retry this property alone; if it fails again, email ${CONTACT}`,
+              },
+      });
+    }
+  }
+  return {
+    ok: true,
+    batch: true,
+    status: counted > 0 ? 201 : 200,
+    body: {
+      billed: counted > 0,
+      kind: env_.kind,
+      format: env_.format,
+      properties: items.length,
+      built: toBuild.filter((i) => built.get(i.index)?.status === "created")
+        .length,
+      reports_counted: counted,
+      input_errors: items.length - toBuild.length,
+      reports: reportsOf(quota, refunded),
+      items: itemsView(built),
+      notice: BATCH_NOTICE,
+    },
+    quota: {
+      ...quota,
+      used: quota.used - refunded,
+      remaining: quota.remaining + refunded,
+    },
+  };
+}
+
 /**
  * A property sheet that could not be built after its lookup was counted. The report is always
  * given back; the lookup is given back through the router when it can be, and the body says
@@ -756,6 +1225,7 @@ export async function reportsRest(
       headers["retry-after"] = String(out.body.retry_after_seconds ?? 60);
     return json(out.status, out.body, headers);
   }
+  if ("batch" in out) return json(out.status, out.body, headers);
   return json(
     201,
     out.base64 ? { ...out.body, content_base64: out.base64 } : out.body,
@@ -815,6 +1285,12 @@ export async function answerReportCall(
   const content: unknown[] = [
     { type: "text", text: JSON.stringify(out.body, null, 2) },
   ];
+  if ("batch" in out)
+    return {
+      jsonrpc: "2.0",
+      id: message.id,
+      result: { content, structuredContent: out.body },
+    };
   if (out.base64)
     content.push({
       type: "resource",
