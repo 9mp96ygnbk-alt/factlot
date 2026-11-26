@@ -22,6 +22,7 @@
  */
 import { FactLotIdError, parcelId, parse } from "@factlot/id";
 
+import { countyName } from "../../../packages/tools/src/county_names.ts";
 import { labelValueHistory } from "../../../packages/tools/src/fields.ts";
 import {
   addressCard,
@@ -411,6 +412,10 @@ export interface RecordCard {
   state: string | null;
   state_fips: string;
   county_fips: string;
+  /** The county's name as the record holds it; null where it holds none (newer answers; older ones always named it). */
+  county?: string | null;
+  /** State code and county code ("48201"), in the record's newer answers; FactLot reads the two codes either way. */
+  county_fips5?: string;
   apn: string;
   address: string | null;
   city: string | null;
@@ -822,15 +827,50 @@ export async function recordCoverageAnswer(
   return value;
 }
 
+/** A record-served county as the coverage states it: its display name and when the record counted it. */
+type RecordCounty = CountyCoverage & {
+  name: string;
+  coverage_as_of: string | null;
+};
+
+/**
+ * A record county's display name, never null: FactLot's own Census name, else the name the record holds, else the
+ * county by its FIPS code ("county 48201") where the record holds no name (`county` null in newer answers).
+ */
+function recordCountyName(c: Row, fips: string): string {
+  const held =
+    typeof c.county === "string" && c.county.trim() !== ""
+      ? c.county.trim()
+      : null;
+  const code =
+    typeof c.county_fips5 === "string" && /^\d{5}$/.test(c.county_fips5)
+      ? c.county_fips5
+      : fips;
+  return countyName(fips) ?? held ?? `county ${code}`;
+}
+
+/**
+ * When the record counted its coverage: `computed_at` of a snapshot answer, else `generated_at` (an answer counted
+ * live at that time), else null.
+ */
+function recordCoverageAsOf(answer: Row): string | null {
+  for (const k of ["computed_at", "generated_at"])
+    if (typeof answer[k] === "string" && answer[k] !== "")
+      return answer[k] as string;
+  return null;
+}
+
 /**
  * The record-served part of the coverage, generated from api.registry_coverage (never written by hand): each
- * configured county the record serves, with its cleared sources and their newest as-of dates.
+ * configured county the record serves, with its cleared sources and their newest as-of dates, its display name and
+ * the time the record counted it (coverage_as_of).
  */
 export function recordCoveragePart(
   answer: Row,
   counties: ReadonlySet<string>,
 ): RegistryCoverage {
-  const list: CountyCoverage[] = [];
+  const list: RecordCounty[] = [];
+  const asOf = recordCoverageAsOf(answer);
   for (const c of (answer.counties ?? []) as Row[]) {
     const fips = `${String(c.state_fips)}${String(c.county_fips)}`;
     if (!counties.has(fips) || Object.hasOwn(WITHHELD, fips)) continue;
@@ -852,6 +892,8 @@ export function recordCoveragePart(
       parcels: Number(c.parcels ?? 0),
       buildings: 0,
       sources,
+      name: recordCountyName(c, fips),
+      coverage_as_of: asOf,
     });
   }
   list.sort((a, b) => (a.region < b.region ? -1 : 1));
@@ -935,11 +977,27 @@ export function mergedCoverageResult(
   const packCounties = new Map(
     ((packResult.counties ?? []) as Row[]).map((c) => [String(c.region), c]),
   );
-  const recordRows = new Map(
-    (coverageReport(record, versions).counties as Row[]).map((c) => [
+  // A record row keeps the record's display name (never null) and the time the record counted it.
+  const recordInfo = new Map(
+    (record.counties as Partial<RecordCounty>[]).map((c) => [
       String(c.region),
       c,
     ]),
+  );
+  const recordRows = new Map(
+    (coverageReport(record, versions).counties as Row[]).map((c) => {
+      const info = recordInfo.get(String(c.region));
+      return [
+        String(c.region),
+        info?.name !== undefined
+          ? {
+              ...c,
+              name: info.name,
+              coverage_as_of: info.coverage_as_of ?? null,
+            }
+          : c,
+      ];
+    }),
   );
   const counties = merged.counties.map((c) => {
     const r = recordRows.get(c.region);

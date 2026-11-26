@@ -45,10 +45,48 @@ export function relabel<T>(v: T): T {
       );
     if (key === "state_fips" && x === CAPTURED_STATE) return FAKE_STATE;
     if (key === "county_fips" && x === CAPTURED_COUNTY) return FAKE_COUNTY;
+    if (key === "county_fips5" && x === `${CAPTURED_STATE}${CAPTURED_COUNTY}`)
+      return `${FAKE_STATE}${FAKE_COUNTY}`;
     if (key === "state" && x === "ZZ") return "TX";
     return x;
   };
   return walk(v) as T;
+}
+
+/**
+ * The capture in the record's newer answer shape (one-store-adapter 20261126d and e): every parcel card and every
+ * coverage county carries `county_fips5` (state code and county code) beside `county`, and `county` is null where
+ * the record holds no county name (as on live, where ref.county is empty); the coverage answer is served from a
+ * snapshot and says when it was counted (`computed_at`, `from_snapshot`, `snapshot_max_age_seconds`).
+ */
+export function withCountyCodes(
+  capture: ApiCapture,
+  opts: { namesHeld?: boolean; computedAt?: string } = {},
+): ApiCapture {
+  const walk = (x: unknown): unknown => {
+    if (Array.isArray(x)) return x.map(walk);
+    if (!x || typeof x !== "object") return x;
+    const o = Object.fromEntries(
+      Object.entries(x).map(([k, v]) => [k, walk(v)]),
+    ) as Row;
+    if (
+      typeof o.state_fips === "string" &&
+      typeof o.county_fips === "string" &&
+      "county" in o
+    ) {
+      o.county_fips5 = `${o.state_fips}${o.county_fips}`;
+      if (opts.namesHeld !== true) o.county = null;
+    }
+    return o;
+  };
+  const out = walk(capture) as ApiCapture;
+  out.coverage = {
+    ...out.coverage,
+    computed_at: opts.computedAt ?? "2026-11-26T05:00:00.123456+00:00",
+    from_snapshot: true,
+    snapshot_max_age_seconds: 7200,
+  };
+  return out;
 }
 
 function clone<T>(v: T): T {

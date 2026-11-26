@@ -33,6 +33,7 @@ import {
   fakeBridge,
   fakeBridgeFetch,
   relabel,
+  withCountyCodes,
   type ApiCapture,
 } from "./record_fake.ts";
 import { Pack, assetsSource } from "./store.ts";
@@ -836,4 +837,61 @@ test("G3 registry_tx_equity_candidates (and its batch): a pool answer without a 
     });
     assert.deepEqual((batch.results as Row[])[0]!.candidates, [], label);
   }
+});
+
+// The record's newer answers (one-store-adapter 20261126d and e): county_fips5 beside county (null where no name is
+// held) on cards and coverage counties, and coverage counted from a snapshot with computed_at.
+const COMPUTED_AT = "2026-11-26T05:00:00.123456+00:00";
+const newer = withCountyCodes(capture, { computedAt: COMPUTED_AT });
+
+test("county_fips5: answers with or without it serve the same parcels, facts and candidates", async () => {
+  assert.ok(
+    JSON.stringify(newer.resolve).includes('"county_fips5":"99005"') &&
+      JSON.stringify(newer.resolve).includes('"county":null'),
+    "the newer capture carries the code and no name",
+  );
+  for (const [tool, input] of [
+    [
+      "registry_resolve_parcel",
+      { state_fips: "48", county_fips: "995", apn: "1000001" },
+    ],
+    ["registry_get", { urn: SUBJECT, include_history: true }],
+    [
+      "registry_search_address",
+      { query: "ALPHA PLAZA", state: "TX", county_fips: "995" },
+    ],
+    ["registry_tx_equity_candidates", { urn: SUBJECT, ...DEFAULTS }],
+  ] as const) {
+    const before = await ok(backend(), tool, input as Row);
+    const after = await ok(backend(newer), tool, input as Row);
+    assert.deepEqual(after, before, tool);
+    assert.ok(!JSON.stringify(after).includes('"county":null'), tool);
+  }
+});
+
+test("coverage: a record county with no name held is named by its FIPS code, and computed_at is its as-of time", async () => {
+  const row = async (cap: ApiCapture) =>
+    ((await ok(backend(cap), "registry_coverage", {})).counties as Row[]).find(
+      (c) => c.region === `us-${COUNTY}`,
+    )!;
+  const n = await row(newer);
+  assert.equal(
+    n.name,
+    `county ${COUNTY}`,
+    "no name held: the FIPS code, never null",
+  );
+  assert.equal(n.coverage_as_of, COMPUTED_AT);
+  assert.equal(n.parcels, 14);
+  // The older answer: the record's own name, and its generated_at as the as-of time.
+  const o = await row(capture);
+  assert.equal(o.name, "Test County Five");
+  assert.equal(o.coverage_as_of, capture.coverage.generated_at);
+  // With fields as well.
+  const f = (
+    (await ok(backend(newer), "registry_coverage", { fields: true }))
+      .counties as Row[]
+  ).find((c) => c.region === `us-${COUNTY}`)!;
+  assert.equal(f.name, `county ${COUNTY}`);
+  assert.equal(f.coverage_as_of, COMPUTED_AT);
+  assert.equal(f.fields, null);
 });
