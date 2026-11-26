@@ -4,6 +4,7 @@ import {
   CalcInputError,
   NonNegMoney,
   Trace,
+  VALUE_ARITHMETIC_NOTICE,
   fmtMoney,
   fmtPct,
   nthRoot,
@@ -706,6 +707,8 @@ export function dcfProForma(raw: DcfProFormaInput): CalcResult<DcfProForma> {
   t.warn(
     "Conventions to confirm against your model: annual periods from monthly lease events; blended rollover assumptions with fractional downtime and free rent (whole months, then a part month for the fraction, not rounded); TI and LC paid when the rollover lease starts; free rent abates base rent only; general vacancy and credit loss on gross revenue. ARGUS and other tools differ in some of these.",
   );
+
+  t.warn(VALUE_ARITHMETIC_NOTICE);
 
   return t.result("calc.dcf_pro_forma", 2, {
     hold_years: H,

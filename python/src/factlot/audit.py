@@ -418,7 +418,8 @@ def _audit(inp: dict[str, Any]) -> dict[str, Any]:
         ran[check] = ran.get(check, 0) + 1
         lf, sf = _uniq(lease_facts), _uniq(statement_facts)
         findings.append({
-            "id": f"{code}.{n}", "code": code, "check": check, "title": title, "class": cls,
+            "id": f"{code}.{n}", "code": code,
+            "formula": {"id": audit_formula_id(code), "version": 1}, "check": check, "title": title, "class": cls,
             "landlord_label": _FIGURE_LABELS.get(code, ("Landlord's figure", "Figure the lease yields"))[0],
             "lease_label": _FIGURE_LABELS.get(code, ("Landlord's figure", "Figure the lease yields"))[1],
             "landlord_figure": landlord, "lease_figure": lease_, "difference": difference, "unit": "USD",
@@ -1204,6 +1205,11 @@ def audit_summary(full: dict[str, Any]) -> dict[str, Any]:
                        "lease quote and calculation, the report and sending the dispute as a package are part of the paid "
                        f"plans (Pro and Team): {AUDIT_PLAN_URL}"),
     }
+
+
+def audit_formula_id(code: str) -> str:
+    """The stable formula id of a finding code, as the calculators name theirs (calc.<name>): audit.expense.<code in lower case>."""
+    return f"audit.expense.{code.lower()}"
 
 
 def audit_expense_statement(inp: dict[str, Any]) -> dict[str, Any]:

@@ -157,6 +157,12 @@ class AuditTests(unittest.TestCase):
             self.assertTrue(all(s["quote"] and s["page"] for s in f["sources"] if s["side"] == "lease"))
         self.assertEqual(run(flawed_case()), r)
 
+    def test_every_finding_has_a_formula_id(self):
+        r = run(flawed_case())
+        self.assertTrue(r["findings"])
+        for f in r["findings"]:
+            self.assertEqual(f["formula"], {"id": f"audit.expense.{f['code'].lower()}", "version": 1})
+
     def test_missing_lease_terms(self):
         c = flawed_case()
         for k in ("lease.cam_cap", "lease.cam_admin_fee", "lease.audit_right"):

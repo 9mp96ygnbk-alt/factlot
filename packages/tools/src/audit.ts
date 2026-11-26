@@ -364,6 +364,8 @@ interface Source {
 interface Finding {
   id: string;
   code: string;
+  /** Stable formula identity, in the calculators' scheme: { id, version }. A version bump means a number may differ for the same input. */
+  formula: { id: string; version: number };
   check: string;
   title: string;
   class: Class;
@@ -385,6 +387,11 @@ interface NotRun {
   check: string;
   status: "not_run" | "partly_run";
   reason: string;
+}
+
+/** The stable formula id of a finding code, as the calculators name theirs (calc.<name>): audit.expense.<code in lower case>. */
+export function auditFormulaId(code: string): string {
+  return `audit.expense.${code.toLowerCase()}`;
 }
 
 /** What the two figures of a finding are, as a reader names them: [the landlord's, the lease's]. */
@@ -563,6 +570,7 @@ export function audit(input: AuditInput): Json {
     findings.push({
       id: `${code}.${n}`,
       code,
+      formula: { id: auditFormulaId(code), version: 1 },
       check,
       title: f.title,
       class: f.class,

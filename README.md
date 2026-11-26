@@ -232,7 +232,7 @@ The server provides these tools:
   answered or refused on its own)
 - **Rules:** `rules_tx_property_tax_protest_deadline`, `rules_tx_property_tax_protest_deadline_batch`
 - **IDs and facts:** `id_parcel`, `id_entity`, `id_space`, `id_building`, `id_document`,
-  `id_parse`, `fact_validate`, `fact_package_create`, `fact_package_verify`, `fact_package_send`, `fact_package_status`, `audit_expense_statement`, `audit_expense_portfolio`, `estoppel_prepare`, `rent_roll_certify`, `lease_comp_validate`
+  `id_parse`, `fact_validate`, `fact_package_create`, `fact_package_verify`, `fact_package_send`, `fact_package_respond`, `fact_package_status`, `audit_expense_statement`, `audit_expense_portfolio`, `estoppel_prepare`, `rent_roll_certify`, `lease_comp_validate`
 - **Documents:** `doc_verify_facts`, `doc_abstract_lease`, `doc_compare`, `doc_verify_claim`,
   `doc_spread_statement`, `doc_check_use_conflict`, `doc_predicates`
 - **Reports** (hosted only, every plan: 3 a month free per IP address, 50 on Pro, 1,000 on Team):

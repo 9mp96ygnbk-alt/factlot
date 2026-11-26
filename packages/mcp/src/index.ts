@@ -250,6 +250,12 @@ const TOOL_ANNOTATIONS: Record<
     openWorldHint: true,
     destructiveHint: false,
   },
+  fact_package_respond: {
+    readOnlyHint: false,
+    idempotentHint: false,
+    openWorldHint: true,
+    destructiveHint: false,
+  },
   fact_package_status: { ...READ_ONLY, openWorldHint: true },
 };
 

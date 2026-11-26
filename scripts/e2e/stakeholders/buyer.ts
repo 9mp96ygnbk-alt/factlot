@@ -54,7 +54,7 @@ export const job: Job = {
     const s = await ownerScenario(a);
     const estoppel = await a.call("fact_package_status", {
       package_id: s.estoppelSent.package_id,
-      token: "counterparty-fixture-token",
+      token: "counterpartyfixturetoken",
     });
     limits.push(
       `estoppel status: ${String(estoppel.awaiting_answer)} statements awaiting the tenant; none agreed, none disputed`,

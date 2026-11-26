@@ -134,8 +134,9 @@ def send_fact_package(args: dict[str, Any]) -> dict[str, Any]:
     seen: set[str] = set()
     estoppel = inp["kind"] == "estoppel"
     rent_roll = inp["kind"] == "rent_roll"
-    if not estoppel and not rent_roll and inp.get("relying_parties") is not None:
-        issues.append({"path": "relying_parties", "message": "relying parties are for kinds estoppel and rent_roll only"})
+    fact_sheet = inp["kind"] == "fact_sheet"
+    if not estoppel and not rent_roll and not fact_sheet and inp.get("relying_parties") is not None:
+        issues.append({"path": "relying_parties", "message": "relying parties are for kinds estoppel, rent_roll and fact_sheet only"})
     if not rent_roll and inp.get("estoppel_links") is not None:
         issues.append({"path": "estoppel_links", "message": "estoppel_links are for kind rent_roll only"})
     linked: list[dict[str, str]] = []
@@ -185,12 +186,18 @@ def send_fact_package(args: dict[str, Any]) -> dict[str, Any]:
                 issues.append({"path": f"items.{i}.fact_ids", "message":
                                "give the lease facts the statement rests on, or mark it tenant_to_confirm"})
         else:
+            if fact_sheet and it["position"] != "state_ours":
+                issues.append({"path": f"items.{i}.position", "message":
+                               "every fact sheet item is state_ours: the sender states it and a relying party records reliance on it "
+                               "(there is no figure to accept from the other side)"})
             if len(it["fact_ids"]) == 0:
-                issues.append({"path": f"items.{i}.fact_ids", "message": "give at least one fact the item rests on"})
+                issues.append({"path": f"items.{i}.fact_ids", "message":
+                               "give the facts the item rests on: each carries its source quote, page and document fingerprint"
+                               if fact_sheet else "give at least one fact the item rests on"})
             if any(k in it for k in ("tenant_to_confirm", "needs_tenant_value", "number", "text")):
                 issues.append({"path": f"items.{i}", "message":
                                "number, text, tenant_to_confirm and needs_tenant_value are for kind estoppel only"})
-            if it["position"] == "state_ours" and "their_value" not in it:
+            if not fact_sheet and it["position"] == "state_ours" and "their_value" not in it:
                 issues.append({"path": f"items.{i}.their_value", "message": "give the counterparty's figure for an item the sender states"})
     pkg = inp["package"]
     ids = {f.get("id") for f in pkg.get("facts", []) if isinstance(f, dict) and isinstance(f.get("id"), str)} \
@@ -199,6 +206,15 @@ def send_fact_package(args: dict[str, Any]) -> dict[str, Any]:
         for j, fid in enumerate(it["fact_ids"]):
             if fid not in ids:
                 issues.append({"path": f"items.{i}.fact_ids.{j}", "message": f"{fid} is not a fact in the package"})
+    if fact_sheet:
+        by_id = {f.get("id"): f for f in pkg.get("facts", []) if isinstance(f, dict)} if isinstance(pkg.get("facts"), list) else {}
+        for i, it in enumerate(inp["items"]):
+            for j, fid in enumerate(it["fact_ids"]):
+                f = by_id.get(fid)
+                sources = (f.get("provenance") or {}).get("sources") if f else None
+                if f and not (isinstance(sources, list) and len(sources) > 0):
+                    issues.append({"path": f"items.{i}.fact_ids.{j}", "message":
+                                   f"{fid} has no source in its provenance: a fact sheet item cites the source of each fact it rests on"})
     if rent_roll and isinstance(pkg.get("facts"), list) and len(pkg["facts"]) > RENT_ROLL_PACKAGE_FACTS:
         issues.append({"path": "package.facts", "message":
                        f"a rent roll package holds at most {RENT_ROLL_PACKAGE_FACTS} facts (this one has {len(pkg['facts'])}): "
@@ -224,7 +240,7 @@ def send_fact_package(args: dict[str, Any]) -> dict[str, Any]:
         "subject": {"label": subject["label"], **({"ref": ref} if ref else {})},
         "from": inp["from"], "to": inp["to"], "items": inp["items"],
         **({"calculation": inp["calculation"]} if inp.get("calculation") else {}),
-        **({"relying_parties": inp["relying_parties"]} if (estoppel or rent_roll) and inp.get("relying_parties") else {}),
+        **({"relying_parties": inp["relying_parties"]} if (estoppel or rent_roll or fact_sheet) and inp.get("relying_parties") else {}),
         **({"linked_estoppels": linked} if rent_roll and linked else {}),
         **({"attestation": inp["attestation"]} if inp.get("attestation") else {}),
         "approved_by": inp["approved_by"], "approval_confirmed": True,
@@ -246,7 +262,12 @@ def send_fact_package(args: dict[str, Any]) -> dict[str, Any]:
     to_org = inp["to"]["organisation"]
     if sandbox:
         message = (f"TEST MODE: this package was sent in test mode. It does not count in the FactLot record's measure and records no real "
-                   f"reliance, because {reason}. The counterparty can still open the link and {'read it' if rent_roll else 'answer'}.")
+                   f"reliance, because {reason}. The counterparty can still open the link and {'read it' if rent_roll or fact_sheet else 'answer'}.")
+    elif fact_sheet:
+        message = (f"SENT FOR REAL: the fact sheet was sent to {to_org}. Nothing is recorded as relied on yet: a reliance is recorded for "
+                   f"each item when a relying party, a different firm from the sender, records its own on its link. There is no answer "
+                   f"step. FactLot checked that each item rests on a quoted source in the package; the sender's statement of the items, "
+                   f"not FactLot, is what a relying party relies on.")
     elif rent_roll:
         message = (f"SENT FOR REAL: the certified rent roll was sent to {to_org}. Nothing is recorded as relied on yet: a reliance "
                    f"is recorded for each line graded as matching when a lender or buyer, a different firm from the sender, "
@@ -271,14 +292,18 @@ def send_fact_package(args: dict[str, Any]) -> dict[str, Any]:
         "link_for_counterparty": _link(id_, str(sent["counterparty_token"])),
         "status_link_for_sender": _link(id_, str(sent["owner_token"])),
         **({"links_for_relying_parties": [{"label": r.get("label"), "link": _link(id_, str(r["token"]))} for r in relier_tokens]}
-           if estoppel or rent_roll else {}),
+           if estoppel or rent_roll or fact_sheet else {}),
         "recorded": {
             "reliances_recorded": n,
             "items_accepted": [r.get("item") for r in reliances],
-            "items_awaiting_answer": [x["key"] for x in inp["items"] if not rent_roll and x["position"] == "state_ours"],
+            "items_awaiting_answer": [x["key"] for x in inp["items"] if not rent_roll and not fact_sheet and x["position"] == "state_ours"],
             "counts_in_the_measure": not sandbox,
         },
-        "note": (f"Send link_for_counterparty to {to_org} (the lender or buyer); it needs no account and shows each line with its "
+        "note": (f"Send link_for_counterparty to {to_org} (the first relying party); it needs no account and shows each item with its "
+                 f"source quote and page and the document fingerprints, and lets that party record reliance on each item. Give any "
+                 f"other relying party its own link from links_for_relying_parties. Nobody answers a fact sheet. Keep "
+                 f"status_link_for_sender private: fact_package_status shows who has relied on which item.") if fact_sheet else
+                (f"Send link_for_counterparty to {to_org} (the lender or buyer); it needs no account and shows each line with its "
                  f"grade, its quotes and pages, and the document fingerprints, and lets that party record reliance on the lines "
                  f"graded as matching. Give any other lender or buyer its own link from links_for_relying_parties. Keep "
                  f"status_link_for_sender private: it reads who has relied (fact_package_status).") if rent_roll else
@@ -307,6 +332,7 @@ def fact_package_status(args: dict[str, Any]) -> dict[str, Any]:
     id_, token = _id_and_token(args)
     s = _call({"action": "status", "id": id_, "token": token}, False)
     items = []
+    fact_sheet = s.get("kind") == "fact_sheet"
     for it in s["items"]:
         r = it.get("response")
         if r:
@@ -315,7 +341,7 @@ def fact_package_status(args: dict[str, Any]) -> dict[str, Any]:
                                              "by": r.get("responded_by_name"), "at": r.get("responded_at")}
         elif it.get("position") == "accept_theirs":
             answer = {"decision": "accepted_by_sender"}
-        elif it.get("grade") is not None:
+        elif it.get("grade") is not None or fact_sheet:
             answer = {"decision": "asserted_by_sender"}
         else:
             answer = None
@@ -333,14 +359,19 @@ def fact_package_status(args: dict[str, Any]) -> dict[str, Any]:
             if it.get("differences"):
                 row["differences"] = it["differences"]
         row["answer"] = answer
+        if fact_sheet:
+            row["relied_by"] = _relied_by(s, str(it.get("key")))
         items.append(row)
     return {
-        "package_id": s.get("id"), "title": s.get("title"), "status": s.get("status"), "sandbox": s.get("sandbox"),
+        "package_id": s.get("id"), **({"kind": "fact_sheet"} if fact_sheet else {}),
+        "title": s.get("title"), "status": s.get("status"), "sandbox": s.get("sandbox"),
         "test_mode": s.get("sandbox"), "to": (s.get("to") or {}).get("organisation"), "package_root": s.get("package_root"),
         "integrity": s.get("integrity"), "items": items,
         "awaiting_answer": sum(1 for x in items if x["position"] == "state_ours" and x["answer"] is None),
         "agreed": sum(1 for x in items if (x["answer"] or {}).get("decision") == "agreed"),
         "disputed": sum(1 for x in items if (x["answer"] or {}).get("decision") == "disputed"),
+        **({"items_relied_on": sum(1 for x in items if x["relied_by"]),
+            "items_not_yet_relied_on": sum(1 for x in items if not x["relied_by"])} if fact_sheet else {}),
         "reliances": s.get("reliances"),
         **({"attestation": s["attestation"]} if isinstance(s.get("attestation"), dict) else {}),
         **({"package_signature": s["package_signature"]} if isinstance(s.get("package_signature"), dict) else {}),
@@ -354,6 +385,24 @@ def fact_package_status(args: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _relied_by(s: dict[str, Any], key: str) -> list[dict[str, Any]]:
+    """Fact sheet: who has relied on one item. From the reliances the Record lists (the firm and when; an item's reliance
+    key is its key, then @ and a short code for the firm) and, where the sender's view lists each link's reliance, the
+    name and role the relying party gave."""
+    rows = s.get("reliances") if isinstance(s.get("reliances"), list) else []
+    linked = [x for l in (s.get("links") if isinstance(s.get("links"), list) else [])
+              for x in (l.get("reliance") if isinstance(l.get("reliance"), list) else [])]
+    out = []
+    for r in rows:
+        if str(r.get("item_key") or "").split("@")[0] != key:
+            continue
+        who = next((x for x in linked if x.get("firm") == r.get("relied_by") and isinstance(x.get("statements"), list)
+                    and key in x["statements"]), None)
+        out.append({"firm": r.get("relied_by"), "name": (who or {}).get("name"), "role": (who or {}).get("role"),
+                    "at": r.get("recorded_at") or (who or {}).get("at")})
+    return out
+
+
 def _signature_out(g: dict[str, Any]) -> dict[str, Any]:
     """The tenant's signature as the FactLot record holds it (name, title, UTC time, consent version and text, content hash)."""
     if g.get("signed") is not True:
@@ -363,3 +412,144 @@ def _signature_out(g: dict[str, Any]) -> dict[str, Any]:
             "signer_organisation": g.get("signer_organisation"), "signed_at": g.get("signed_at"), "signed_line": g.get("signed_line"),
             "consent_version": g.get("consent_version"), "consent_text": g.get("consent_text"),
             "content_sha256": g.get("content_sha256"), "content_check": g.get("content_check")}
+
+
+def _dispute_note(note: str, own: Any) -> str:
+    """The dispute's note as sent: the record keeps only the note for this kind, so the figure goes in it too."""
+    return f"{note.strip()} Our figure: {_js_str(own)}."
+
+
+def _js_str(v: Any) -> str:
+    from ._core import js_number_str
+    return js_number_str(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else str(v)
+
+
+def _respond_id_and_token(inp: dict[str, Any]) -> tuple[str, str]:
+    if inp.get("link"):
+        m = re.search(r"#/r/([0-9a-f-]{36})/([0-9a-zA-Z]+)/?$", inp["link"].strip())
+        if not m:
+            raise DocInputError([{"path": "link", "message":
+                                  "not a link from fact_package_send: give the link you were sent (it ends #/r/<package id>/<token>), "
+                                  "or package_id with token"}])
+        return m.group(1), m.group(2)
+    if inp.get("package_id") and inp.get("token"):
+        return inp["package_id"], inp["token"]
+    raise DocInputError([{"path": "link", "message": "give link (the link you were sent), or package_id with token"}])
+
+
+def respond_fact_package(inp: dict[str, Any]) -> dict[str, Any]:
+    """The receiving party answers a package it was sent, item by item (mirror of respondFactPackage in exchange.ts)."""
+    issues: list[dict[str, str]] = []
+    if inp.get("approval_confirmed") is not True:
+        issues.append({"path": "approval_confirmed", "message":
+                       "refused: nothing is answered without approval_confirmed true, confirming that the person named in "
+                       "responded_by_name reviewed every item, the sender's figure, the quote and page behind each, and each decision"})
+    if inp.get("email") is not None and inp.get("code") is not None:
+        issues.append({"path": "code", "message": "give email to be sent a code, or code to enter it, not both on one call"})
+    id_, token = _respond_id_and_token(inp)
+    seen: set[str] = set()
+    for i, d in enumerate(inp["decisions"]):
+        if d["key"] in seen:
+            issues.append({"path": f"decisions.{i}.key", "message": f"two decisions for item {d['key']}: give one"})
+        seen.add(d["key"])
+        if d["decision"] == "agree":
+            if "own_value" in d:
+                issues.append({"path": f"decisions.{i}.own_value", "message":
+                               "a figure that differs from the sender's is a dispute: set decision to dispute, or remove own_value"})
+        else:
+            if "own_value" not in d:
+                issues.append({"path": f"decisions.{i}.own_value", "message":
+                               f"give your own figure for item {d['key']} (the figure you say is right), or set decision to agree"})
+            if not str(d.get("note") or "").strip():
+                issues.append({"path": f"decisions.{i}.note", "message": f"say what is wrong with item {d['key']} in a sentence"})
+            elif "own_value" in d and len(_dispute_note(d["note"], d["own_value"])) > 600:
+                issues.append({"path": f"decisions.{i}.note", "message":
+                               "the note and your figure together are over 600 characters: shorten the note"})
+    if issues:
+        raise DocInputError(issues[:20])
+
+    pkg = _call({"action": "get", "id": id_, "token": token, "count": False}, False)
+    kind = str(pkg.get("kind") or "")
+    if pkg.get("role") != "counterparty":
+        raise DocInputError([{"path": "link", "message":
+                              "this link cannot answer the package: only the link sent to the receiving party (link_for_counterparty) can"}])
+    if kind == "estoppel":
+        raise DocInputError([{"path": "link", "message":
+                              "an estoppel is answered and signed by the tenant's signer (full name, title and electronic signature) "
+                              "on the package's web page: open the link in a browser; this tool does not sign for anyone"}])
+    if kind in ("rent_roll", "fact_sheet"):
+        raise DocInputError([{"path": "link", "message":
+                              f"a {'rent roll' if kind == 'rent_roll' else 'fact sheet'} has no answer step: the sender states it and a "
+                              "relying party records reliance on each item on the package's web page"}])
+    if pkg.get("status") != "sent":
+        raise DocInputError([{"path": "link", "message":
+                              f"this package was already {pkg.get('status')}: it cannot be answered again; read it with "
+                              "fact_package_status (the sender's link)"}])
+    items = pkg.get("items") if isinstance(pkg.get("items"), list) else []
+    stated = [x for x in items if x.get("position") == "state_ours"]
+    by_key = {d["key"]: d for d in inp["decisions"]}
+    known = [str(x["key"]) for x in stated]
+    for i, d in enumerate(inp["decisions"]):
+        if d["key"] not in known:
+            issues.append({"path": f"decisions.{i}.key", "message":
+                           f"{d['key']} is not an item that needs your answer; the items are: {', '.join(known)}"})
+    for it in stated:
+        if str(it["key"]) not in by_key:
+            issues.append({"path": "decisions", "message":
+                           f"no decision for item {it['key']} (\"{it.get('label')}\"): add {{ key: \"{it['key']}\", decision: \"agree\" }} "
+                           "or a dispute with your own figure and a note"})
+    if issues:
+        raise DocInputError(issues[:20])
+
+    sandbox = pkg.get("sandbox") is True
+    caller = current_exchange_caller() or {}
+    if not sandbox and not (_token() and caller.get("account_id")):
+        raise DocInputError([{"path": "link", "message":
+                              "this package was sent for real, and answering it records a reliance between the two firms, which needs a "
+                              "full FactLot account key (a paid fl_live_ key or an email-verified fl_free_ key) on a connection to the "
+                              "hosted FactLot service; none came with this call. Open the link in a browser to answer there"}])
+
+    if inp.get("email") is not None:
+        _call({"action": "request_code", "id": id_, "token": token, "email": inp["email"]}, False)
+        return {"package_id": id_, "answered": False, "code_requested": True, "test_mode": sandbox,
+                "message": "A one-time code was requested for the address you gave (valid 15 minutes). Nothing was answered.",
+                "next": "Call fact_package_respond again with the same decisions and code set to the code that arrives at that address."}
+    if inp.get("code") is not None:
+        _call({"action": "verify_code", "id": id_, "token": token, "code": inp["code"]}, False)
+
+    decisions = []
+    for d in inp["decisions"]:
+        row: dict[str, Any] = {"key": d["key"], "decision": d["decision"]}
+        if d["decision"] == "dispute":
+            row["note"] = _dispute_note(d["note"], d["own_value"])
+            row["own_value"] = d["own_value"]
+        elif d.get("note"):
+            row["note"] = d["note"]
+        decisions.append(row)
+    try:
+        done = _call({"action": "respond", "id": id_, "token": token, "responded_by_name": inp["responded_by_name"],
+                      "responded_by_org": inp["responded_by_org"], "decisions": decisions}, False)
+    except DocInputError as e:
+        if re.search(r"confirm your email address", json.dumps(e.issues), re.I):
+            raise DocInputError([{"path": "email", "message":
+                                  "the record asks the answering party to confirm an email address first: give email (an address you "
+                                  "control) to be sent a one-time code, then call again with the same decisions and code"}]) from None
+        raise
+    reliances = done.get("reliances_recorded") if isinstance(done.get("reliances_recorded"), list) else []
+    note = done.get("reliance_note")
+    agreed, disputes = done.get("agreed"), done.get("disputes")
+    if sandbox:
+        message = ("TEST MODE: the package was sent in test mode, so this answer records no real reliance and does not count in the "
+                   "FactLot record's measure. The sender can read it with fact_package_status.")
+    else:
+        message = (f"ANSWERED FOR REAL: {agreed} item{'' if agreed == 1 else 's'} agreed and {disputes} disputed. A reliance is recorded "
+                   f"for each agreed item ({len(reliances)} now). A disputed item is never recorded as relied on."
+                   f"{(' ' + str(note)) if note else ''}")
+    return {
+        "package_id": id_, "answered": True, "status": done.get("status"), "agreed": agreed, "disputed": disputes,
+        "recorded_as": "sandbox" if sandbox else "real", "test_mode": sandbox,
+        "items": [{"key": d["key"], "decision": "agreed" if d["decision"] == "agree" else "disputed",
+                   **({"own_value": d["own_value"]} if "own_value" in d else {})} for d in inp["decisions"]],
+        "reliances_recorded": len(reliances), "message": message,
+        "note": "The sender reads the answer with fact_package_status. The answer cannot be changed after it is sent.",
+    }

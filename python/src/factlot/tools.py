@@ -447,6 +447,7 @@ _DOC_TOOLS = {
     "estoppel_prepare": lambda a: estoppel.estoppel_prepare(a),
     "rent_roll_certify": lambda a: rentroll.rent_roll_certify(a),
     "fact_package_send": lambda a: exchange.send_fact_package(a),
+    "fact_package_respond": lambda a: exchange.respond_fact_package(a),
     "fact_package_status": lambda a: exchange.fact_package_status(a),
 }
 

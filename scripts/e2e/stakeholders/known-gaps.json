@@ -1,13 +1,41 @@
 {
-  "about": "Honest FAILs of the stakeholder jobs: a missing capability the jobs name. The runner exits non-zero for a FAIL that is not listed here (a new failure) and prints a note when a listed job passes (a closed gap: remove its entry). Matching is by job id and a phrase the reported capability must contain.",
-  "gaps": {
-    "landlord": {
-      "capability_contains": "no tool lets the receiving party answer a fact package",
-      "note": "fact_package_send and fact_package_status send and read; the counterparty's answer is given on the package's web page by a person."
+  "about": "Honest FAILs of the stakeholder jobs: a missing capability the jobs name. The runner exits non-zero for a FAIL that is not listed here (a new failure) and prints a note when a listed job passes (a closed gap: remove its entry). Matching is by job id and a phrase the reported capability must contain. After fact_package_respond (job 2) and the fact_sheet kind (job 6) no job fails, so gaps is empty. The jobs still PASS with limits; the limits that need the record side or a web page are listed under remaining_limits (the runner ignores that list; docs/stakeholders/JOBS.md has the same).",
+  "gaps": {},
+  "remaining_limits": [
+    {
+      "jobs": ["landlord", "lender", "buyer"],
+      "limit": "An estoppel is answered and signed by the tenant's signer on the package's web page; fact_package_respond refuses it on purpose.",
+      "needs": "a web page (by design)"
     },
-    "broker": {
-      "capability_contains": "a one-way fact sheet cannot be sent for the recipient's reliance",
-      "note": "relying_parties exist only for estoppel and rent_roll packages; a fact_confirmation needs the counterparty's own figure for every item."
+    {
+      "jobs": ["broker"],
+      "limit": "No tool records reliance: each relying party does it on its own link. The job performs the page's request against the in-process fake.",
+      "needs": "a web page (by design)"
+    },
+    {
+      "jobs": ["broker"],
+      "limit": "A fact_sheet item may rest on public-record (registry) facts, which carry a capture and load but no quote and page; the record's present send requires a quote and page for every fact an item rests on.",
+      "needs": "the record side (accept public-record citations for fact_sheet, or the sender supplies document facts)"
+    },
+    {
+      "jobs": ["lender", "buyer"],
+      "limit": "A relying party cannot read a package through any tool (fact_package_status is the sender's link only); the fake lets any link read it.",
+      "needs": "the record side plus a tool"
+    },
+    {
+      "jobs": ["tenant"],
+      "limit": "Unattended, structured lease terms (cam_cap method, audit_right, statement line flags) wait for a person, so the cap, gross-up and deadline checks do not run.",
+      "needs": "a person's confirmation"
+    },
+    {
+      "jobs": ["tenant", "tax-consultant"],
+      "limit": "report_create is hosted-only; jobs 3 and 7 use the Worker report code in memory.",
+      "needs": "the hosted service"
+    },
+    {
+      "jobs": ["any-agent"],
+      "limit": "Registry facts have no separate load id (the capture hash and retrieval time stand in).",
+      "needs": "the record side"
     }
-  }
+  ]
 }

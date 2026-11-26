@@ -647,3 +647,446 @@ test("a caller cannot claim to act for a party by typing it in the request", asy
   );
   assert.ok(c.ok && !("acting_for" in (c.result as Json)));
 });
+
+// --- fact_sheet and fact_package_respond ----------------------------------------------------------
+
+const ID = "11111111-2222-3333-4444-555555555555";
+const COUNTER_LINK = `https://site.test/#/r/${ID}/countertoken2`;
+const sheetInput = (pkg: Json, ids: string[]): Json => ({
+  package: pkg,
+  kind: "fact_sheet",
+  title: "Fact sheet (synthetic)",
+  subject: { label: "Suite 400 (synthetic)" },
+  from: { organisation: "Broker Co", person: "Bo Broker" },
+  to: { organisation: "Prospect Co", person: "Pat Prospect" },
+  items: [
+    {
+      key: "share",
+      label: "Share",
+      value: "8.00%",
+      position: "state_ours",
+      fact_ids: [ids[0]],
+    },
+    {
+      key: "roof",
+      label: "Roof excluded",
+      value: "yes",
+      position: "state_ours",
+      fact_ids: [ids[1]],
+    },
+  ],
+  relying_parties: ["Lender Co"],
+  approved_by: "Bo Broker",
+  approval_confirmed: true,
+});
+const sheetSent = (sandbox: boolean) => () => ({
+  json: {
+    ok: true,
+    result: {
+      id: ID,
+      digest: "d".repeat(64),
+      package_root: "r".repeat(64),
+      status: "sent",
+      sandbox,
+      owner_token: "ownertoken1",
+      counterparty_token: "countertoken2",
+      relier_tokens: [{ label: "Lender Co", token: "reliertoken3" }],
+      reliances_recorded: [],
+    },
+  },
+});
+
+test("fact_sheet: sent with state_ours items and no their_value; relying parties get their own links; no answer awaited", async () => {
+  const { pkg, ids } = makePackage();
+  const x = fakeExchange(sheetSent(true));
+  configureExchange({ fetch: x.f, siteUrl: "https://site.test" });
+  const o = await runToolAsync("fact_package_send", sheetInput(pkg, ids));
+  assert.ok(o.ok, JSON.stringify(o));
+  const body = x.seen[0]!.body;
+  assert.equal(body.kind, "fact_sheet");
+  assert.deepEqual(body.relying_parties, ["Lender Co"]);
+  assert.equal(body.linked_estoppels, undefined);
+  const r = o.result as Json;
+  assert.equal(r.test_mode, true);
+  assert.deepEqual(r.links_for_relying_parties, [
+    { label: "Lender Co", link: `https://site.test/#/r/${ID}/reliertoken3` },
+  ]);
+  assert.deepEqual((r.recorded as Json).items_awaiting_answer, []);
+  assert.match(r.message as string, /can still open the link and read it/);
+  assert.match(r.note as string, /Nobody answers a fact sheet/);
+});
+
+test("fact_sheet: refusals say what to change", async () => {
+  const { pkg, ids } = makePackage();
+  const x = fakeExchange(sheetSent(true));
+  configureExchange({ fetch: x.f });
+  const accept = sheetInput(pkg, ids);
+  (accept.items as Json[])[0]!.position = "accept_theirs";
+  const noFact = sheetInput(pkg, ids);
+  (noFact.items as Json[])[0]!.fact_ids = [];
+  const est = sheetInput(pkg, ids);
+  (est.items as Json[])[0]!.text = "A statement";
+  const noSource = sheetInput(
+    {
+      ...pkg,
+      facts: (pkg.facts as Json[]).map((f) => ({
+        ...f,
+        provenance: { ...(f.provenance as Json), sources: [] },
+      })),
+    },
+    ids,
+  );
+  for (const [input, path] of [
+    [accept, "items.0.position"],
+    [noFact, "items.0.fact_ids"],
+    [est, "items.0"],
+  ] as const) {
+    const o = await runToolAsync("fact_package_send", input);
+    assert.equal(o.ok, false);
+    assert.ok(
+      (o as { error: { issues: { path: string }[] } }).error.issues.some(
+        (i) => i.path === path,
+      ),
+      path,
+    );
+  }
+  // A source-less fact is refused (the integrity check or the citation check); nothing is sent.
+  assert.equal((await runToolAsync("fact_package_send", noSource)).ok, false);
+  assert.equal(x.seen.length, 0);
+  // relying_parties on the other kinds stay refused.
+  const other = { ...baseInput(pkg, ids), relying_parties: ["Lender Co"] };
+  const o = await runToolAsync("fact_package_send", other);
+  assert.equal(o.ok, false);
+});
+
+test("fact_package_status shows who has relied on which item of a fact sheet", async () => {
+  const x = fakeExchange(() => ({
+    json: {
+      ok: true,
+      result: {
+        id: ID,
+        kind: "fact_sheet",
+        title: "Fact sheet",
+        status: "sent",
+        sandbox: false,
+        to: { organisation: "Prospect Co" },
+        package_root: "r".repeat(64),
+        integrity: "ok",
+        items: [
+          {
+            key: "share",
+            label: "Share",
+            value: "8.00%",
+            position: "state_ours",
+          },
+          { key: "roof", label: "Roof", value: "yes", position: "state_ours" },
+        ],
+        reliances: [
+          {
+            item_key: "share@abcdef1234",
+            relied_by: "Lender Co",
+            recorded_at: "2026-11-26T12:00:00Z",
+          },
+        ],
+        links: [
+          {
+            link: 1,
+            label: "Lender Co",
+            reliance: [
+              {
+                name: "Lee Lender",
+                firm: "Lender Co",
+                role: "lender",
+                at: "2026-11-26T12:00:00Z",
+                statements: ["share"],
+              },
+            ],
+          },
+        ],
+      },
+    },
+  }));
+  configureExchange({ fetch: x.f });
+  const o = await runToolAsync("fact_package_status", {
+    status_link: `https://site.test/#/r/${ID}/ownertoken1`,
+  });
+  assert.ok(o.ok, JSON.stringify(o));
+  const r = o.result as Json;
+  const items = r.items as Json[];
+  assert.deepEqual(items[0]!.relied_by, [
+    {
+      firm: "Lender Co",
+      name: "Lee Lender",
+      role: "lender",
+      at: "2026-11-26T12:00:00Z",
+    },
+  ]);
+  assert.deepEqual(items[1]!.relied_by, []);
+  assert.deepEqual(items[0]!.answer, { decision: "asserted_by_sender" });
+  assert.equal(r.items_relied_on, 1);
+  assert.equal(r.items_not_yet_relied_on, 1);
+  assert.equal(r.awaiting_answer, 0);
+  assert.equal(r.kind, "fact_sheet");
+});
+
+const incoming = (over: Json = {}) => ({
+  ok: true,
+  result: {
+    role: "counterparty",
+    id: ID,
+    kind: "expense_reconciliation",
+    status: "sent",
+    sandbox: true,
+    identity: { verified: false },
+    items: [
+      {
+        key: "share",
+        label: "Share",
+        position: "accept_theirs",
+        value: "8.00%",
+      },
+      { key: "roof", label: "Roof", position: "state_ours", value: 0 },
+      { key: "fee", label: "Fee", position: "state_ours", value: 100 },
+    ],
+    ...over,
+  },
+});
+const answers = (): Json => ({
+  link: COUNTER_LINK,
+  decisions: [
+    { key: "roof", decision: "agree" },
+    {
+      key: "fee",
+      decision: "dispute",
+      own_value: 250,
+      note: "The lease allows more.",
+    },
+  ],
+  responded_by_name: "Lee Landlord",
+  responded_by_org: "Landlord Co",
+  approval_confirmed: true,
+});
+const respondFake = (
+  get: Json,
+  respondReply?: { status?: number; json: unknown },
+) =>
+  fakeExchange((b) =>
+    b.action === "get"
+      ? { json: get }
+      : b.action === "respond"
+        ? (respondReply ?? {
+            json: {
+              ok: true,
+              result: {
+                status: "disputed",
+                agreed: 1,
+                disputes: 1,
+                reliances_recorded: [],
+              },
+            },
+          })
+        : { json: { ok: true, result: { requested: true, verified: true } } },
+  );
+
+test("fact_package_respond: reads the package, sends one decision per stated item, in test mode for a test package", async () => {
+  const x = respondFake(incoming());
+  configureExchange({ fetch: x.f });
+  const o = await runToolAsync("fact_package_respond", answers());
+  assert.ok(o.ok, JSON.stringify(o));
+  assert.deepEqual(
+    x.seen.map((s) => s.body.action),
+    ["get", "respond"],
+  );
+  assert.equal(x.seen[0]!.body.count, false);
+  assert.deepEqual(x.seen[1]!.body, {
+    action: "respond",
+    id: ID,
+    token: "countertoken2",
+    responded_by_name: "Lee Landlord",
+    responded_by_org: "Landlord Co",
+    decisions: [
+      { key: "roof", decision: "agree" },
+      {
+        key: "fee",
+        decision: "dispute",
+        note: "The lease allows more. Our figure: 250.",
+        own_value: 250,
+      },
+    ],
+  });
+  const r = o.result as Json;
+  assert.equal(r.answered, true);
+  assert.equal(r.test_mode, true);
+  assert.equal(r.recorded_as, "sandbox");
+  assert.equal(r.agreed, 1);
+  assert.equal(r.disputed, 1);
+  assert.match(r.message as string, /^TEST MODE: /);
+});
+
+test("fact_package_respond: never decides for the caller; every refusal is listed and nothing is sent", async () => {
+  const x = respondFake(incoming());
+  configureExchange({ fetch: x.f });
+  const refuse = async (input: Json) => {
+    const o = await runToolAsync("fact_package_respond", input);
+    assert.equal(o.ok, false);
+    return (o as { error: { issues: { path: string; message: string }[] } })
+      .error.issues;
+  };
+  // Not approved.
+  assert.ok(
+    (await refuse({ ...answers(), approval_confirmed: false })).some(
+      (i) => i.path === "approval_confirmed",
+    ),
+  );
+  // A dispute without a figure, a note, or with neither.
+  const noFig = answers();
+  delete (noFig.decisions as Json[])[1]!.own_value;
+  assert.ok(
+    (await refuse(noFig)).some((i) => i.path === "decisions.1.own_value"),
+  );
+  const noNote = answers();
+  delete (noNote.decisions as Json[])[1]!.note;
+  assert.ok((await refuse(noNote)).some((i) => i.path === "decisions.1.note"));
+  // An agreement with a different figure is a dispute.
+  const agreeFig = answers();
+  (agreeFig.decisions as Json[])[0]!.own_value = 5;
+  assert.ok(
+    (await refuse(agreeFig)).some((i) => i.path === "decisions.0.own_value"),
+  );
+  // A bad link.
+  assert.ok(
+    (await refuse({ ...answers(), link: "https://x.test/nope" })).some(
+      (i) => i.path === "link",
+    ),
+  );
+  assert.equal(x.seen.length, 0);
+  // A missing item (read from the package), an unknown key.
+  const missing = answers();
+  (missing.decisions as Json[]).pop();
+  const a = await refuse(missing);
+  assert.ok(
+    a.some(
+      (i) =>
+        i.path === "decisions" && /no decision for item fee/.test(i.message),
+    ),
+  );
+  const unknown = answers();
+  (unknown.decisions as Json[]).push({ key: "nope", decision: "agree" });
+  assert.ok((await refuse(unknown)).some((i) => i.path === "decisions.2.key"));
+  assert.ok(x.seen.every((s) => s.body.action === "get"));
+});
+
+test("fact_package_respond: an estoppel, a rent roll, a fact sheet, a sender's link and an answered package are refused with where to go", async () => {
+  for (const [over, re] of [
+    [{ kind: "estoppel" }, /signed by the tenant's signer .*web page/],
+    [{ kind: "rent_roll" }, /rent roll has no answer step/],
+    [{ kind: "fact_sheet" }, /fact sheet has no answer step/],
+    [{ role: "owner" }, /only the link sent to the receiving party/],
+    [{ status: "confirmed" }, /already confirmed/],
+  ] as const) {
+    const x = respondFake(incoming(over));
+    configureExchange({ fetch: x.f });
+    const o = await runToolAsync("fact_package_respond", answers());
+    assert.equal(o.ok, false);
+    assert.match(JSON.stringify((o as { error: unknown }).error), re);
+    assert.ok(x.seen.every((s) => s.body.action === "get"));
+  }
+});
+
+test("fact_package_respond: a package sent for real is answered only with a key that may send real packages", async () => {
+  const real = incoming({ sandbox: false });
+  const x = respondFake(real, {
+    json: {
+      ok: true,
+      result: {
+        status: "disputed",
+        agreed: 1,
+        disputes: 1,
+        reliances_recorded: [{ item: "roof", reliance_id: 9 }],
+      },
+    },
+  });
+  configureExchange({ fetch: x.f });
+  const refused = await runToolAsync("fact_package_respond", answers());
+  assert.equal(refused.ok, false);
+  assert.match(
+    JSON.stringify((refused as { error: unknown }).error),
+    /sent for real.*full FactLot account key/,
+  );
+  assert.deepEqual(
+    x.seen.map((s) => s.body.action),
+    ["get"],
+  );
+  // With the application token and an account, as fact_package_send needs.
+  configureExchange({ fetch: x.f, token: "cre_testtoken" });
+  const o = await runWithExchangeCaller({ accountId: "acct_1" }, () =>
+    runToolAsync("fact_package_respond", answers()),
+  );
+  assert.ok(o.ok, JSON.stringify(o));
+  const r = o.result as Json;
+  assert.equal(r.recorded_as, "real");
+  assert.equal(r.test_mode, false);
+  assert.equal(r.reliances_recorded, 1);
+  assert.match(r.message as string, /^ANSWERED FOR REAL: /);
+  // The token is never forwarded on an answer.
+  assert.ok(x.seen.every((s) => s.headers.authorization === undefined));
+});
+
+test("fact_package_respond: the one-time code step (email, then code) and the record's request for it", async () => {
+  const real = incoming({ sandbox: false });
+  const identity = {
+    json: {
+      ok: false,
+      error: "confirm your email address first: ask for a code, then enter it",
+    },
+    status: 403,
+  };
+  const x = respondFake(real, identity);
+  configureExchange({ fetch: x.f, token: "cre_testtoken" });
+  const caller = { accountId: "acct_1" };
+  // The record asks for the code: the error says what to do.
+  const asked = await runWithExchangeCaller(caller, () =>
+    runToolAsync("fact_package_respond", answers()),
+  );
+  assert.equal(asked.ok, false);
+  const issues = (asked as { error: { issues: { path: string }[] } }).error
+    .issues;
+  assert.equal(issues[0]!.path, "email");
+  // email: a code is requested, nothing is answered.
+  const requested = await runWithExchangeCaller(caller, () =>
+    runToolAsync("fact_package_respond", {
+      ...answers(),
+      email: "lee@example.invalid",
+    }),
+  );
+  assert.ok(requested.ok, JSON.stringify(requested));
+  assert.equal((requested.result as Json).answered, false);
+  assert.equal((requested.result as Json).code_requested, true);
+  const rc = x.seen.find((s) => s.body.action === "request_code")!;
+  assert.deepEqual(rc.body, {
+    action: "request_code",
+    id: ID,
+    token: "countertoken2",
+    email: "lee@example.invalid",
+  });
+  // code: it is verified, then the answer is sent in the same call.
+  const before = x.seen.length;
+  await runWithExchangeCaller(caller, () =>
+    runToolAsync("fact_package_respond", { ...answers(), code: "123456" }),
+  );
+  const after = x.seen.slice(before).map((s) => s.body.action);
+  assert.deepEqual(after, ["get", "verify_code", "respond"]);
+  assert.deepEqual(x.seen[before + 1]!.body, {
+    action: "verify_code",
+    id: ID,
+    token: "countertoken2",
+    code: "123456",
+  });
+  // Both at once is refused.
+  const both = await runToolAsync("fact_package_respond", {
+    ...answers(),
+    email: "a@example.invalid",
+    code: "1",
+  });
+  assert.equal(both.ok, false);
+});

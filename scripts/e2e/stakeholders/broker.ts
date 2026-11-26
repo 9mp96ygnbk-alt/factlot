@@ -82,11 +82,13 @@ export const job: Job = {
         citation: cite(sale),
       },
     ];
-    const partial: JobResult = {
-      summary: "fact sheet built (6 figures, each with its source); not sent",
-      figures,
-      limits,
-    };
+    const sheetItems = figures.slice(0, 3).map((f, i) => ({
+      key: `F${i + 1}`,
+      label: f.label,
+      value: f.value,
+      position: "state_ours",
+      fact_ids: [[floors, area, area][i]!.id],
+    }));
 
     // Send the sheet to a prospect and let the prospect rely on it.
     const made = await a.call("fact_package_create", {
@@ -94,9 +96,9 @@ export const job: Job = {
       title: "Property fact sheet (fixture)",
       created_at: "2026-11-26T12:00:00Z",
     });
-    const attempt = await a.tryCall("fact_package_send", {
+    const sent = await a.call("fact_package_send", {
       package: made.package,
-      kind: "fact_confirmation",
+      kind: "fact_sheet",
       title: "Property fact sheet (fixture)",
       subject: { label: "100 Main Street (fixture)", urn },
       from: {
@@ -109,31 +111,62 @@ export const job: Job = {
         person: "Prospect Contact",
         email: "prospect@example.invalid",
       },
-      items: figures.slice(0, 2).map((f, i) => ({
-        key: `F${i + 1}`,
-        label: f.label,
-        value: f.value,
-        position: "state_ours",
-        fact_ids: [i === 0 ? floors.id : area.id],
-      })),
-      relying_parties: [F.BUYER],
+      items: sheetItems,
+      relying_parties: [F.LENDER],
       approved_by: FIXTURE_APPROVER,
       approval_confirmed: true,
     });
-    if (!attempt.ok) {
-      partial.limits.push(
-        `fact_package_send refused: ${JSON.stringify(attempt.data.issues ?? attempt.data.message).slice(0, 400)}`,
+    if (sent.test_mode !== true)
+      throw new Error("the fixture send must be in test mode");
+    const links = sent.links_for_relying_parties as Json[];
+    if (links.length !== 1)
+      throw new Error(
+        "the sheet must give the named relying party its own link",
       );
-      throw new MissingCapability(
-        "a one-way fact sheet cannot be sent for the recipient's reliance: relying_parties exist only for estoppel and rent_roll packages, and a fact_confirmation item needs the counterparty's own figure",
-        partial,
-      );
-    }
-    const status = await a.call("fact_package_status", {
-      package_id: attempt.data.package_id,
-      token: "owner-fixture-token",
+
+    // The prospect opens its link and records reliance on two items. That is a person's action on the
+    // package's web page (no tool does it), so the job performs the page's own request.
+    const tokenOf = (link: string) => link.slice(link.lastIndexOf("/") + 1);
+    const relied = await a.onWebPage({
+      action: "rely",
+      id: sent.package_id,
+      token: tokenOf(String(sent.link_for_counterparty)),
+      name: "Prospect Contact",
+      firm: F.BUYER,
+      role: "buyer",
+      items: ["F1", "F2"],
     });
-    limits.push(`reliances recorded: ${JSON.stringify(status.reliances)}`);
-    return { summary: "sheet sent; reliance tracked", figures, limits };
+    if (!relied.ok)
+      throw new Error(
+        `the page refused the prospect's reliance: ${relied.error}`,
+      );
+    const status = await a.call("fact_package_status", {
+      package_id: sent.package_id,
+      token: "ownerfixturetoken",
+    });
+    const rows = status.items as Json[];
+    const reliedItems = rows
+      .filter((r) => (r.relied_by as Json[]).length > 0)
+      .map(
+        (r) =>
+          `${String(r.key)} by ${String((r.relied_by as Json[])[0]!.firm)}`,
+      );
+    if (
+      reliedItems.length !== 2 ||
+      status.items_not_yet_relied_on !== rows.length - 2
+    )
+      throw new Error(
+        `fact_package_status must show who relied on which item, got ${JSON.stringify(reliedItems)}`,
+      );
+    limits.push(
+      `reliance recorded on the package's page by the prospect (${reliedItems.join("; ")}); no tool records reliance: each relying party does it on its own link`,
+      `${links.length} further relying party has its own link (${F.LENDER}); no one has relied through it yet`,
+      "the sheet's items rest on public-record facts, which carry a capture and load but no quote and page; the record's present send requires a quote and page for every fact an item rests on, so the record side must accept public-record citations for the fact_sheet kind",
+    );
+    return {
+      summary: `sheet sent in test mode to ${F.BUYER}; reliance tracked (${reliedItems.length} of ${rows.length} items relied on)`,
+      figures,
+      limits,
+    };
   },
 };

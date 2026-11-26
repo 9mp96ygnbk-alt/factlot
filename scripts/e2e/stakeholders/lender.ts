@@ -46,7 +46,7 @@ export const job: Job = {
     // 2. The estoppel: what has the tenant said?
     const est = await a.call("fact_package_status", {
       package_id: s.estoppelSent.package_id,
-      token: "counterparty-fixture-token",
+      token: "counterpartyfixturetoken",
     });
     const awaiting = Number(est.awaiting_answer);
     limits.push(

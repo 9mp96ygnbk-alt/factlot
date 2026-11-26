@@ -14,6 +14,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 import valuation as ref  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[1]
+# The notice every direct_cap and dcf_pro_forma result carries (a stated requirement, not computed by FactLot).
+VALUE_NOTICE = ("Arithmetic on the rates and inputs you supplied. It is not an appraisal or an opinion of value, "
+                "and FactLot did not choose the rate.")
 n = ref.num
 
 
@@ -100,7 +103,8 @@ dc_cases = [
                 "value.total_deductions": n(r["deductions"]), "value.as_is_value": n(r["as_is"]),
                 "value.as_is_value_rounded": n(r["rounded"]), "value.value_per_sf": n(r["per_sf"]),
                 "value.implied_cap_rate": n(r["implied"]), "value.implied_cap_rate_before_reserves": n(r["implied_before"]),
-                "value.implied_cap_rate_all_in": n(r["implied_all_in"]), "value.price_per_sf": 150, "warnings": []}},
+                "value.implied_cap_rate_all_in": n(r["implied_all_in"]), "value.price_per_sf": 150,
+                "warnings": [VALUE_NOTICE]}},
 ]
 r = ref.direct_cap(208000, price=3200000)
 dc_cases.append({"name": "implied cap rate from a price only (208,000 ÷ 3,200,000 = 6.5%)",

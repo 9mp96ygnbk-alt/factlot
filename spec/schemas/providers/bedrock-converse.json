@@ -6580,7 +6580,7 @@
       {
         "toolSpec": {
           "name": "fact_package_send",
-          "description": "Send a fact package to another firm for confirmation through the FactLot record, and get back a link for them. For an expense (CAM) reconciliation: the tenant's facts (lease terms and the landlord's statement figures, each with its quote and page, from doc_verify_facts or doc_abstract_lease) go in a package from fact_package_create, the arithmetic is calc_cam_reconciliation's output as calculation, and each line is an item: accept_theirs where the sender accepts the counterparty's figure, state_ours where the lease gives a different figure and the counterparty is asked to agree or dispute it. The counterparty opens the link on a plain web page (no account needed), sees every item with both figures, the quote, page and document fingerprint, and agrees or disputes each. Every accepted or agreed item is recorded as a reliance, citing the package digest. The FactLot record keeps each fact, its quote, the page and each document's SHA-256, never the documents. A send goes to an outside party and cannot be recalled. Refuses without approved_by, the full name of the person who reviewed every item, and approval_confirmed: true. Refuses a package that fails fact_package_verify's integrity checks, and an item whose fact_ids are not in the package. Real or test: a package is sent for real only through the hosted FactLot API with the subscription's own FactLot key (paid, or an email-confirmed free key) or a connection signed in with one; a real send records reliances between the named organisations at once. Every other call is a test (no key, a free connection without a key, a guest key, or a local or self-hosted FactLot): the counterparty can still open the link and answer, but nothing is recorded as a reliance or counted in the FactLot record's measure. The answer says which happened (recorded_as, test_mode, and message with the reason). Returns the package id, digest, link_for_counterparty, status_link_for_sender (private to the sender) and what was recorded. For a tenant estoppel (kind estoppel) the items are the statements from estoppel_prepare package_items, every one state_ours: the tenant confirms each, or states its own version, on the same page; the tenant gives the signer's full name and title and signs electronically on the same page (a consent statement ticked and the name typed): the FactLot record keeps the signer, the time in UTC, the consent wording's version and a SHA-256 over the answered statements, and no IP address. relying_parties gives a lender or buyer its own view link (links_for_relying_parties), which shows the statements, the tenant's answers, the signature and the document fingerprints and lets that firm record its own reliance, one per confirmed statement and never on a disputed one, and only after the tenant has signed; where any statement is disputed, the page lists each with the tenant's own version and the firm must acknowledge them first, and the reliance stores which statements were confirmed and which disputed at that moment. The relying firm must differ from the sender and the tenant. With attestation (from audit_expense_statement, estoppel_prepare or rent_roll_certify on the hosted API) the FactLot record checks the service's signature and that the items, grades, figures and facts are the ones the service computed, and records the package as attested; a package with none is recorded as unattested, and a package with an attestation that does not verify is refused. Where the FactLot record requires it, a real package of kind expense_reconciliation, estoppel or rent_roll must be attested; test packages need not be. The answer says which (attestation.status and its line). fact_package_status reads the answers and the reliers later.\n\n Needs: package, kind, title, subject, from, to, items, approved_by, approval_confirmed (every other field is optional); package is a fact_package_create result; to and from are {organisation, person, email}; each item is {key, label, value, position (accept_theirs or state_ours), fact_ids}. Example: fact_package_send {\"package\":{\"format\":\"factlot.fact_package\",\"version\":1,\"documents\":[{\"document_id\":\"fl:document:sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"facts\":[{\"id\":\"flf_a1\",\"subject\":\"fl:lease:01jbx3k8q2v7m9c4t6w8y0a2b4\",\"predicate\":\"lease.pro_rata_share\",\"value\":0.08,\"as_of\":\"2026-03-01\",\"provenance\":{\"method\":\"extracted\",\"sources\":[{\"document_id\":\"fl:document:sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"page\":3,\"quote\":\"Tenant's Proportionate Share is 8.00%\"}]}}],\"integrity\":{\"hash\":\"sha256\",\"canonicalization\":\"RFC 8785 (JCS)\",\"tree\":\"RFC 6962 Merkle tree hash\",\"leaf_hashes\":[\"f5a953a08fdff21e23e5a333c62355dd1010ebbbc3d17794cdbe28641b41f18b\"],\"merkle_root\":\"f5a953a08fdff21e23e5a333c62355dd1010ebbbc3d17794cdbe28641b41f18b\",\"digest\":\"1d40b244a0db9dfcfa6ad5baa76f717cc8e5707560df76f8a95563ef3db67213\"}},\"kind\":\"fact_confirmation\",\"title\":\"Confirm Suite 200 terms\",\"subject\":{\"label\":\"Suite 200, Alder Court\"},\"from\":{\"organisation\":\"First Lender\",\"person\":\"A. Lee\",\"email\":\"a.lee@example.com\"},\"to\":{\"organisation\":\"Alder Court Holdings LLC\",\"person\":\"B. Cho\",\"email\":\"b.cho@example.com\"},\"items\":[{\"key\":\"share\",\"label\":\"Pro rata share\",\"value\":\"8.00%\",\"position\":\"accept_theirs\",\"fact_ids\":[\"flf_a1\"]}],\"approved_by\":\"A. Lee\",\"approval_confirmed\":true}. Cost: free, not counted as a registry lookup or a report (a real send is recorded only with a FactLot key; without one it is a test); an input error is never counted. Never: sends without approval_confirmed: true, or sends a package you have not reviewed; a sent package cannot be recalled.",
+          "description": "Send a fact package to another firm for confirmation through the FactLot record, and get back a link for them. For an expense (CAM) reconciliation: the tenant's facts (lease terms and the landlord's statement figures, each with its quote and page, from doc_verify_facts or doc_abstract_lease) go in a package from fact_package_create, the arithmetic is calc_cam_reconciliation's output as calculation, and each line is an item: accept_theirs where the sender accepts the counterparty's figure, state_ours where the lease gives a different figure and the counterparty is asked to agree or dispute it. The counterparty opens the link on a plain web page (no account needed), sees every item with both figures, the quote, page and document fingerprint, and agrees or disputes each. Every accepted or agreed item is recorded as a reliance, citing the package digest. The FactLot record keeps each fact, its quote, the page and each document's SHA-256, never the documents. A send goes to an outside party and cannot be recalled. Refuses without approved_by, the full name of the person who reviewed every item, and approval_confirmed: true. Refuses a package that fails fact_package_verify's integrity checks, and an item whose fact_ids are not in the package. Real or test: a package is sent for real only through the hosted FactLot API with the subscription's own FactLot key (paid, or an email-confirmed free key) or a connection signed in with one; a real send records reliances between the named organisations at once. Every other call is a test (no key, a free connection without a key, a guest key, or a local or self-hosted FactLot): the counterparty can still open the link and answer, but nothing is recorded as a reliance or counted in the FactLot record's measure. The answer says which happened (recorded_as, test_mode, and message with the reason). Returns the package id, digest, link_for_counterparty, status_link_for_sender (private to the sender) and what was recorded. For a tenant estoppel (kind estoppel) the items are the statements from estoppel_prepare package_items, every one state_ours: the tenant confirms each, or states its own version, on the same page; the tenant gives the signer's full name and title and signs electronically on the same page (a consent statement ticked and the name typed): the FactLot record keeps the signer, the time in UTC, the consent wording's version and a SHA-256 over the answered statements, and no IP address. relying_parties gives a lender or buyer its own view link (links_for_relying_parties), which shows the statements, the tenant's answers, the signature and the document fingerprints and lets that firm record its own reliance, one per confirmed statement and never on a disputed one, and only after the tenant has signed; where any statement is disputed, the page lists each with the tenant's own version and the firm must acknowledge them first, and the reliance stores which statements were confirmed and which disputed at that moment. The relying firm must differ from the sender and the tenant. For a one-way fact sheet (kind fact_sheet) the sender states the items, each state_ours and resting on facts in the package (each with its source quote, page and document fingerprint), and nobody answers: the firm named in to and each firm in relying_parties get their own link and may record reliance on each item, one per item and never by the sender; fact_package_status shows who has relied on which item. With attestation (from audit_expense_statement, estoppel_prepare or rent_roll_certify on the hosted API) the FactLot record checks the service's signature and that the items, grades, figures and facts are the ones the service computed, and records the package as attested; a package with none is recorded as unattested, and a package with an attestation that does not verify is refused. Where the FactLot record requires it, a real package of kind expense_reconciliation, estoppel or rent_roll must be attested; test packages need not be. The answer says which (attestation.status and its line). fact_package_status reads the answers and the reliers later. The receiving firm answers with fact_package_respond.\n\n Needs: package, kind, title, subject, from, to, items, approved_by, approval_confirmed (every other field is optional); package is a fact_package_create result; to and from are {organisation, person, email}; each item is {key, label, value, position (accept_theirs or state_ours), fact_ids}. Example: fact_package_send {\"package\":{\"format\":\"factlot.fact_package\",\"version\":1,\"documents\":[{\"document_id\":\"fl:document:sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"facts\":[{\"id\":\"flf_a1\",\"subject\":\"fl:lease:01jbx3k8q2v7m9c4t6w8y0a2b4\",\"predicate\":\"lease.pro_rata_share\",\"value\":0.08,\"as_of\":\"2026-03-01\",\"provenance\":{\"method\":\"extracted\",\"sources\":[{\"document_id\":\"fl:document:sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"page\":3,\"quote\":\"Tenant's Proportionate Share is 8.00%\"}]}}],\"integrity\":{\"hash\":\"sha256\",\"canonicalization\":\"RFC 8785 (JCS)\",\"tree\":\"RFC 6962 Merkle tree hash\",\"leaf_hashes\":[\"f5a953a08fdff21e23e5a333c62355dd1010ebbbc3d17794cdbe28641b41f18b\"],\"merkle_root\":\"f5a953a08fdff21e23e5a333c62355dd1010ebbbc3d17794cdbe28641b41f18b\",\"digest\":\"1d40b244a0db9dfcfa6ad5baa76f717cc8e5707560df76f8a95563ef3db67213\"}},\"kind\":\"fact_confirmation\",\"title\":\"Confirm Suite 200 terms\",\"subject\":{\"label\":\"Suite 200, Alder Court\"},\"from\":{\"organisation\":\"First Lender\",\"person\":\"A. Lee\",\"email\":\"a.lee@example.com\"},\"to\":{\"organisation\":\"Alder Court Holdings LLC\",\"person\":\"B. Cho\",\"email\":\"b.cho@example.com\"},\"items\":[{\"key\":\"share\",\"label\":\"Pro rata share\",\"value\":\"8.00%\",\"position\":\"accept_theirs\",\"fact_ids\":[\"flf_a1\"]}],\"approved_by\":\"A. Lee\",\"approval_confirmed\":true}. Cost: free, not counted as a registry lookup or a report (a real send is recorded only with a FactLot key; without one it is a test); an input error is never counted. Never: sends without approval_confirmed: true, or sends a package you have not reviewed; a sent package cannot be recalled.",
           "inputSchema": {
             "json": {
               "type": "object",
@@ -6599,9 +6599,10 @@
                     "expense_reconciliation",
                     "fact_confirmation",
                     "estoppel",
-                    "rent_roll"
+                    "rent_roll",
+                    "fact_sheet"
                   ],
-                  "description": "What is being confirmed. estoppel: the statements from estoppel_prepare, answered by the tenant and then open to a lender or buyer through relying_parties. rent_roll: a certified rent roll from rent_roll_certify, asserted by the sender (no answer step) and open at once to the lender or buyer named in to, and to relying_parties, who record reliance on each line graded as matching."
+                  "description": "What is being confirmed. fact_sheet: a one-way sheet of facts the sender states, each item resting on its source quote and page, with no answer step; the firm named in to and each of relying_parties get their own link and record reliance on each item. estoppel: the statements from estoppel_prepare, answered by the tenant and then open to a lender or buyer through relying_parties. rent_roll: a certified rent roll from rent_roll_certify, asserted by the sender (no answer step) and open at once to the lender or buyer named in to, and to relying_parties, who record reliance on each line graded as matching."
                 },
                 "title": {
                   "type": "string",
@@ -6879,7 +6880,7 @@
                       "fact_ids"
                     ]
                   },
-                  "description": "The line items. The counterparty answers each state_ours item."
+                  "description": "The line items. The counterparty answers each state_ours item (not for kinds rent_roll and fact_sheet, which have no answer step: every item is state_ours and a relying party records reliance on it)."
                 },
                 "calculation": {
                   "description": "A calc tool's output (for example calc_cam_reconciliation) shown to the counterparty with every step.",
@@ -6890,7 +6891,7 @@
                   "additionalProperties": {}
                 },
                 "relying_parties": {
-                  "description": "Estoppel and rent_roll only: a label for each lender or buyer that is to get its own view link and token (for example the lender's name). Each can read the package and record its own reliance; none can answer for the tenant. For an estoppel with none given FactLot makes one link; for a rent roll the party named in to has a link already and these are additional.",
+                  "description": "Kinds estoppel, rent_roll and fact_sheet only: a label for each lender or buyer that is to get its own view link and token (for example the lender's name). Each can read the package and record its own reliance; none can answer for the tenant. For an estoppel with none given FactLot makes one link; for a rent roll or a fact sheet the party named in to has a link already and these are additional.",
                   "maxItems": 5,
                   "type": "array",
                   "items": {
@@ -6944,8 +6945,109 @@
       },
       {
         "toolSpec": {
+          "name": "fact_package_respond",
+          "description": "Answer a fact package that another firm sent you with fact_package_send: for each item the sender states, agree, or dispute with your own figure and a note. Give the link you were sent (link_for_counterparty; or package_id with token), a decision for every item the sender states (nothing is filled in for you: an item without a decision is refused and listed), the full name of the person who reviewed them (responded_by_name), your firm (responded_by_org) and approval_confirmed: true. The package is read first, so unknown or missing decisions are refused before anything is sent. Each agreed item is recorded as a reliance when the package was sent for real, citing the package digest; a disputed item never is. When the record asks you to confirm an email address first (real packages), call with email to be sent a one-time code (nothing is answered on that call), then again with the same decisions and code. An estoppel is not answered here: the tenant's signer answers and signs it on the package's web page. A rent roll or a fact sheet has no answer step. A package sent in test mode is answered in test mode (test_mode true, no real reliance); a package sent for real is answered only with a full FactLot key on the hosted API (the rule fact_package_send uses). The answer goes to an outside party and cannot be changed. Facts and arithmetic as the sender stated them and you decided: not legal advice.\n\n Needs: decisions, responded_by_name, responded_by_org, approval_confirmed (every other field is optional); link is the link you were sent; each decision is {key, decision (agree or dispute), own_value and note (both required for dispute)}, one for every item the sender states. Example: fact_package_respond {\"link\":\"https://factlot.com/record/#/r/3f2b8c1e-5d4a-4b7e-9c1a-2e6f0a8d7b31/AbC123xyz\",\"decisions\":[{\"key\":\"share\",\"decision\":\"agree\"},{\"key\":\"roof\",\"decision\":\"dispute\",\"own_value\":0,\"note\":\"The lease excludes roof replacement from recoverable expenses.\"}],\"responded_by_name\":\"B. Cho\",\"responded_by_org\":\"Alder Court Holdings LLC\",\"approval_confirmed\":true}. Cost: free, not counted as a registry lookup or a report (a package sent for real is answered only with a FactLot key; a test package is answered in test mode); an input error is never counted. Never: decides an item for you, signs an estoppel, or answers without approval_confirmed: true and a decision for every item.",
+          "inputSchema": {
+            "json": {
+              "type": "object",
+              "properties": {
+                "link": {
+                  "description": "The private link you were sent for the package (link_for_counterparty, ending #/r/<package id>/<token>).",
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "package_id": {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                "token": {
+                  "description": "The private token you were sent (with package_id), if there is no link.",
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "decisions": {
+                  "minItems": 1,
+                  "maxItems": 60,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60,
+                        "description": "The item's key, as the package shows it."
+                      },
+                      "decision": {
+                        "type": "string",
+                        "enum": ["agree", "dispute"],
+                        "description": "agree: the sender's figure is right. dispute: it is not; give your own figure and say what is wrong."
+                      },
+                      "own_value": {
+                        "description": "Required for dispute: the figure you say is right. Not for agree (a different figure is a dispute).",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 400
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "note": {
+                        "description": "Required for dispute: what is wrong with the sender's figure, in a sentence the sender will read.",
+                        "type": "string",
+                        "maxLength": 600
+                      }
+                    },
+                    "required": ["key", "decision"]
+                  },
+                  "description": "One decision for every item the sender states (position state_ours). Nothing is filled in for you: an item without a decision is refused and listed."
+                },
+                "responded_by_name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "description": "The full name of the person at the receiving firm who reviewed every item and answers. Recorded with the answer and shown to the sender."
+                },
+                "responded_by_org": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "description": "The receiving firm's name."
+                },
+                "approval_confirmed": {
+                  "type": "boolean",
+                  "description": "Confirms that the person named in responded_by_name reviewed every item, the sender's figure, the quote and page behind each, and each decision. The tool refuses unless it is true."
+                },
+                "email": {
+                  "description": "Only when the record asks you to confirm an email address first: an address you control. A one-time code is sent to it (valid 15 minutes); nothing is answered on this call. Then call again with code.",
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "code": {
+                  "description": "The one-time code that was sent to your email address. It is checked, then the answer is sent in the same call.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20
+                }
+              },
+              "required": [
+                "decisions",
+                "responded_by_name",
+                "responded_by_org",
+                "approval_confirmed"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "toolSpec": {
           "name": "fact_package_status",
-          "description": "Read the status of a package sent with fact_package_send: for each item, whether the counterparty agreed or disputed it (with their reason and who answered), which items the sender accepted, the reliances recorded, and the package's integrity. For an estoppel it also gives the statement number and text, the tenant's own version where it gave one, the signer's name and title with the electronic signature record (time in UTC, consent wording version and text, SHA-256 of the signed statements, and whether they are unchanged), reliers (each lender or buyer that recorded reliance, its role, the statements and when), and for each relying-party link the first and last time it was opened and how many times, with the name, firm and role given once reliance is recorded and the statements confirmed and disputed at that moment. Give the sender's private status_link (or package_id with token). Needs no account and costs nothing; it reads only your own package, and the counterparty's link cannot read it. The answer also gives attestation (attested or unattested, with the line the pages show: computed by FactLot and unchanged since, or not verified) and package_signature (the outcome of checking the signature fact_package_create's holder made, when there is one). The answer says whether the package was sent in test mode (test_mode true: it does not count in the FactLot record's measure) or for real.\n\n Needs: no required field (every field is optional). Example: fact_package_status {\"status_link\":\"https://factlot.com/record/#/r/3f2b8c1e-5d4a-4b7e-9c1a-2e6f0a8d7b31/AbC123xyz\"}. Cost: free, not counted as a registry lookup or a report; an input error is never counted. Never: changes a package or answers for the counterparty: it reports what the Record holds.",
+          "description": "Read the status of a package sent with fact_package_send: for each item, whether the counterparty agreed or disputed it (with their reason and who answered), which items the sender accepted, the reliances recorded, and the package's integrity. For a fact sheet it gives, per item, relied_by: each firm that has relied on it (with the name and role given, and when). For an estoppel it also gives the statement number and text, the tenant's own version where it gave one, the signer's name and title with the electronic signature record (time in UTC, consent wording version and text, SHA-256 of the signed statements, and whether they are unchanged), reliers (each lender or buyer that recorded reliance, its role, the statements and when), and for each relying-party link the first and last time it was opened and how many times, with the name, firm and role given once reliance is recorded and the statements confirmed and disputed at that moment. Give the sender's private status_link (or package_id with token). Needs no account and costs nothing; it reads only your own package, and the counterparty's link cannot read it. The answer also gives attestation (attested or unattested, with the line the pages show: computed by FactLot and unchanged since, or not verified) and package_signature (the outcome of checking the signature fact_package_create's holder made, when there is one). The answer says whether the package was sent in test mode (test_mode true: it does not count in the FactLot record's measure) or for real.\n\n Needs: no required field (every field is optional). Example: fact_package_status {\"status_link\":\"https://factlot.com/record/#/r/3f2b8c1e-5d4a-4b7e-9c1a-2e6f0a8d7b31/AbC123xyz\"}. Cost: free, not counted as a registry lookup or a report; an input error is never counted. Never: changes a package or answers for the counterparty: it reports what the Record holds.",
           "inputSchema": {
             "json": {
               "type": "object",

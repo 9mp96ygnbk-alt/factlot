@@ -760,6 +760,30 @@ export const TOOL_GUIDE: Record<string, ToolGuide> = {
     never:
       "sends without approval_confirmed: true, or sends a package you have not reviewed; a sent package cannot be recalled",
   },
+  fact_package_respond: {
+    cost: "free",
+    costNote:
+      "(a package sent for real is answered only with a FactLot key; a test package is answered in test mode)",
+    shape:
+      "link is the link you were sent; each decision is {key, decision (agree or dispute), own_value and note (both required for dispute)}, one for every item the sender states",
+    example: {
+      link: STATUS_LINK,
+      decisions: [
+        { key: "share", decision: "agree" },
+        {
+          key: "roof",
+          decision: "dispute",
+          own_value: 0,
+          note: "The lease excludes roof replacement from recoverable expenses.",
+        },
+      ],
+      responded_by_name: "B. Cho",
+      responded_by_org: "Alder Court Holdings LLC",
+      approval_confirmed: true,
+    },
+    never:
+      "decides an item for you, signs an estoppel, or answers without approval_confirmed: true and a decision for every item",
+  },
   fact_package_status: {
     cost: "free",
     example: { status_link: STATUS_LINK },

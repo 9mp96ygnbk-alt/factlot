@@ -1072,3 +1072,16 @@ test("portfolio: a clean printed statement adds 0.00; one real overcharge adds e
   assert.equal(zr.portfolio.total_difference, 0);
   assert.equal(zr.portfolio.finding_count, 0);
 });
+
+test("every finding carries a stable formula id in the calculators' scheme, and numbers are unchanged by it", () => {
+  const r = run(flawedCase());
+  const findings = r.findings as Json[];
+  assert.ok(findings.length > 0);
+  for (const f of findings) {
+    assert.deepEqual(f.formula, {
+      id: `audit.expense.${String(f.code).toLowerCase()}`,
+      version: 1,
+    });
+    assert.match((f.formula as Json).id as string, /^audit\.expense\.[a-z_]+$/);
+  }
+});

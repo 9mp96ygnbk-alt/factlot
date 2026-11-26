@@ -4,6 +4,7 @@ import {
   CalcInputError,
   NonNegMoney,
   Trace,
+  VALUE_ARITHMETIC_NOTICE,
   fmtMoney,
   fmtPct,
   parseInput,
@@ -223,6 +224,7 @@ export function directCap(raw: DirectCapInput): CalcResult<DirectCap> {
       "USD",
     );
 
+  t.warn(VALUE_ARITHMETIC_NOTICE);
   const area = input.area_sf;
   return t.result("calc.direct_cap", 1, {
     noi: input.noi,

@@ -14,6 +14,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { createServer } from "@factlot/mcp";
 import { configureExchange, configureRegistry } from "@factlot/tools";
 
+import { createFakeExchange, type FakeExchange } from "./fake_exchange.ts";
 import { hostedReports, type HostedReports } from "./worker_env.ts";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -156,11 +157,33 @@ export class Agent {
   readonly toolNames: Set<string>;
   private readonly client: Client;
   readonly sent: Json[] = [];
+  readonly exchange: FakeExchange;
 
-  constructor(client: Client, toolNames: Set<string>, sent: Json[]) {
+  constructor(
+    client: Client,
+    toolNames: Set<string>,
+    sent: Json[],
+    exchange: FakeExchange,
+  ) {
     this.client = client;
     this.toolNames = toolNames;
     this.sent = sent;
+    this.exchange = exchange;
+  }
+
+  /**
+   * What a person does on a package's web page, which no tool does: here the page's own request to the
+   * exchange, posted to the in-process fake. Recorded in the trace as web_page:<action>, never as a tool.
+   */
+  async onWebPage(
+    body: Json,
+  ): Promise<{ ok: boolean; result?: Json; error?: string }> {
+    this.trace.push(`web_page:${String(body.action)}`);
+    const res = (await this.exchange.fetch("https://exchange.invalid", {
+      method: "POST",
+      body: JSON.stringify(body),
+    } as never)) as unknown as { json(): Promise<Json> };
+    return (await res.json()) as { ok: boolean; result?: Json; error?: string };
   }
 
   has(tool: string): boolean {
@@ -251,58 +274,6 @@ export class Agent {
   }
 }
 
-// ---- the fake exchange ---------------------------------------------------------------------------
-
-/** A stand-in for the FactLot record's exchange: stores a sent package, answers status. No network. */
-function fakeExchange(sent: Json[]): typeof fetch {
-  const store = new Map<string, Json>();
-  return (async (_url: string, init: { body: string }) => {
-    const body = JSON.parse(init.body) as Json;
-    const reply = (json: unknown) => ({
-      status: 200,
-      json: async () => json,
-    });
-    if (body.action === "send") {
-      const id = `00000000-0000-4000-8000-${String(store.size + 1).padStart(12, "0")}`;
-      const digest = createHash("sha256")
-        .update(JSON.stringify(body.package?.integrity ?? id))
-        .digest("hex");
-      store.set(id, { ...body, id, digest });
-      sent.push(body);
-      return reply({
-        ok: true,
-        result: {
-          id,
-          digest,
-          package_root: body.package?.integrity?.merkle_root ?? digest,
-          status: "sent",
-          sandbox: true,
-          owner_token: "owner-fixture-token",
-          counterparty_token: "counterparty-fixture-token",
-          reliances_recorded: [],
-        },
-      });
-    }
-    const s = store.get(String(body.id));
-    if (!s) return reply({ ok: false, error: "no such package" });
-    return reply({
-      ok: true,
-      result: {
-        id: s.id,
-        title: s.title,
-        status: "sent",
-        sandbox: true,
-        to: s.to,
-        package_root: s.package?.integrity?.merkle_root ?? s.digest,
-        integrity: s.package?.integrity ?? null,
-        items: (s.items as Json[]).map((it) => ({ ...it })),
-        reliances: [],
-        reliers: [],
-      },
-    });
-  }) as unknown as typeof fetch;
-}
-
 // ---- start ---------------------------------------------------------------------------------------
 
 let fixtureDb: string | undefined;
@@ -323,13 +294,14 @@ export function registryFixture(): string {
 export async function startAgent(): Promise<Agent> {
   configureRegistry(registryFixture());
   const sent: Json[] = [];
-  configureExchange({ fetch: fakeExchange(sent) });
+  const exchange = createFakeExchange(sent);
+  configureExchange({ fetch: exchange.fetch });
   const [ct, st] = InMemoryTransport.createLinkedPair();
   await createServer({ registry: true }).connect(st);
   const client = new Client({ name: "stakeholder-job", version: "0.0.0" });
   await client.connect(ct);
   const names = new Set((await client.listTools()).tools.map((t) => t.name));
-  return new Agent(client, names, sent);
+  return new Agent(client, names, sent, exchange);
 }
 
 // ---- jobs ----------------------------------------------------------------------------------------
@@ -357,10 +329,12 @@ export function assertCited(agent: Agent, r: JobResult): void {
 export function findingCitation(f: Json): Citation {
   if (!Array.isArray(f.steps) || f.steps.length === 0)
     throw new MissingCapability(`finding ${f.code} carries no steps`);
-  // The audit's findings carry a stable code and the calculation steps, not a versioned formula id.
+  // Each finding carries a stable formula id and version, in the calculators' scheme, with its steps.
+  if (typeof f.formula?.id !== "string" || !Number.isInteger(f.formula.version))
+    throw new MissingCapability(`finding ${f.code} carries no formula id`);
   return {
     kind: "arithmetic",
-    formula_id: `audit_expense_statement/${f.code}`,
+    formula_id: `${f.formula.id}@${f.formula.version}`,
     steps: f.steps,
   };
 }

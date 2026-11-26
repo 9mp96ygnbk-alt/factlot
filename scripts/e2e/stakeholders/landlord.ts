@@ -2,6 +2,7 @@
 // a tenant's package.
 import {
   FIXTURE_APPROVER,
+  findingCitation,
   MissingCapability,
   type Agent,
   type Figure,
@@ -146,24 +147,102 @@ export const job: Job = {
     limits.push(
       `estoppel for suite 300 prepared (${(est.statements as unknown[]).length} statements); the tenant's answers come back on the package's web page`,
     );
-    const partial: JobResult = {
-      summary:
-        "roll certified (1 line differs), estoppel prepared, roll sent in test mode",
+    // 4. Answer a tenant's package: the tenant's agent sends the differences it found in the year-end
+    // statement; the landlord's agent answers each item with fact_package_respond, using the link the
+    // tenant sent it. The decisions are the landlord's own (fixture decisions here: the job answers
+    // nothing it was not given a decision for).
+    const lease = await a.verify(
+      a.document("Lease, Suite 300 (fixture)", F.LEASE_PAGES),
+      asOf,
+      F.LEASE_CANDIDATES,
+    );
+    const stmt = await a.verify(
+      a.document("2025 expense statement (fixture)", F.STATEMENT_PAGES),
+      asOf,
+      [...F.STATEMENT_CANDIDATES, F.STATEMENT_PERIOD],
+    );
+    const audit = await a.call("audit_expense_statement", {
+      lease_facts: lease.facts,
+      statement_facts: stmt.facts,
+      as_of: asOf,
+    });
+    const byId = new Map(
+      [...lease.facts, ...stmt.facts].map((f) => [f.id as string, f]),
+    );
+    const tenantPackage = await a.call("fact_package_create", {
+      facts: (audit.facts_used as string[]).map((id) => byId.get(id)!),
+      title: "2025 expense statement: differences (fixture)",
+      created_at: "2026-11-26T12:00:00Z",
+    });
+    const incoming = await a.call("fact_package_send", {
+      package: tenantPackage.package,
+      kind: "expense_reconciliation",
+      title: "2025 operating expense statement: differences from the lease",
+      subject: { label: "Suite 300, Quillon Tower (fixture)" },
+      from: {
+        organisation: F.TENANT,
+        person: "Tenant Contact",
+        email: "tenant@example.invalid",
+      },
+      to: {
+        organisation: F.LANDLORD,
+        person: "Landlord Contact",
+        email: "landlord@example.invalid",
+      },
+      items: audit.package_items,
+      approved_by: FIXTURE_APPROVER,
+      approval_confirmed: true,
+    });
+    const findings = audit.findings as Json[];
+    const asked = (audit.package_items as Json[]).filter(
+      (it) => it.position === "state_ours",
+    );
+    if (asked.length < 2)
+      throw new Error(
+        "the fixture audit must ask the landlord two or more items",
+      );
+    // Fixture decisions: agree to the first item; dispute each other with the landlord's own figure.
+    const decisions = asked.map((it, i) =>
+      i === 0
+        ? { key: it.key, decision: "agree" }
+        : {
+            key: it.key,
+            decision: "dispute",
+            own_value: it.their_value,
+            note: "The landlord's reconciliation (fixture) holds that its figure is right.",
+          },
+    );
+    const answered = await a.call("fact_package_respond", {
+      link: incoming.link_for_counterparty,
+      decisions,
+      responded_by_name: FIXTURE_APPROVER,
+      responded_by_org: F.LANDLORD,
+      approval_confirmed: true,
+    });
+    if (answered.test_mode !== true || answered.answered !== true)
+      throw new Error("the fixture answer must be given in test mode");
+    const seen = await a.call("fact_package_status", {
+      package_id: incoming.package_id,
+      token: "ownerfixturetoken",
+    });
+    if (seen.agreed !== 1 || seen.disputed !== decisions.length - 1)
+      throw new Error(
+        `the tenant's status must show the landlord's answers, got ${seen.agreed} agreed and ${seen.disputed} disputed`,
+      );
+    for (const f of findings.slice(0, 2))
+      figures.push({
+        label: `${String(f.code)}: the tenant's difference the landlord answered`,
+        value: f.difference,
+        citation: findingCitation(f),
+      });
+    limits.push(
+      `the landlord's decisions are fixture decisions (agree to ${String(asked[0]!.key)}, dispute the rest); a real answer needs a person's review (responded_by_name)`,
+      "an estoppel is answered and signed by the tenant's signer on the package's web page, not by a tool",
+    );
+    return {
+      summary: `roll certified (1 line differs), estoppel prepared, roll sent in test mode; the tenant's package answered with fact_package_respond (${seen.agreed} agreed, ${seen.disputed} disputed)`,
       figures,
       limits,
     };
-
-    // 4. Answer a tenant's package: the landlord's reply to the tenant's expense differences.
-    const answerTool = [...a.toolNames].find((n) =>
-      /^fact_package_(answer|respond|reply|confirm|dispute)/.test(n),
-    );
-    if (!answerTool)
-      throw new MissingCapability(
-        "no tool lets the receiving party answer a fact package (fact_package_send and fact_package_status only send and read)",
-        partial,
-      );
-    throw new Error(
-      `${answerTool} now exists: extend the landlord job to answer with it`,
-    );
   },
 };

@@ -22,6 +22,13 @@ export interface CalcResult<T> {
   warnings: string[];
 }
 
+/**
+ * Carried in the warnings of every calculator that returns a value computed from the caller's own
+ * rate (calc_direct_cap, calc_dcf_pro_forma): the number is arithmetic on the caller's inputs.
+ */
+export const VALUE_ARITHMETIC_NOTICE =
+  "Arithmetic on the rates and inputs you supplied. It is not an appraisal or an opinion of value, and FactLot did not choose the rate.";
+
 export class CalcInputError extends Error {
   override name = "CalcInputError";
   readonly issues: { path: string; message: string }[];

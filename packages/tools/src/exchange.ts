@@ -303,9 +303,10 @@ export const FactPackageSendInput = z.object({
       "fact_confirmation",
       "estoppel",
       "rent_roll",
+      "fact_sheet",
     ])
     .describe(
-      "What is being confirmed. estoppel: the statements from estoppel_prepare, answered by the tenant and then open to a lender or buyer through relying_parties. rent_roll: a certified rent roll from rent_roll_certify, asserted by the sender (no answer step) and open at once to the lender or buyer named in to, and to relying_parties, who record reliance on each line graded as matching.",
+      "What is being confirmed. fact_sheet: a one-way sheet of facts the sender states, each item resting on its source quote and page, with no answer step; the firm named in to and each of relying_parties get their own link and record reliance on each item. estoppel: the statements from estoppel_prepare, answered by the tenant and then open to a lender or buyer through relying_parties. rent_roll: a certified rent roll from rent_roll_certify, asserted by the sender (no answer step) and open at once to the lender or buyer named in to, and to relying_parties, who record reliance on each line graded as matching.",
     ),
   title: z.string().min(1).max(160).describe("A title the counterparty sees."),
   subject: z
@@ -338,7 +339,9 @@ export const FactPackageSendInput = z.object({
     .array(ExchangeItem)
     .min(1)
     .max(60)
-    .describe("The line items. The counterparty answers each state_ours item."),
+    .describe(
+      "The line items. The counterparty answers each state_ours item (not for kinds rent_roll and fact_sheet, which have no answer step: every item is state_ours and a relying party records reliance on it).",
+    ),
   calculation: z
     .record(z.string(), z.unknown())
     .optional()
@@ -350,7 +353,7 @@ export const FactPackageSendInput = z.object({
     .max(5)
     .optional()
     .describe(
-      "Estoppel and rent_roll only: a label for each lender or buyer that is to get its own view link and token (for example the lender's name). Each can read the package and record its own reliance; none can answer for the tenant. For an estoppel with none given FactLot makes one link; for a rent roll the party named in to has a link already and these are additional.",
+      "Kinds estoppel, rent_roll and fact_sheet only: a label for each lender or buyer that is to get its own view link and token (for example the lender's name). Each can read the package and record its own reliance; none can answer for the tenant. For an estoppel with none given FactLot makes one link; for a rent roll or a fact sheet the party named in to has a link already and these are additional.",
     ),
   estoppel_links: z
     .array(z.string().max(500))
@@ -392,6 +395,86 @@ export const FactPackageStatusInput = z.object({
     .optional()
     .describe(
       "The sender's private token (with package_id), if there is no link.",
+    ),
+});
+
+export const FactPackageRespondInput = z.object({
+  link: z
+    .string()
+    .max(500)
+    .optional()
+    .describe(
+      "The private link you were sent for the package (link_for_counterparty, ending #/r/<package id>/<token>).",
+    ),
+  package_id: z.string().max(60).optional(),
+  token: z
+    .string()
+    .max(200)
+    .optional()
+    .describe(
+      "The private token you were sent (with package_id), if there is no link.",
+    ),
+  decisions: z
+    .array(
+      z.object({
+        key: z
+          .string()
+          .min(1)
+          .max(60)
+          .describe("The item's key, as the package shows it."),
+        decision: z
+          .enum(["agree", "dispute"])
+          .describe(
+            "agree: the sender's figure is right. dispute: it is not; give your own figure and say what is wrong.",
+          ),
+        own_value: Figure.optional().describe(
+          "Required for dispute: the figure you say is right. Not for agree (a different figure is a dispute).",
+        ),
+        note: z
+          .string()
+          .max(600)
+          .optional()
+          .describe(
+            "Required for dispute: what is wrong with the sender's figure, in a sentence the sender will read.",
+          ),
+      }),
+    )
+    .min(1)
+    .max(60)
+    .describe(
+      "One decision for every item the sender states (position state_ours). Nothing is filled in for you: an item without a decision is refused and listed.",
+    ),
+  responded_by_name: z
+    .string()
+    .min(1)
+    .max(120)
+    .describe(
+      "The full name of the person at the receiving firm who reviewed every item and answers. Recorded with the answer and shown to the sender.",
+    ),
+  responded_by_org: z
+    .string()
+    .min(1)
+    .max(120)
+    .describe("The receiving firm's name."),
+  approval_confirmed: z
+    .boolean()
+    .describe(
+      "Confirms that the person named in responded_by_name reviewed every item, the sender's figure, the quote and page behind each, and each decision. The tool refuses unless it is true.",
+    ),
+  email: z
+    .string()
+    .max(200)
+    .optional()
+    .describe(
+      "Only when the record asks you to confirm an email address first: an address you control. A one-time code is sent to it (valid 15 minutes); nothing is answered on this call. Then call again with code.",
+    ),
+  code: z
+    .string()
+    .min(1)
+    .max(20)
+    .optional()
+    .describe(
+      "The one-time code that was sent to your email address. It is checked, then the answer is sent in the same call.",
     ),
 });
 
@@ -465,10 +548,12 @@ export async function sendFactPackage(
   const seen = new Set<string>();
   const estoppel = input.kind === "estoppel";
   const rentRoll = input.kind === "rent_roll";
-  if (!estoppel && !rentRoll && input.relying_parties)
+  const factSheet = input.kind === "fact_sheet";
+  if (!estoppel && !rentRoll && !factSheet && input.relying_parties)
     issues.push({
       path: "relying_parties",
-      message: "relying parties are for kinds estoppel and rent_roll only",
+      message:
+        "relying parties are for kinds estoppel, rent_roll and fact_sheet only",
     });
   if (!rentRoll && input.estoppel_links)
     issues.push({
@@ -569,10 +654,18 @@ export async function sendFactPackage(
             "give the lease facts the statement rests on, or mark it tenant_to_confirm",
         });
     } else {
+      if (factSheet && it.position !== "state_ours")
+        issues.push({
+          path: `items.${i}.position`,
+          message:
+            "every fact sheet item is state_ours: the sender states it and a relying party records reliance on it (there is no figure to accept from the other side)",
+        });
       if (it.fact_ids.length === 0)
         issues.push({
           path: `items.${i}.fact_ids`,
-          message: "give at least one fact the item rests on",
+          message: factSheet
+            ? "give the facts the item rests on: each carries its source quote, page and document fingerprint"
+            : "give at least one fact the item rests on",
         });
       if (
         it.tenant_to_confirm !== undefined ||
@@ -585,7 +678,11 @@ export async function sendFactPackage(
           message:
             "number, text, tenant_to_confirm and needs_tenant_value are for kind estoppel only",
         });
-      if (it.position === "state_ours" && it.their_value === undefined)
+      if (
+        !factSheet &&
+        it.position === "state_ours" &&
+        it.their_value === undefined
+      )
         issues.push({
           path: `items.${i}.their_value`,
           message:
@@ -609,6 +706,25 @@ export async function sendFactPackage(
         });
     }),
   );
+  if (factSheet) {
+    const byId = new Map(
+      (Array.isArray(input.package.facts)
+        ? (input.package.facts as Json[])
+        : []
+      ).map((f) => [f?.id, f]),
+    );
+    input.items.forEach((it, i) =>
+      it.fact_ids.forEach((fid, j) => {
+        const f = byId.get(fid);
+        const sources = (f?.provenance as Json | undefined)?.sources;
+        if (f && !(Array.isArray(sources) && sources.length > 0))
+          issues.push({
+            path: `items.${i}.fact_ids.${j}`,
+            message: `${fid} has no source in its provenance: a fact sheet item cites the source of each fact it rests on`,
+          });
+      }),
+    );
+  }
   if (
     rentRoll &&
     Array.isArray(input.package.facts) &&
@@ -667,7 +783,7 @@ export async function sendFactPackage(
       to: input.to,
       items: input.items,
       ...(input.calculation ? { calculation: input.calculation } : {}),
-      ...((estoppel || rentRoll) && input.relying_parties
+      ...((estoppel || rentRoll || factSheet) && input.relying_parties
         ? { relying_parties: input.relying_parties }
         : {}),
       ...(rentRoll && linked.length ? { linked_estoppels: linked } : {}),
@@ -699,12 +815,14 @@ export async function sendFactPackage(
         "no full FactLot account key came with the call, and a full FactLot account key (a paid fl_live_ key or an email-verified fl_free_ key) is needed to send for real")
       : String(sent.test_mode_reason ?? "the FactLot record took it as a test");
   const message = sandbox
-    ? `TEST MODE: this package was sent in test mode. It does not count in the FactLot record's measure and records no real reliance, because ${reason}. The counterparty can still open the link and ${rentRoll ? "read it" : "answer"}.`
-    : rentRoll
-      ? `SENT FOR REAL: the certified rent roll was sent to ${input.to.organisation}. Nothing is recorded as relied on yet: a reliance is recorded for each line graded as matching when a lender or buyer, a different firm from the sender, records its own. A line that differs from its lease, has no lease or could not be checked is never recorded as relied on. The sender's certification, not FactLot, is what the lender or buyer relies on.`
-      : estoppel
-        ? `SENT FOR REAL: the estoppel statements were sent to ${input.to.organisation}. Nothing is recorded as relied on yet: a reliance is recorded for each statement the tenant confirms when a lender or buyer, a different firm from the sender and the tenant, records its own. A disputed statement is never recorded as relied on.`
-        : `SENT FOR REAL: the FactLot record recorded ${reliances.length} reliance${reliances.length === 1 ? "" : "s"} now (the sender relies on ${reliances.length === 1 ? "the figure" : "the figures"} it accepted from ${input.to.organisation}), and each item ${input.to.organisation} agrees to will be recorded as relied on by them. Each is tied to the sender's FactLot account.`;
+    ? `TEST MODE: this package was sent in test mode. It does not count in the FactLot record's measure and records no real reliance, because ${reason}. The counterparty can still open the link and ${rentRoll || factSheet ? "read it" : "answer"}.`
+    : factSheet
+      ? `SENT FOR REAL: the fact sheet was sent to ${input.to.organisation}. Nothing is recorded as relied on yet: a reliance is recorded for each item when a relying party, a different firm from the sender, records its own on its link. There is no answer step. FactLot checked that each item rests on a quoted source in the package; the sender's statement of the items, not FactLot, is what a relying party relies on.`
+      : rentRoll
+        ? `SENT FOR REAL: the certified rent roll was sent to ${input.to.organisation}. Nothing is recorded as relied on yet: a reliance is recorded for each line graded as matching when a lender or buyer, a different firm from the sender, records its own. A line that differs from its lease, has no lease or could not be checked is never recorded as relied on. The sender's certification, not FactLot, is what the lender or buyer relies on.`
+        : estoppel
+          ? `SENT FOR REAL: the estoppel statements were sent to ${input.to.organisation}. Nothing is recorded as relied on yet: a reliance is recorded for each statement the tenant confirms when a lender or buyer, a different firm from the sender and the tenant, records its own. A disputed statement is never recorded as relied on.`
+          : `SENT FOR REAL: the FactLot record recorded ${reliances.length} reliance${reliances.length === 1 ? "" : "s"} now (the sender relies on ${reliances.length === 1 ? "the figure" : "the figures"} it accepted from ${input.to.organisation}), and each item ${input.to.organisation} agrees to will be recorded as relied on by them. Each is tied to the sender's FactLot account.`;
   const att = isJson(sent.attestation) ? sent.attestation : undefined;
   const attNote = att
     ? att.status === "attested"
@@ -739,7 +857,7 @@ export async function sendFactPackage(
       : {}),
     link_for_counterparty: link(id, String(sent.counterparty_token)),
     status_link_for_sender: link(id, String(sent.owner_token)),
-    ...(estoppel || rentRoll
+    ...(estoppel || rentRoll || factSheet
       ? {
           links_for_relying_parties: relierTokens.map((r) => ({
             label: r.label ?? null,
@@ -751,15 +869,17 @@ export async function sendFactPackage(
       reliances_recorded: reliances.length,
       items_accepted: reliances.map((r) => r.item),
       items_awaiting_answer: input.items
-        .filter((x) => !rentRoll && x.position === "state_ours")
+        .filter((x) => !rentRoll && !factSheet && x.position === "state_ours")
         .map((x) => x.key),
       counts_in_the_measure: !sandbox,
     },
-    note: rentRoll
-      ? `Send link_for_counterparty to ${input.to.organisation} (the lender or buyer); it needs no account and shows each line with its grade, its quotes and pages, and the document fingerprints, and lets that party record reliance on the lines graded as matching. Give any other lender or buyer its own link from links_for_relying_parties. Keep status_link_for_sender private: it reads who has relied (fact_package_status).`
-      : estoppel
-        ? `Send link_for_counterparty to ${input.to.organisation} (the tenant); it needs no account. Give each lender or buyer its own link from links_for_relying_parties only after the tenant has answered: it shows the statements, the tenant's answers and the document fingerprints, and lets that party record reliance. The tenant gives the signer's full name and title and signs electronically on the same page before the answers are accepted. Keep status_link_for_sender private: it reads the answers, the signer, who opened each lender or buyer link and who relied (fact_package_status).`
-        : `Send link_for_counterparty to ${input.to.organisation}; it needs no account. Keep status_link_for_sender private: it reads the answers (fact_package_status).`,
+    note: factSheet
+      ? `Send link_for_counterparty to ${input.to.organisation} (the first relying party); it needs no account and shows each item with its source quote and page and the document fingerprints, and lets that party record reliance on each item. Give any other relying party its own link from links_for_relying_parties. Nobody answers a fact sheet. Keep status_link_for_sender private: fact_package_status shows who has relied on which item.`
+      : rentRoll
+        ? `Send link_for_counterparty to ${input.to.organisation} (the lender or buyer); it needs no account and shows each line with its grade, its quotes and pages, and the document fingerprints, and lets that party record reliance on the lines graded as matching. Give any other lender or buyer its own link from links_for_relying_parties. Keep status_link_for_sender private: it reads who has relied (fact_package_status).`
+        : estoppel
+          ? `Send link_for_counterparty to ${input.to.organisation} (the tenant); it needs no account. Give each lender or buyer its own link from links_for_relying_parties only after the tenant has answered: it shows the statements, the tenant's answers and the document fingerprints, and lets that party record reliance. The tenant gives the signer's full name and title and signs electronically on the same page before the answers are accepted. Keep status_link_for_sender private: it reads the answers, the signer, who opened each lender or buyer link and who relied (fact_package_status).`
+          : `Send link_for_counterparty to ${input.to.organisation}; it needs no account. Keep status_link_for_sender private: it reads the answers (fact_package_status).`,
   };
 }
 
@@ -789,6 +909,252 @@ function idAndToken(input: z.output<typeof FactPackageStatusInput>): {
   ]);
 }
 
+// --- fact_package_respond -------------------------------------------------------------------------
+
+function respondIdAndToken(input: z.output<typeof FactPackageRespondInput>): {
+  id: string;
+  token: string;
+} {
+  if (input.link) {
+    const m = /#\/r\/([0-9a-f-]{36})\/([0-9a-zA-Z]+)\/?$/.exec(
+      input.link.trim(),
+    );
+    if (!m)
+      throw new ToolInputError([
+        {
+          path: "link",
+          message:
+            "not a link from fact_package_send: give the link you were sent (it ends #/r/<package id>/<token>), or package_id with token",
+        },
+      ]);
+    return { id: m[1]!, token: m[2]! };
+  }
+  if (input.package_id && input.token)
+    return { id: input.package_id, token: input.token };
+  throw new ToolInputError([
+    {
+      path: "link",
+      message: "give link (the link you were sent), or package_id with token",
+    },
+  ]);
+}
+
+/**
+ * The receiving party answers a package it was sent, item by item. The caller decides every item;
+ * nothing is filled in. The package is read first (with the counterparty link, not counted as an
+ * open) so that missing or unknown decisions are refused before anything is sent. An estoppel (the
+ * tenant signs it on the package's page), a rent roll and a fact sheet (no answer step) are refused
+ * with where to go instead. A real package is answered only by a caller whose FactLot key may send
+ * real packages (the rule fact_package_send uses); a test package is answered in test mode.
+ */
+export async function respondFactPackage(
+  input: z.output<typeof FactPackageRespondInput>,
+): Promise<Json> {
+  const issues: { path: string; message: string }[] = [];
+  if (input.approval_confirmed !== true)
+    issues.push({
+      path: "approval_confirmed",
+      message:
+        "refused: nothing is answered without approval_confirmed true, confirming that the person named in responded_by_name reviewed every item, the sender's figure, the quote and page behind each, and each decision",
+    });
+  if (input.email !== undefined && input.code !== undefined)
+    issues.push({
+      path: "code",
+      message:
+        "give email to be sent a code, or code to enter it, not both on one call",
+    });
+  const { id, token } = respondIdAndToken(input);
+  const seen = new Set<string>();
+  input.decisions.forEach((d, i) => {
+    if (seen.has(d.key))
+      issues.push({
+        path: `decisions.${i}.key`,
+        message: `two decisions for item ${d.key}: give one`,
+      });
+    seen.add(d.key);
+    if (d.decision === "agree") {
+      if (d.own_value !== undefined)
+        issues.push({
+          path: `decisions.${i}.own_value`,
+          message:
+            "a figure that differs from the sender's is a dispute: set decision to dispute, or remove own_value",
+        });
+    } else {
+      if (d.own_value === undefined)
+        issues.push({
+          path: `decisions.${i}.own_value`,
+          message: `give your own figure for item ${d.key} (the figure you say is right), or set decision to agree`,
+        });
+      if (!d.note || !d.note.trim())
+        issues.push({
+          path: `decisions.${i}.note`,
+          message: `say what is wrong with item ${d.key} in a sentence`,
+        });
+      else if (
+        d.own_value !== undefined &&
+        disputeNote(d.note, d.own_value).length > 600
+      )
+        issues.push({
+          path: `decisions.${i}.note`,
+          message:
+            "the note and your figure together are over 600 characters: shorten the note",
+        });
+    }
+  });
+  if (issues.length) throw new ToolInputError(issues.slice(0, 20));
+
+  // Read the package as the receiving party sees it. Not counted as an open.
+  const pkg = await call({ action: "get", id, token, count: false }, false);
+  const kind = String(pkg.kind ?? "");
+  if (pkg.role !== "counterparty")
+    throw new ToolInputError([
+      {
+        path: "link",
+        message:
+          "this link cannot answer the package: only the link sent to the receiving party (link_for_counterparty) can",
+      },
+    ]);
+  if (kind === "estoppel")
+    throw new ToolInputError([
+      {
+        path: "link",
+        message:
+          "an estoppel is answered and signed by the tenant's signer (full name, title and electronic signature) on the package's web page: open the link in a browser; this tool does not sign for anyone",
+      },
+    ]);
+  if (kind === "rent_roll" || kind === "fact_sheet")
+    throw new ToolInputError([
+      {
+        path: "link",
+        message: `a ${kind === "rent_roll" ? "rent roll" : "fact sheet"} has no answer step: the sender states it and a relying party records reliance on each item on the package's web page`,
+      },
+    ]);
+  if (pkg.status !== "sent")
+    throw new ToolInputError([
+      {
+        path: "link",
+        message: `this package was already ${String(pkg.status)}: it cannot be answered again; read it with fact_package_status (the sender's link)`,
+      },
+    ]);
+  const items = Array.isArray(pkg.items) ? (pkg.items as Json[]) : [];
+  const stated = items.filter((x) => x.position === "state_ours");
+  const byKey = new Map(input.decisions.map((d) => [d.key, d]));
+  const known = new Set(stated.map((x) => String(x.key)));
+  input.decisions.forEach((d, i) => {
+    if (!known.has(d.key))
+      issues.push({
+        path: `decisions.${i}.key`,
+        message: `${d.key} is not an item that needs your answer; the items are: ${[...known].join(", ")}`,
+      });
+  });
+  for (const it of stated)
+    if (!byKey.has(String(it.key)))
+      issues.push({
+        path: "decisions",
+        message: `no decision for item ${String(it.key)} ("${String(it.label)}"): add { key: "${String(it.key)}", decision: "agree" } or a dispute with your own figure and a note`,
+      });
+  if (issues.length) throw new ToolInputError(issues.slice(0, 20));
+
+  // A real package is answered only as a caller that may send real packages. A test package is
+  // answered in test mode, which records no real reliance.
+  const sandbox = pkg.sandbox === true;
+  const caller = callerStore.getStore();
+  if (!sandbox && !(appToken() && caller?.accountId))
+    throw new ToolInputError([
+      {
+        path: "link",
+        message:
+          "this package was sent for real, and answering it records a reliance between the two firms, which needs a full FactLot account key (a paid fl_live_ key or an email-verified fl_free_ key) on a connection to the hosted FactLot service; none came with this call. Open the link in a browser to answer there",
+      },
+    ]);
+
+  // The record may ask the answering party to confirm an email address first (real packages).
+  if (input.email !== undefined) {
+    await call(
+      { action: "request_code", id, token, email: input.email },
+      false,
+    );
+    return {
+      package_id: id,
+      answered: false,
+      code_requested: true,
+      test_mode: sandbox,
+      message:
+        "A one-time code was requested for the address you gave (valid 15 minutes). Nothing was answered.",
+      next: "Call fact_package_respond again with the same decisions and code set to the code that arrives at that address.",
+    };
+  }
+  if (input.code !== undefined)
+    await call({ action: "verify_code", id, token, code: input.code }, false);
+
+  let done: Json;
+  try {
+    done = await call(
+      {
+        action: "respond",
+        id,
+        token,
+        responded_by_name: input.responded_by_name,
+        responded_by_org: input.responded_by_org,
+        decisions: input.decisions.map((d) => ({
+          key: d.key,
+          decision: d.decision,
+          ...(d.decision === "dispute"
+            ? {
+                note: disputeNote(d.note!, d.own_value!),
+                own_value: d.own_value,
+              }
+            : d.note
+              ? { note: d.note }
+              : {}),
+        })),
+      },
+      false,
+    );
+  } catch (e) {
+    if (
+      e instanceof ToolInputError &&
+      /confirm your email address/i.test(JSON.stringify(e.issues))
+    )
+      throw new ToolInputError([
+        {
+          path: "email",
+          message:
+            "the record asks the answering party to confirm an email address first: give email (an address you control) to be sent a one-time code, then call again with the same decisions and code",
+        },
+      ]);
+    throw e;
+  }
+  const reliances = Array.isArray(done.reliances_recorded)
+    ? (done.reliances_recorded as Json[])
+    : [];
+  const note = (done.reliance_note as string | undefined) ?? undefined;
+  return {
+    package_id: id,
+    answered: true,
+    status: done.status,
+    agreed: done.agreed,
+    disputed: done.disputes,
+    recorded_as: sandbox ? "sandbox" : "real",
+    test_mode: sandbox,
+    items: input.decisions.map((d) => ({
+      key: d.key,
+      decision: d.decision === "agree" ? "agreed" : "disputed",
+      ...(d.own_value !== undefined ? { own_value: d.own_value } : {}),
+    })),
+    reliances_recorded: reliances.length,
+    message: sandbox
+      ? "TEST MODE: the package was sent in test mode, so this answer records no real reliance and does not count in the FactLot record's measure. The sender can read it with fact_package_status."
+      : `ANSWERED FOR REAL: ${String(done.agreed)} item${done.agreed === 1 ? "" : "s"} agreed and ${String(done.disputes)} disputed. A reliance is recorded for each agreed item (${reliances.length} now). A disputed item is never recorded as relied on.${note ? ` ${note}` : ""}`,
+    note: "The sender reads the answer with fact_package_status. The answer cannot be changed after it is sent.",
+  };
+}
+
+/** The dispute's note as sent: the record keeps only the note for this kind, so the figure goes in it too. */
+function disputeNote(note: string, own: string | number): string {
+  return `${note.trim()} Our figure: ${String(own)}.`;
+}
+
 export async function factPackageStatus(
   input: z.output<typeof FactPackageStatusInput>,
 ): Promise<Json> {
@@ -805,6 +1171,7 @@ export async function factPackageStatus(
       actingFor = undefined;
     }
   }
+  const factSheet = s.kind === "fact_sheet";
   const items = (s.items as Json[]).map((it) => ({
     key: it.key,
     label: it.label,
@@ -834,12 +1201,14 @@ export async function factPackageStatus(
         }
       : it.position === "accept_theirs"
         ? { decision: "accepted_by_sender" }
-        : it.grade !== undefined
+        : it.grade !== undefined || factSheet
           ? { decision: "asserted_by_sender" }
           : null,
+    ...(factSheet ? { relied_by: reliedBy(s, String(it.key)) } : {}),
   }));
   return {
     package_id: s.id,
+    ...(factSheet ? { kind: "fact_sheet" } : {}),
     ...(actingFor ? { acting_for: actingFor } : {}),
     title: s.title,
     status: s.status,
@@ -852,6 +1221,16 @@ export async function factPackageStatus(
     awaiting_answer: items.filter(
       (x) => x.position === "state_ours" && x.answer === null,
     ).length,
+    ...(factSheet
+      ? {
+          items_relied_on: items.filter(
+            (x) => ((x as Json).relied_by as unknown[]).length > 0,
+          ).length,
+          items_not_yet_relied_on: items.filter(
+            (x) => ((x as Json).relied_by as unknown[]).length === 0,
+          ).length,
+        }
+      : {}),
     agreed: items.filter(
       (x) => (x.answer as Json | null)?.decision === "agreed",
     ).length,
@@ -879,6 +1258,34 @@ export async function factPackageStatus(
       : {}),
     responded_at: s.responded_at,
   };
+}
+
+/**
+ * Fact sheet: who has relied on one item. From the reliances the Record lists (the firm and when;
+ * an item's reliance key is its key, then @ and a short code for the firm) and, where the sender's
+ * view lists each link's reliance, the name and role the relying party gave.
+ */
+function reliedBy(s: Json, key: string): Json[] {
+  const rows = Array.isArray(s.reliances) ? (s.reliances as Json[]) : [];
+  const linked = (Array.isArray(s.links) ? (s.links as Json[]) : []).flatMap(
+    (l) => (Array.isArray(l.reliance) ? (l.reliance as Json[]) : []),
+  );
+  return rows
+    .filter((r) => String(r.item_key ?? "").split("@")[0] === key)
+    .map((r) => {
+      const who = linked.find(
+        (x) =>
+          x.firm === r.relied_by &&
+          Array.isArray(x.statements) &&
+          (x.statements as unknown[]).includes(key),
+      );
+      return {
+        firm: r.relied_by ?? null,
+        name: who?.name ?? null,
+        role: who?.role ?? null,
+        at: r.recorded_at ?? who?.at ?? null,
+      };
+    });
 }
 
 const isJson = (v: unknown): v is Json =>
