@@ -835,18 +835,15 @@ type RecordCounty = CountyCoverage & {
 
 /**
  * A record county's display name, never null: FactLot's own Census name, else the name the record holds, else the
- * county by its FIPS code ("county 48201") where the record holds no name (`county` null in newer answers).
+ * county by the region's own FIPS code ("county 48201") where the record holds no name (`county` null in newer answers).
  */
 function recordCountyName(c: Row, fips: string): string {
   const held =
     typeof c.county === "string" && c.county.trim() !== ""
       ? c.county.trim()
       : null;
-  const code =
-    typeof c.county_fips5 === "string" && /^\d{5}$/.test(c.county_fips5)
-      ? c.county_fips5
-      : fips;
-  return countyName(fips) ?? held ?? `county ${code}`;
+  // The region's own code, whatever county_fips5 says: a name must never belong to another county.
+  return countyName(fips) ?? held ?? `county ${fips}`;
 }
 
 /**

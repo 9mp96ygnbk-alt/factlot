@@ -26,6 +26,7 @@ import {
   factRights,
   httpBridge,
   recordCounties,
+  recordCoveragePart,
   withRecordCoverage,
   type RecordBackend,
 } from "./record.ts";
@@ -898,4 +899,24 @@ test("coverage: a record county with no name held is named by its FIPS code, and
   assert.equal(f.name, `county ${COUNTY}`);
   assert.equal(f.coverage_as_of, COMPUTED_AT);
   assert.equal(f.fields, null);
+});
+
+test("coverage: the county name fallback uses the region's own FIPS code, even when county_fips5 says another", () => {
+  const part = recordCoveragePart(
+    {
+      counties: [
+        {
+          state_fips: "99",
+          county_fips: "005",
+          county: null,
+          county_fips5: "12345",
+          parcels: 1,
+          sources: [{ source: "s", ai_use: "allowed", as_of: "2026-01-01" }],
+        },
+      ],
+    },
+    new Set(["99005"]),
+  );
+  const c = (part as unknown as { counties: Row[] }).counties[0]!;
+  assert.equal(c.name, "county 99005");
 });
