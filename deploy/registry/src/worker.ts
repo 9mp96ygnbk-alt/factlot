@@ -24,6 +24,11 @@ import {
   bucketText,
   type R2BucketLike,
 } from "./r2_pack.ts";
+import {
+  BridgeUnavailable,
+  recordBackendFromEnv,
+  type RecordBackend,
+} from "./record.ts";
 import { Pack, assetsSource, type AssetFetcher } from "./store.ts";
 import { runRegistryTool } from "./tools.ts";
 
@@ -38,6 +43,17 @@ export interface Env {
   PACK_POINTER?: string;
   /** Seconds an isolate keeps the pointer before reading it again (default 30). */
   PACK_POINTER_TTL_SECONDS?: string;
+  /**
+   * 5-digit county FIPS codes answered from the record instead of the pack, comma-separated (record.ts). Unset: none,
+   * and every answer comes from the pack.
+   */
+  RECORD_COUNTIES?: string;
+  /** The record bridge's HTTPS address (the record's edge function `registry`). */
+  RECORD_BRIDGE_URL?: string;
+  /** The application token the bridge accepts (a secret). */
+  RECORD_BRIDGE_TOKEN?: string;
+  /** Tests only: the fetch the record bridge is called with. */
+  RECORD_FETCH?: (req: Request) => Promise<Response>;
 }
 
 const MAX_BODY = 64 * 1024;
@@ -90,6 +106,37 @@ function r2Resolver(env: Env): PackResolver {
   return resolver.resolver;
 }
 
+let record:
+  | {
+      counties: string | undefined;
+      url: string | undefined;
+      token: string | undefined;
+      fetcher: Env["RECORD_FETCH"];
+      backend: RecordBackend | undefined;
+    }
+  | undefined;
+
+/** The record source the configuration names (kept per isolate, with its coverage cache), or undefined. */
+function recordFor(env: Env): RecordBackend | undefined {
+  if (
+    record &&
+    record.counties === env.RECORD_COUNTIES &&
+    record.url === env.RECORD_BRIDGE_URL &&
+    record.token === env.RECORD_BRIDGE_TOKEN &&
+    record.fetcher === env.RECORD_FETCH
+  )
+    return record.backend;
+  const backend = recordBackendFromEnv(env, env.RECORD_FETCH);
+  record = {
+    counties: env.RECORD_COUNTIES,
+    url: env.RECORD_BRIDGE_URL,
+    token: env.RECORD_BRIDGE_TOKEN,
+    fetcher: env.RECORD_FETCH,
+    backend,
+  };
+  return backend;
+}
+
 /** The pack this request answers from; every file of the request is read through it (one pack, never two). */
 async function packFor(env: Env): Promise<Pack> {
   const backend = env.PACK_BACKEND || "assets";
@@ -110,9 +157,24 @@ async function packFor(env: Env): Promise<Pack> {
 export async function handle(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url);
   let p: Pack;
+  let rb: RecordBackend | undefined;
   try {
     p = await packFor(env);
+    rb = recordFor(env);
   } catch (err) {
+    if (err instanceof BridgeUnavailable) {
+      console.error(
+        JSON.stringify({
+          msg: "record source misconfigured",
+          message: err.message,
+        }),
+      );
+      return fail(
+        503,
+        "RecordUnavailable",
+        "the record source is not configured",
+      );
+    }
     if (!(err instanceof PackUnavailable)) throw err;
     console.error(
       JSON.stringify({ msg: "pack unavailable", message: err.message }),
@@ -131,10 +193,11 @@ export async function handle(request: Request, env: Env): Promise<Response> {
         counts: m.counts,
         ...(pointer ? { backend: "r2", pack_id: pointer.pack_id } : {}),
       },
+      ...(rb ? { record: { counties: [...rb.counties].sort() } } : {}),
     });
   }
   if (pathname.startsWith("/pages/")) return pagesRoute(request, p);
-  if (pathname === "/get-many") return getMany(request, p);
+  if (pathname === "/get-many") return getMany(request, p, rb);
   if (pathname !== "/run") return fail(404, "NotFound", "not found");
   if (request.method !== "POST")
     return fail(405, "MethodNotAllowed", "POST a JSON body to /run");
@@ -154,11 +217,15 @@ export async function handle(request: Request, env: Env): Promise<Response> {
       "BadRequest",
       'expected {"tool": "<registry tool>", "input": {...}}',
     );
-  return json(await runRegistryTool(p, tool, input ?? {}));
+  return json(await runRegistryTool(p, tool, input ?? {}, rb));
 }
 
 /** registry_get for up to GET_MANY_MAX URNs in one request, with the pack's built_at. */
-async function getMany(request: Request, p: Pack): Promise<Response> {
+async function getMany(
+  request: Request,
+  p: Pack,
+  rb?: RecordBackend,
+): Promise<Response> {
   if (request.method !== "POST")
     return fail(405, "MethodNotAllowed", "POST a JSON body to /get-many");
   const text = await request.text();
@@ -184,7 +251,7 @@ async function getMany(request: Request, p: Pack): Promise<Response> {
   const m = await p.manifest();
   const outcomes = [];
   for (const urn of urns as string[])
-    outcomes.push(await runRegistryTool(p, "registry_get", { urn }));
+    outcomes.push(await runRegistryTool(p, "registry_get", { urn }, rb));
   return json({ built_at: m.built_at, outcomes });
 }
 

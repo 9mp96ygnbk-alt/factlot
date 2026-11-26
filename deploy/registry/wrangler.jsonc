@@ -22,4 +22,9 @@
   // `npm run sync:registry -- <pack dir>`. To stage it, uncomment and name a bucket:
   // "r2_buckets": [{ "binding": "PACK_BUCKET", "bucket_name": "<pack bucket>" }],
   // "vars": { "PACK_BACKEND": "r2", "PACK_POINTER": "packs/current.json", "PACK_POINTER_TTL_SECONDS": "30" },
+  // One store (deploy/registry/src/record.ts, docs/ONE-STORE-MAPPING.md), not enabled: the counties named in
+  // RECORD_COUNTIES are answered from the record through its bridge (the record's edge function `registry`), every
+  // other county from the pack. To stage it, add to "vars" and set the token as a secret
+  // (`wrangler secret put RECORD_BRIDGE_TOKEN`):
+  // "vars": { "RECORD_COUNTIES": "<5-digit FIPS,...>", "RECORD_BRIDGE_URL": "https://<project>.supabase.co/functions/v1/registry" },
 }
