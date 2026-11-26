@@ -135,3 +135,52 @@ test("F7: an unknown item key is echoed cut to 64 characters in the fix, the mes
   assert.ok(e.message.length < 400, `message is ${e.message.length} long`);
   assert.ok(e.fields[0].length < 100);
 });
+
+test("G5: an unknown calculator name is echoed cut to 64 characters, in the message and the item's tool", () => {
+  const batch = ok("calculate_batch", {
+    calculations: [{ tool: "Q".repeat(200_000) }],
+  });
+  const r = batch.results[0] as Json;
+  assert.equal(r.error.error, "UnknownTool");
+  assert.ok(
+    r.error.message.length < 200,
+    `message is ${r.error.message.length} long`,
+  );
+  assert.ok(
+    String(r.tool).length < 100,
+    `tool is ${String(r.tool).length} long`,
+  );
+  assert.ok(JSON.stringify(r).length < 600);
+});
+
+test("a name shaped like a key or token is never echoed in an error, short or long", () => {
+  for (const secret of [
+    "sk_live_" + "Z".repeat(40),
+    "fl_live_abc123DEF456ghi789",
+    "ghp_" + "a1B2".repeat(9),
+    "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln",
+    "Zx9" + "aB3dE6fG9hJ2kL5mN8pQ1rS4tU7vW0yZ",
+  ]) {
+    const batch = ok("calculate_batch", {
+      calculations: [
+        { tool: secret },
+        { tool: "calc_irr", arguments: { cash_flows: [-1, 2] }, [secret]: 1 },
+        { tool: "calc_irr", arguments: { cash_flows: [-1, 2], [secret]: 1 } },
+      ],
+    });
+    for (const r of batch.results as Json[]) {
+      assert.equal(r.ok, false);
+      assert.ok(
+        !JSON.stringify(r).includes(secret),
+        `${secret}: ${JSON.stringify(r)}`,
+      );
+    }
+    const direct = runTool("calc_irr", { cash_flows: [-1, 2], [secret]: 1 });
+    assert.equal(direct.ok, false);
+    assert.ok(!JSON.stringify(direct).includes(secret), secret);
+    assert.match(JSON.stringify(direct), /looks like a key or token/);
+  }
+  // An ordinary misspelled field is still named, so the caller can fix it.
+  const plain = runTool("calc_irr", { cash_flows: [-1, 2], discount_rat: 0.1 });
+  assert.match(JSON.stringify(plain), /discount_rat/);
+});

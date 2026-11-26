@@ -40,7 +40,13 @@ class Actionable(unittest.TestCase):
             self.assertLess(len(e["message"]), 600)
             self.assertNotIn(key[:65], e["fix"])
             self.assertNotIn(key[:65], e["message"])
-            self.assertEqual(e["issues"][0]["path"], key)
+            # A plain long key stays in full in issues (the shared vectors pin them); a key-shaped one is not
+            # shown anywhere, issues included.
+            if key.startswith("sk_live_"):
+                self.assertNotIn("sk_live_", str(e))
+                self.assertEqual(e["issues"][0]["path"], factlot.actionable.REDACTED_NAME)
+            else:
+                self.assertEqual(e["issues"][0]["path"], key)
 
 
 if __name__ == "__main__":
@@ -57,3 +63,31 @@ class BatchItems(unittest.TestCase):
         self.assertEqual(e[0]["fix"], "send id as a text of 1 to 200 characters, or leave it out")
         self.assertEqual(e[1]["fields"], ["tool"])
         self.assertLess(len(e[2]["fix"]) + len(e[2]["message"]), 400)
+
+
+class EchoedNames(unittest.TestCase):
+    SECRETS = ("sk_live_" + "Z" * 40, "fl_live_abc123DEF456ghi789", "ghp_" + "a1B2" * 9,
+               "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln", "Zx9" + "aB3dE6fG9hJ2kL5mN8pQ1rS4tU7vW0yZ")
+
+    def test_unknown_calculator_name_is_cut(self):
+        out = factlot.run_tool("calculate_batch", {"calculations": [{"tool": "Q" * 200000}]})
+        r = out["results"][0]
+        self.assertEqual(r["error"]["error"], "UnknownTool")
+        self.assertLess(len(r["error"]["message"]), 200)
+        self.assertLess(len(r["tool"]), 100)
+
+    def test_key_shaped_names_are_never_echoed(self):
+        import json
+        for secret in self.SECRETS:
+            out = factlot.run_tool("calculate_batch", {"calculations": [
+                {"tool": secret},
+                {"tool": "calc_irr", "arguments": {"cash_flows": [-1, 2]}, secret: 1},
+                {"tool": "calc_irr", "arguments": {"cash_flows": [-1, 2], secret: 1}}]})
+            for r in out["results"]:
+                self.assertFalse(r["ok"])
+                self.assertNotIn(secret, json.dumps(r), secret)
+            direct = factlot.run_tool("calc_irr", {"cash_flows": [-1, 2], secret: 1})
+            self.assertNotIn(secret, json.dumps(direct), secret)
+            self.assertIn("looks like a key or token", json.dumps(direct))
+        plain = factlot.run_tool("calc_irr", {"cash_flows": [-1, 2], "discount_rat": 0.1})
+        self.assertIn("discount_rat", json.dumps(plain))

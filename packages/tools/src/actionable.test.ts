@@ -70,5 +70,8 @@ test("F7: a long or secret-looking unknown field name is cut to 64 characters in
     assert.ok(e.message.length < 600, `message is ${e.message.length} long`);
     assert.ok(!(e.fix ?? "").includes(key.slice(0, 65)));
     assert.ok(!e.message.includes(key.slice(0, 65)));
+    // A plain long key stays in full in issues; a key-shaped one is not shown anywhere.
+    if (key === secret) assert.ok(!JSON.stringify(e).includes("sk_live_"));
+    else assert.equal(e.issues[0]!.path, key);
   }
 });

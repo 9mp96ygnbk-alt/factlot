@@ -2,7 +2,7 @@
  * The FactLot tool catalog: one list of tools, with identical names, inputs, and
  * outputs on every surface (MCP, REST, OpenAPI, and each AI provider's function calling).
  */
-import { actionableOutcome } from "./actionable.ts";
+import { actionableOutcome, redactSecrets, shownName } from "./actionable.ts";
 import { withGuide } from "./guide.ts";
 import { ATTESTED_TOOLS, attestResult } from "./attestation.ts";
 import { CalcInputError, IsoDate, calculators, rulePacks } from "@factlot/calc";
@@ -196,13 +196,19 @@ function calcBatchEntryError(
   tool: string | null,
   error: ToolError,
 ) {
-  return { index, id, tool, ok: false as const, error };
+  // An unknown tool name is the caller's own text: echoed cut, never key- or token-shaped.
+  return {
+    index,
+    id,
+    tool: tool === null ? null : shownName(tool),
+    ok: false as const,
+    error,
+  };
 }
 
 /** The fix for a batch item whose own shape is wrong. */
-/** A caller's own key as echoed back: at most 64 characters (as in actionable.ts). */
-const shortKey = (k: string): string =>
-  k.length > 64 ? `${k.slice(0, 64)}...` : k;
+/** A caller's own key as echoed back: at most 64 characters, never a key- or token-shaped name (actionable.ts). */
+const shortKey = shownName;
 
 function batchItemFix(path: string, message: string): string {
   if (/unknown field/.test(message))
@@ -226,7 +232,7 @@ function calcBatchItem(item: unknown, index: number) {
     calcBatchEntryError(index, id, tool, {
       error: "CalcInputError",
       message: `invalid input: ${shortKey(path) || "(root)"}: ${message}`,
-      issues: [{ path, message }],
+      issues: [{ path: redactSecrets(path), message }],
       // Fields are named within the item, as { tool, arguments, id }.
       fields: [shortKey(path) || "tool"],
       fix: batchItemFix(path, message),
@@ -258,7 +264,7 @@ function calcBatchItem(item: unknown, index: number) {
   if (!tool.startsWith("calc_") || !calcTools.some((t) => t.name === tool))
     return calcBatchEntryError(index, id, tool, {
       error: "UnknownTool",
-      message: `no FactLot calculator named "${tool}" (a calc_ tool)`,
+      message: `no FactLot calculator named "${shortKey(tool)}" (a calc_ tool)`,
       issues: [],
       fields: ["tool"],
       fix: "send tool as the name of a calc_ calculator from tools/list, for example calc_net_effective_rent",
@@ -1439,7 +1445,7 @@ function checkInput(name: string, args: unknown): Checked {
         ok: false,
         error: {
           error: "UnknownTool",
-          message: `no FactLot tool named "${name}"`,
+          message: `no FactLot tool named "${shownName(name)}"`,
           issues: [],
         },
       },

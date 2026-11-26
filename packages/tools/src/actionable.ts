@@ -59,10 +59,42 @@ function fieldFor(
 
 const NAME_MAX = 64;
 
-/** A field name as echoed back to the caller: cut to 64 characters (a caller's own key can be any length). */
-function shown(name: string): string {
-  return name.length > NAME_MAX ? `${name.slice(0, NAME_MAX)}...` : name;
+/** What an echoed name that looks like a key or token is shown as. */
+export const REDACTED_NAME =
+  "[a name that looks like a key or token, not shown]";
+
+/**
+ * Runs of text shaped like a key or token: a known key prefix (Stripe, FactLot, GitHub, Slack, AWS), a JWT,
+ * a bearer credential, or a run of 32 or more key characters mixing upper case, lower case and digits.
+ * Must match _SECRET_RUN in python/src/factlot/actionable.py.
+ */
+const SECRET_RUN =
+  /\b(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9_-]*|\bfl_(?:live|free|guest)_[A-Za-z0-9_-]*|\b(?:ghp|gho|ghu|ghs|ghr|github_pat)_[A-Za-z0-9_]*|\bxox[abprs]-[A-Za-z0-9-]*|\bAKIA[0-9A-Z]{12,}|\beyJ[A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]*)*|\b[Bb]earer\s+\S+|(?<generic>[A-Za-z0-9_+/=-]{32,})/g;
+
+/** A generic run counts only when it mixes upper case, lower case and digits (a long field name does not). */
+function secretShaped(run: string, generic: string | undefined): boolean {
+  if (generic === undefined) return true;
+  return /[A-Z]/.test(run) && /[a-z]/.test(run) && /[0-9]/.test(run);
 }
+
+/** The text with every run shaped like a key or token replaced (REDACTED_NAME). */
+export function redactSecrets(text: string): string {
+  return text.replace(SECRET_RUN, (run: string, ...rest: unknown[]) => {
+    const groups = rest.at(-1) as { generic?: string };
+    return secretShaped(run, groups.generic) ? REDACTED_NAME : run;
+  });
+}
+
+/**
+ * A caller's own name (a field name, a tool name) as echoed back: a key- or token-shaped part is never shown,
+ * and the rest is cut to 64 characters (a caller's own key can be any length).
+ */
+export function shownName(name: string): string {
+  const r = redactSecrets(name);
+  return r.length > NAME_MAX ? `${r.slice(0, NAME_MAX)}...` : r;
+}
+
+const shown = shownName;
 
 /** The fix for one issue, in words a caller can act on. */
 function fixFor(i: Issue, kind: string): string {
@@ -130,12 +162,18 @@ export function actionableOutcome<T extends { ok: boolean }>(
   );
   const fields = [...new Set(named.map((i) => shown(i.path)).filter(Boolean))];
   const fix = named.map((i) => fixFor(i, e.error)).join("; ");
-  // A long field name (the caller's own key) is echoed in the message in full too: cut it there as well.
+  // A long field name (the caller's own key) is echoed in the message in full too: cut it there as well, and a
+  // key- or token-shaped one is not shown anywhere, its issue's path included.
   let message = e.message;
   for (const p of new Set(named.map((i) => i.path)))
-    if (p.length > NAME_MAX) message = message.split(p).join(shown(p));
+    if (shown(p) !== p) message = message.split(p).join(shown(p));
+  const issues = e.issues.map((i) =>
+    redactSecrets(i.path) === i.path
+      ? i
+      : { ...i, path: redactSecrets(i.path) },
+  );
   return {
     ...outcome,
-    error: { ...e, message, fields, fix },
+    error: { ...e, message, issues, fields, fix },
   } as unknown as T;
 }

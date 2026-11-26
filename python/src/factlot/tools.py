@@ -27,7 +27,7 @@ from importlib import resources
 from typing import Any
 
 from . import __version__
-from .actionable import actionable_outcome
+from .actionable import actionable_outcome, redact_secrets, shown_name
 from ._core import CalcInputError, input_shape_issue, num_str
 from .calc import CALCULATORS
 from .rules import RULES
@@ -1198,7 +1198,8 @@ _CALC_BATCH_ITEM_KEYS = ("tool", "arguments", "id")
 
 
 def _short_key(k: str) -> str:
-    return k[:64] + "..." if len(k) > 64 else k
+    """A caller's own key as echoed back: at most 64 characters, never key- or token-shaped (actionable.py)."""
+    return shown_name(k)
 
 
 def _batch_item_fix(path: str, message: str) -> str:
@@ -1215,9 +1216,9 @@ def _batch_item_fix(path: str, message: str) -> str:
 
 def _calculate_batch_item(item: Any, index: int) -> dict[str, Any]:
     def bad(path: str, message: str, id_: str | None = None, tool: str | None = None) -> dict[str, Any]:
-        return {"index": index, "id": id_, "tool": tool, "ok": False,
+        return {"index": index, "id": id_, "tool": None if tool is None else _short_key(tool), "ok": False,
                 "error": {"error": "CalcInputError", "message": f"invalid input: {_short_key(path) or '(root)'}: {message}",
-                          "issues": [{"path": path, "message": message}],
+                          "issues": [{"path": redact_secrets(path), "message": message}],
                           "fields": [_short_key(path) or "tool"], "fix": _batch_item_fix(path, message)}}
 
     if not isinstance(item, dict):
@@ -1232,9 +1233,9 @@ def _calculate_batch_item(item: Any, index: int) -> dict[str, Any]:
     if tool is None:
         return bad("tool", "expected a calculator name such as calc_net_effective_rent", id_)
     if not tool.startswith("calc_") or tool[5:] not in CALCULATORS:
-        return {"index": index, "id": id_, "tool": tool, "ok": False,
+        return {"index": index, "id": id_, "tool": _short_key(tool), "ok": False,
                 "error": {"error": "UnknownTool",
-                          "message": f'no FactLot calculator named "{tool}" (a calc_ tool)',
+                          "message": f'no FactLot calculator named "{_short_key(tool)}" (a calc_ tool)',
                           "issues": [], "fields": ["tool"],
                           "fix": "send tool as the name of a calc_ calculator from tools/list, for example calc_net_effective_rent"}}
     args = item["arguments"] if "arguments" in item else {}
@@ -1293,7 +1294,7 @@ def _run_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
     known = ((name.startswith("calc_") and name[5:] in CALCULATORS) or (name.startswith("rules_") and name[6:] in RULES)
              or name in _OTHER_TOOLS or name in _DOC_TOOLS or name in _REGISTRY_TOOLS)
     if not known:
-        return {"error": "UnknownTool", "message": f'no FactLot tool named "{name}"', "issues": []}
+        return {"error": "UnknownTool", "message": f'no FactLot tool named "{shown_name(name)}"', "issues": []}
     kind = "CalcInputError" if name.startswith(("calc_", "rules_")) else "InputError"
     args: Any = {} if arguments is None else arguments
     # Structural caps first, as in TypeScript: agents can send any JSON.
@@ -1375,4 +1376,4 @@ def _run_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         if e.coverage is not None:
             out["coverage"] = e.coverage
         return out
-    return {"error": "UnknownTool", "message": f'no FactLot tool named "{name}"', "issues": []}
+    return {"error": "UnknownTool", "message": f'no FactLot tool named "{shown_name(name)}"', "issues": []}
