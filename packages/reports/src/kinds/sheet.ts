@@ -18,6 +18,7 @@ import { countyName, ownerNamesAPerson, runTool } from "@factlot/tools";
 import type { Block, Raw, ReportDoc } from "../doc.ts";
 import { PARCEL_URN } from "../validate.ts";
 import { bigUsd, coverOf, subtitle, type KindInput } from "./common.ts";
+import { SEASON_DRAFT } from "./protest.ts";
 import { TX_DISCLAIMER, rightsText } from "./tx.ts";
 
 /** Where the plans are (the Worker's GATING_PRICING_URL; a Worker test pins the two together). */
@@ -580,7 +581,7 @@ export function propertySheetDoc(k: KindInput): ReportDoc {
       blocks.push({
         t: "para",
         size: 7.5,
-        text: `Next general protest deadline: ${d.deadline} (tax year ${d.tax_year}). The general rule: May 15, or the 30th day after the notice of appraised value is delivered if that is later (${d.citations[0]})${d.moved ? `, moved to the next business day (${d.citations[1] ?? "Tex. Tax Code §1.06"})` : ""}. It is not this account's deadline: notice dates differ per account, so confirm the date on the notice and with the appraisal district.`,
+        text: `Next general protest deadline: ${d.deadline} (tax year ${d.tax_year}). The general rule: May 15, or the 30th day after the notice of appraised value is delivered if that is later (${d.citations[0]})${d.moved ? `, moved to the next business day (${d.citations[1] ?? "Tex. Tax Code §1.06"})` : ""}. It is not this account's deadline: notice dates differ per account, so confirm the date on the notice and with the appraisal district. ${SEASON_DRAFT}`,
       });
     }
   }

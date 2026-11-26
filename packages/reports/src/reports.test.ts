@@ -10,7 +10,7 @@ import { PDFDocument, PDFRawStream } from "pdf-lib";
 
 import { fold } from "./ics.ts";
 import { adviceIn } from "./text.ts";
-import { TX_SOFTWARE } from "./kinds/protest.ts";
+import { SEASON_DRAFT, TX_SOFTWARE } from "./kinds/protest.ts";
 import {
   RIGHTS_UNKNOWN,
   RULE_NOTE,
@@ -1932,6 +1932,53 @@ describe("QA fixes", () => {
     assert.equal(count, pages + 1, "cover once, then each page's footer");
   });
 
+  it("tx_unequal_appraisal: the cover leads with the subject's roll value and the chosen comparables; the median appears only below, labelled as arithmetic", async () => {
+    const s = SAMPLES[0]!;
+    const r = resultOf(s.tool, s.args) as {
+      value: { subject_value: number; median_adjusted_value: number };
+    };
+    const f = await createReport(
+      { kind: "tx_unequal_appraisal", format: "pdf", arguments: s.args },
+      { now: NOW },
+    );
+    const { text } = await readPdf(f.bytes);
+    const flat = text.replace(/\s+/g, " ");
+    const first = flat.search(/median/i);
+    const roll = flat.indexOf("Subject roll value");
+    assert.ok(roll >= 0, "cover names the subject roll value");
+    assert.ok(flat.includes("Comparables chosen by the caller"));
+    assert.ok(roll < first, "the subject's roll value comes before any median");
+    assert.ok(
+      flat.indexOf("Comparables chosen by the caller") < first,
+      "the chosen comparables come before any median",
+    );
+    assert.match(
+      flat,
+      /Arithmetic on the chosen comparables: adjusted values in ascending order and the median/,
+    );
+    assert.match(flat, /arithmetic on the comparables the caller chose/);
+    // Same numbers as ever: the median is still printed, in the arithmetic.
+    assert.ok(flat.includes(usd(r.value.median_adjusted_value)));
+    assert.ok(flat.includes(usd(r.value.subject_value)));
+    const g = await readXlsx(
+      (
+        await createReport(
+          { kind: "tx_unequal_appraisal", format: "xlsx", arguments: s.args },
+          { now: NOW },
+        )
+      ).bytes,
+    );
+    const v = g.values("Grid");
+    assert.ok(
+      v.indexOf("Subject value") < v.indexOf("Median adjusted value"),
+      "workbook: subject value above the median",
+    );
+    assert.ok(
+      v.some((x) => x.startsWith("arithmetic on the chosen comparables")),
+      "workbook: median labelled as arithmetic",
+    );
+  });
+
   it("D11 Texas: a label and address are printed next to the id when present", async () => {
     const s = SAMPLES[0]!;
     const result = structuredClone(resultOf(s.tool, s.args)) as {
@@ -2328,7 +2375,15 @@ describe("tx_protest_deadline", () => {
         e.description,
         /next_season is computed with no notice delivery date/,
       );
+      assert.ok(
+        e.description.includes(SEASON_DRAFT),
+        "each event says the dates are a draft pending review",
+      );
     }
+    assert.equal(
+      SEASON_DRAFT,
+      "Season dates are computed from statute text and are a draft pending review.",
+    );
     assert.ok(
       lines.some((l) => /requested tax year's deadline has passed/.test(l)),
     );

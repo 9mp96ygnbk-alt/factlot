@@ -302,6 +302,7 @@ describe("property_sheet", () => {
       "Next general protest deadline: May 17, 2027 (tax year 2027)",
       "Tex. Tax Code §41.44(a)(1)",
       "It is not this account's deadline",
+      "Season dates are computed from statute text and are a draft pending review.",
       "Harris Central Appraisal District",
       "Texas Comptroller",
       "Public record; no licence stated by the publisher",

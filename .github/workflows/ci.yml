@@ -1,9 +1,13 @@
 name: CI
 
 on:
+  # Every push to any branch and every pull request, plus a nightly run (03:23 UTC) that catches drift
+  # with no commit behind it (an action, a Node or Python patch release, a dependency).
   push:
-    branches: [main]
   pull_request:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
