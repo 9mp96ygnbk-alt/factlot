@@ -756,7 +756,11 @@ export async function recordSearchAddress(
     limit: Math.min(limit, 50),
   })) as Row;
   const out: Row[] = [];
+  // Narrow only: when the answer carries a rights block, a card whose source is not cleared in it is dropped. An
+  // answer without the block (an older record) is accepted as before.
+  const cleared = Array.isArray(ans.rights) ? clearedRights(ans) : null;
   for (const c of (ans.results ?? []) as RecordCard[]) {
+    if (cleared && !cleared.has(c.source)) continue;
     let urn: string;
     try {
       urn = urnOf(c.state_fips, c.county_fips, c.apn);

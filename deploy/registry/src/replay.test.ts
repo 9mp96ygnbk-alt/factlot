@@ -181,3 +181,44 @@ test("the rule never explains a different kind of answer, or a difference outsid
       assert.deepEqual(summary, { agree: 1, explained: 0, differ: 0 }),
   );
 });
+
+test("F5: a difference is explained only by its own object's newer as_of, never under rights, and not by an unrelated fact's date", () => {
+  const ok = (result: unknown): ToolOutcome => ({ ok: true, result });
+  const outcome = (ai: string, v: number, f2AsOf: string) =>
+    ok({
+      urn: "u",
+      facts: [
+        {
+          id: "f1",
+          predicate: "parcel.market_value",
+          value: v,
+          as_of: "2026-07-20",
+          rights: { ai_use: ai },
+        },
+        {
+          id: "f2",
+          predicate: "parcel.year_built",
+          value: 2005,
+          as_of: f2AsOf,
+          rights: { ai_use: "permitted" },
+        },
+      ],
+    });
+  const r = compareOutcomes(
+    outcome("permitted", 100, "2026-07-20"),
+    outcome("prohibited", 999, "2026-08-01"),
+  );
+  assert.equal(r.verdict, "differ", r.paths.join(" "));
+  // A rights change is never newer data, even when the same object's as_of moved.
+  const moved = (ai: string, asOf: string) =>
+    ok({
+      facts: [{ id: "f1", value: 1, as_of: asOf, rights: { ai_use: ai } }],
+    });
+  assert.equal(
+    compareOutcomes(
+      moved("permitted", "2026-01-01"),
+      moved("prohibited", "2026-02-01"),
+    ).verdict,
+    "differ",
+  );
+});

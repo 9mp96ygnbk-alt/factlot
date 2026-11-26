@@ -34,7 +34,11 @@ dropped. Each fact and each candidate source carries `rights` as the pack's answ
 
 Bridge errors: an input the bridge refuses (400, typed, `field` named, `metered: false`) becomes the tool's
 `InputError` with `issues[0].path` = that field (never metered). A refused token, an outage or a 5xx becomes
-`RegistryUnavailable` without detail; a pack county still answers while the bridge is down.
+`RegistryUnavailable` without detail for a record-served county. A pack county still answers while the bridge is down:
+`registry_coverage` lists the pack's counties and names the record-served ones in `temporarily_unavailable`, and a
+pack-county lookup or address search that finds nothing answers with the pack's coverage miss (the record-served
+counties left out) instead of failing. The bridge's field names are translated to the FactLot tool's own (`q` is
+`query`, or `address` when that is what the caller sent).
 
 ## Per tool: answer field, where it comes from, gaps
 

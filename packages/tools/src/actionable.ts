@@ -57,10 +57,17 @@ function fieldFor(
   return properties[0] ?? "";
 }
 
+const NAME_MAX = 64;
+
+/** A field name as echoed back to the caller: cut to 64 characters (a caller's own key can be any length). */
+function shown(name: string): string {
+  return name.length > NAME_MAX ? `${name.slice(0, NAME_MAX)}...` : name;
+}
+
 /** The fix for one issue, in words a caller can act on. */
 function fixFor(i: Issue, kind: string): string {
   const m = i.message;
-  const f = i.path || "the input";
+  const f = shown(i.path || "the input");
   let r = /expected (.+?), received undefined/.exec(m);
   if (r) return `add the required field ${f} as ${r[1]}`;
   r = /expected (.+?), received (\w+)/.exec(m);
@@ -121,10 +128,14 @@ export function actionableOutcome<T extends { ok: boolean }>(
           message: i.message,
         },
   );
-  const fields = [...new Set(named.map((i) => i.path).filter(Boolean))];
+  const fields = [...new Set(named.map((i) => shown(i.path)).filter(Boolean))];
   const fix = named.map((i) => fixFor(i, e.error)).join("; ");
+  // A long field name (the caller's own key) is echoed in the message in full too: cut it there as well.
+  let message = e.message;
+  for (const p of new Set(named.map((i) => i.path)))
+    if (p.length > NAME_MAX) message = message.split(p).join(shown(p));
   return {
     ...outcome,
-    error: { ...e, fields, fix },
+    error: { ...e, message, fields, fix },
   } as unknown as T;
 }

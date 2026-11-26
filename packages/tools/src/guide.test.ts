@@ -75,3 +75,19 @@ test("a worked example runs: it is refused only where it needs the FactLot Recor
   }
   assert.deepEqual(bad, []);
 });
+
+test("review: no doubled words, no legal conclusion in estoppel_prepare, and a metered pro registry tool states its lookup cost", () => {
+  const d = (n: string) => tools.find((t) => t.name === n)?.description ?? "";
+  for (const t of tools)
+    assert.ok(
+      !/\bnever never\b/i.test(t.description),
+      `${t.name}: doubled word`,
+    );
+  const estoppel = TOOL_GUIDE.estoppel_prepare!.never;
+  assert.ok(!/make an estoppel|makes an estoppel/i.test(estoppel), estoppel);
+  assert.match(estoppel, /sign/i);
+  assert.match(
+    d("registry_recorded_facts"),
+    /also counts as one registry lookup/,
+  );
+});

@@ -183,6 +183,50 @@ export const DATED_PARTS = [
   "status",
 ];
 
+/** The steps of a diffPaths path below `$`: ".key", "[k=v]" (a keyed list entry) or "[i]" (a position). */
+function pathSteps(path: string): string[] {
+  return path.match(/\.[^.[(]+|\[[^\]]*\]/g) ?? [];
+}
+
+function child(v: unknown, step: string): unknown {
+  if (step.startsWith(".")) {
+    return v && typeof v === "object" && !Array.isArray(v)
+      ? (v as Row)[step.slice(1)]
+      : undefined;
+  }
+  const inner = step.slice(1, -1);
+  if (!Array.isArray(v)) return undefined;
+  const eq = inner.indexOf("=");
+  if (eq < 0) return v[Number(inner)];
+  const k = inner.slice(0, eq);
+  const want = inner.slice(eq + 1);
+  return v.find((x) => x && String((x as Row)[k]) === want);
+}
+
+/**
+ * True when the difference at `path` is the data's own newer date: the nearest object on the path (the differing
+ * value's own object or the closest one above it) that holds an `as_of` anywhere inside it has a different newest
+ * `as_of` in the two outcomes. A path under `rights` is never explained (a change of rights is not newer data), and a date elsewhere in
+ * the answer (another fact's) explains nothing.
+ */
+function ownDateDiffers(a: unknown, b: unknown, path: string): boolean {
+  const steps = pathSteps(path);
+  if (steps.includes(".rights")) return false;
+  const chain: [unknown, unknown][] = [[a, b]];
+  for (const st of steps) {
+    const [x, y] = chain[chain.length - 1]!;
+    chain.push([child(x, st), child(y, st)]);
+  }
+  for (let n = chain.length - 1; n >= 0; n--) {
+    const [x, y] = chain[n]!;
+    const xa = newestAsOf(x);
+    const ya = newestAsOf(y);
+    if (xa !== null || ya !== null)
+      return xa !== null && ya !== null && xa !== ya;
+  }
+  return false;
+}
+
 function inDatedPart(path: string): boolean {
   const m = /^\$\.result\.([a-z_]+)/.exec(path);
   return !!m && DATED_PARTS.includes(m[1]!);
@@ -210,7 +254,7 @@ export function compareOutcomes(a: ToolOutcome, b: ToolOutcome): Comparison {
     as_of.a !== null &&
     as_of.b !== null &&
     as_of.a !== as_of.b &&
-    paths.every(inDatedPart);
+    paths.every((p) => inDatedPart(p) && ownDateDiffers(a, b, p));
   return { verdict: explained ? "explained" : "differ", paths, as_of };
 }
 

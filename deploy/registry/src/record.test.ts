@@ -21,6 +21,7 @@ import {
 
 import { fileAssets } from "./file_assets.ts";
 import {
+  BridgeInputError,
   BridgeUnavailable,
   factRights,
   httpBridge,
@@ -583,4 +584,138 @@ test("configuration: RECORD_COUNTIES is checked, never serves a withheld county,
   assert.throws(() => {
     throw new BridgeUnavailable("x");
   }, BridgeUnavailable);
+});
+
+// --- review fixes: F1 (pack counties with the bridge down), F2 (address search rights) ------------------------------
+
+function downBackend(): RecordBackend {
+  return {
+    bridge: {
+      call: () => Promise.reject(new BridgeUnavailable("down")),
+    },
+    counties: new Set([COUNTY]),
+  };
+}
+
+test("F1: with the record bridge down, registry_coverage still answers from the pack and marks record-served counties unavailable", async () => {
+  const out = await runRegistryTool(
+    freshPack(),
+    "registry_coverage",
+    {},
+    downBackend(),
+  );
+  assert.ok(out.ok, JSON.stringify(out).slice(0, 300));
+  const r = (out as { result: Row }).result;
+  assert.ok((r.counties as Row[]).length > 0, "the pack's counties are listed");
+  assert.deepEqual(r.temporarily_unavailable, [`us-${COUNTY}`]);
+});
+
+test("F1: with the bridge down, a pack-county parcel that is not found finds nothing without RegistryUnavailable", async () => {
+  const out = await runRegistryTool(
+    freshPack(),
+    "registry_resolve_parcel",
+    { state_fips: "48", county_fips: "997", apn: "9999999" },
+    downBackend(),
+  );
+  assert.ok(out.ok, JSON.stringify(out).slice(0, 300));
+  assert.equal((out as { result: Row }).result.urn, null);
+});
+
+test("F1: with the bridge down, a pack-county address search that finds nothing answers with a miss", async () => {
+  const out = await runRegistryTool(
+    freshPack(),
+    "registry_search_address",
+    { query: "999 Nowhere Rd", state: "TX", county_fips: "997" },
+    downBackend(),
+  );
+  assert.ok(out.ok, JSON.stringify(out).slice(0, 300));
+  assert.deepEqual((out as { result: Row }).result.results, []);
+});
+
+test("F1: a record-served county is still RegistryUnavailable when the bridge is down", async () => {
+  const out = await runRegistryTool(
+    freshPack(),
+    "registry_resolve_parcel",
+    { state_fips: "48", county_fips: "995", apn: "1000001" },
+    downBackend(),
+  );
+  assert.ok(!out.ok);
+  assert.equal(
+    (out as { error: { error: string } }).error.error,
+    "RegistryUnavailable",
+  );
+});
+
+test("F2: address search drops a card whose source is not cleared in the answer's rights, and accepts an answer without a rights block", async () => {
+  const base = backend();
+  const clean = (await base.bridge.call("search_address", {
+    state_fips: "48",
+    county_fips: "995",
+    q: "2 ALPHA",
+    limit: 10,
+  })) as Row;
+  assert.ok(Array.isArray(clean.rights), "the fake carries a rights block");
+  const cards = clean.results as Row[];
+  assert.ok(cards.length > 0);
+  const serve = (ans: Row): RecordBackend => ({
+    counties: new Set([COUNTY]),
+    bridge: {
+      call: (op, args) =>
+        op === "search_address"
+          ? Promise.resolve(ans)
+          : base.bridge.call(op, args),
+    },
+  });
+  const search = async (ans: Row) =>
+    (
+      await ok(serve(ans), "registry_search_address", {
+        query: "2 ALPHA",
+        state: "TX",
+        county_fips: "995",
+      })
+    ).results as Row[];
+  assert.equal((await search(clean)).length, cards.length);
+  assert.equal(
+    (await search({ ...clean, rights: undefined })).length,
+    cards.length,
+    "no rights block: accepted as before",
+  );
+  const uncleared = {
+    ...clean,
+    rights: (clean.rights as Row[]).map((e) => ({ ...e, ai_use: "withheld" })),
+  };
+  assert.equal((await search(uncleared)).length, 0, "source not cleared");
+  const other = {
+    ...clean,
+    rights: (clean.rights as Row[]).map((e) => ({ ...e, source: "other" })),
+  };
+  assert.equal((await search(other)).length, 0, "source not listed");
+});
+
+test("bridge field names: an input error from the bridge names the field the caller sent (q becomes query or address)", async () => {
+  const refusing: RecordBackend = {
+    counties: new Set([COUNTY]),
+    bridge: {
+      call: () =>
+        Promise.reject(
+          new BridgeInputError("q", "q: give at most 200 characters"),
+        ),
+    },
+  };
+  for (const key of ["query", "address"]) {
+    const out = await runRegistryTool(
+      freshPack(),
+      "registry_search_address",
+      { [key]: "1 ALPHA PLAZA", state: "TX", county_fips: "995" },
+      refusing,
+    );
+    assert.ok(!out.ok);
+    const e = (out as { error: { message: string; issues: Row[] } }).error;
+    assert.equal(e.issues[0]!.path, key);
+    assert.ok(
+      !/\bq\b/.test(e.message + String(e.issues[0]!.message)),
+      e.message,
+    );
+    assert.match(String(e.issues[0]!.message), new RegExp(`^${key}: `));
+  }
 });

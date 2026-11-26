@@ -54,3 +54,21 @@ test("an error that is not about input is left as it was", () => {
   assert.equal(errOf(o).error, "UnknownTool");
   assert.equal(errOf(o).fix, undefined);
 });
+
+test("F7: a long or secret-looking unknown field name is cut to 64 characters in the message and the fix", async () => {
+  const big = "Q".repeat(200000);
+  const secret = "sk_live_" + "Z".repeat(100);
+  for (const key of [big, secret]) {
+    const e = errOf(
+      await runToolAsync("calc_npv", {
+        cash_flows: [-100, 10],
+        rate: 0.1,
+        [key]: 1,
+      }),
+    );
+    assert.ok((e.fix ?? "").length < 600, `fix is ${e.fix?.length} long`);
+    assert.ok(e.message.length < 600, `message is ${e.message.length} long`);
+    assert.ok(!(e.fix ?? "").includes(key.slice(0, 65)));
+    assert.ok(!e.message.includes(key.slice(0, 65)));
+  }
+});

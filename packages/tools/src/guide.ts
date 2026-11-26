@@ -113,7 +113,7 @@ const PACKAGE = {
 const STATUS_LINK =
   "https://factlot.com/record/#/r/3f2b8c1e-5d4a-4b7e-9c1a-2e6f0a8d7b31/AbC123xyz";
 const PARCEL = "fl:parcel:us-48201:0011440000001";
-const URN_NEVER = "never guesses a parcel from a partial match";
+const URN_NEVER = "guesses a parcel from a partial match";
 
 export const TOOL_GUIDE: Record<string, ToolGuide> = {
   calc_rent_schedule: {
@@ -697,7 +697,7 @@ export const TOOL_GUIDE: Record<string, ToolGuide> = {
       as_of: "2026-06-01",
     },
     never:
-      "makes an estoppel: the tenant's signature does, and a statement the lease does not support is left out, not guessed",
+      "signs for the tenant: it prepares the statements and the tenant's answer page, and a statement the lease does not support is left out, not guessed",
   },
   rent_roll_certify: {
     cost: "summary",
@@ -782,7 +782,7 @@ export const TOOL_GUIDE: Record<string, ToolGuide> = {
     costNote:
       "(value history, recorded sales and as_of beyond the current record need a Pro or Team key)",
     example: { urn: PARCEL },
-    never: `${URN_NEVER}, and never looks up the owners of other parcels for you`,
+    never: `${URN_NEVER}, or looks up the owners of other parcels for you`,
   },
   registry_resolve_parcel: {
     cost: "lookup",
@@ -815,6 +815,7 @@ export const TOOL_GUIDE: Record<string, ToolGuide> = {
   },
   registry_recorded_facts: {
     cost: "pro",
+    costNote: "(for a paying key it also counts as one registry lookup)",
     example: { urn: PARCEL },
     never:
       "reads deeds for you: it returns the recorded facts the registry holds, each with its source",

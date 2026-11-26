@@ -172,12 +172,26 @@ async function coverageOf(
 ): Promise<RegistryCoverage> {
   const m = await pack.manifest();
   if (!rb) return m.coverage;
-  return mergedCoverage(
-    m.coverage,
-    recordCoveragePart(await recordCoverageAnswer(rb), rb.counties),
-    rb.counties,
-  );
+  try {
+    return mergedCoverage(
+      m.coverage,
+      recordCoveragePart(await recordCoverageAnswer(rb), rb.counties),
+      rb.counties,
+    );
+  } catch (err) {
+    if (!(err instanceof BridgeUnavailable)) throw err;
+    // The record did not answer: the pack's counties stay answerable; the record-served ones are left out (the
+    // registry_coverage answer names them as temporarily unavailable).
+    return mergedCoverage(m.coverage, EMPTY_COVERAGE, rb.counties);
+  }
 }
+
+const EMPTY_COVERAGE: RegistryCoverage = {
+  counties: [],
+  entity_registries: [],
+  crosswalk_systems: [],
+  totals: { parcels: 0, entities: 0, buildings: 0, counties: 0, states: [] },
+};
 
 async function run(
   pack: Pack,
@@ -305,13 +319,32 @@ async function run(
           : m.coverage_result;
       if (!rb) return packResult;
       // The record-served counties from api.registry_coverage, never from a hand-written list.
-      return mergedCoverageResult(
+      let recordPart: RegistryCoverage;
+      let unavailable: string[] | undefined;
+      try {
+        recordPart = recordCoveragePart(
+          await recordCoverageAnswer(rb),
+          rb.counties,
+        );
+      } catch (err) {
+        if (!(err instanceof BridgeUnavailable)) throw err;
+        recordPart = EMPTY_COVERAGE;
+        unavailable = [...rb.counties].sort().map((c) => `us-${c}`);
+      }
+      const merged = mergedCoverageResult(
         packResult as Record<string, unknown>,
         await covAll(),
-        recordCoveragePart(await recordCoverageAnswer(rb), rb.counties),
+        recordPart,
         m.versions,
         i.fields === true && m.coverage_result_fields !== undefined,
       );
+      return unavailable
+        ? {
+            ...merged,
+            temporarily_unavailable: unavailable,
+            note: "The record source did not answer: the counties listed in temporarily_unavailable are not shown and cannot be looked up right now; every other county is answered from the pack.",
+          }
+        : merged;
     }
     case "registry_tx_equity_candidates":
       return txEquity(pack, i, rb);
@@ -492,7 +525,7 @@ async function txEquity(
 }
 
 /** A tool error as runTool reports it, or undefined for an error that is not a tool outcome. */
-function toolError(err: unknown): ToolError | undefined {
+function toolError(err: unknown, input?: Input): ToolError | undefined {
   if (err instanceof FactLotIdError)
     return { error: "FactLotIdError", message: err.message, issues: [] };
   if (err instanceof InputIssue)
@@ -507,12 +540,24 @@ function toolError(err: unknown): ToolError | undefined {
   if (err instanceof Unavailable)
     return { error: "RegistryUnavailable", message: err.message, issues: [] };
   // The record bridge: a refused input names its field (an input error, never metered); no answer is unavailable.
-  if (err instanceof BridgeInputError)
+  if (err instanceof BridgeInputError) {
+    // The bridge names its own field (`q`); the caller sent `query` or `address`: say the field they sent.
+    const sent =
+      err.field === "q" && input
+        ? typeof input.query === "string"
+          ? "query"
+          : "address"
+        : err.field;
+    const message =
+      sent === err.field
+        ? err.message
+        : err.message.replace(new RegExp(`^${err.field}\\b`), sent);
     return {
       error: "InputError",
-      message: `invalid input: ${err.message}`,
-      issues: [{ path: err.field, message: err.message }],
+      message: `invalid input: ${message}`,
+      issues: [{ path: sent, message }],
     };
+  }
   if (err instanceof BridgeUnavailable)
     return {
       error: "RegistryUnavailable",
@@ -554,7 +599,7 @@ async function txEquityBatch(
     try {
       answer = (await txEquity(pack, { ...subject, ...params }, rb)) as Input;
     } catch (err) {
-      const error = toolError(err);
+      const error = toolError(err, { ...subject, ...params });
       // No registry is no answer for any subject: the whole call fails, as the single tool does.
       if (!error || error.error === "RegistryUnavailable") throw err;
       results.push({ id, error });
@@ -601,7 +646,7 @@ export async function runRegistryTool(
   try {
     return { ok: true, result: await run(pack, tool, i, record) };
   } catch (err) {
-    const error = toolError(err);
+    const error = toolError(err, i);
     if (error) return { ok: false, error };
     throw err;
   }
