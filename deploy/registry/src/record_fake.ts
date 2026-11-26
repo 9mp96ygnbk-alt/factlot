@@ -116,15 +116,9 @@ export function fakeBridge(
             0,
             Number(args.limit ?? 10),
           );
-          // The record's address search carries a rights block: the rights of each source the cards name.
-          const slugs = new Set((out.results as Row[]).map((r) => r.source));
-          const known = new Map<string, Row>();
-          for (const g of Object.values(cap.get))
-            for (const e of (g.current.rights ?? []) as Row[])
-              if (slugs.has(e.source) && !known.has(String(e.source)))
-                known.set(String(e.source), e);
-          if ((out.results as Row[]).length)
-            out.rights = clone([...known.values()]);
+          // The record's address search carries a rights block (the captured one: the rights of each source its
+          // cards name; an empty list when nothing is found).
+          if (!hit) out.rights = [];
           return Promise.resolve(out);
         }
         case "equity_subject":

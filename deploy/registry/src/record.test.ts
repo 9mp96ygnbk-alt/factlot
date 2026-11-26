@@ -646,7 +646,7 @@ test("F1: a record-served county is still RegistryUnavailable when the bridge is
   );
 });
 
-test("F2: address search drops a card whose source is not cleared in the answer's rights, and accepts an answer without a rights block", async () => {
+test("F2: address search drops a card whose source is not cleared in the answer's rights, and an answer without a rights block serves none (G3)", async () => {
   const base = backend();
   const clean = (await base.bridge.call("search_address", {
     state_fips: "48",
@@ -677,8 +677,8 @@ test("F2: address search drops a card whose source is not cleared in the answer'
   assert.equal((await search(clean)).length, cards.length);
   assert.equal(
     (await search({ ...clean, rights: undefined })).length,
-    cards.length,
-    "no rights block: accepted as before",
+    0,
+    "no rights block: an empty rights list (G3, review 2)",
   );
   const uncleared = {
     ...clean,
@@ -717,5 +717,123 @@ test("bridge field names: an input error from the bridge names the field the cal
       e.message,
     );
     assert.match(String(e.issues[0]!.message), new RegExp(`^${key}: `));
+  }
+});
+
+// G3: an answer of the record's with no rights block (or a malformed one) is an empty rights list: nothing it holds is
+// served, on every record-backed tool.
+const NO_RIGHTS: [string, (a: Row) => Row][] = [
+  ["no rights block", ({ rights: _r, ...rest }) => rest],
+  ["rights null", (a) => ({ ...a, rights: null })],
+  ["rights an object", (a) => ({ ...a, rights: { source: "zz-eq-ai" } })],
+  ["rights a string", (a) => ({ ...a, rights: "zz-eq-ai" })],
+];
+/** The fake bridge with one operation's answer edited. */
+function editing(op: string, edit: (a: Row) => Row): RecordBackend {
+  const base = backend();
+  return {
+    counties: new Set([COUNTY]),
+    bridge: {
+      call: async (o, args) => {
+        const a = (await base.bridge.call(o, args)) as Row;
+        return o === op ? edit(a) : a;
+      },
+    },
+  };
+}
+const SUBJECT = "fl:parcel:us-48995:1000001";
+
+test("G3 registry_search_address: an answer without a rights block serves no card", async () => {
+  for (const [label, edit] of NO_RIGHTS) {
+    const r = await ok(
+      editing("search_address", edit),
+      "registry_search_address",
+      {
+        query: "2 ALPHA",
+        state: "TX",
+        county_fips: "995",
+      },
+    );
+    assert.equal((r.results as Row[]).length, 0, label);
+  }
+  // The same search with the record's rights block finds its cards.
+  const r = await ok(backend(), "registry_search_address", {
+    query: "2 ALPHA",
+    state: "TX",
+    county_fips: "995",
+  });
+  assert.ok((r.results as Row[]).length > 0);
+});
+
+test("G3 registry_get, registry_resolve_parcel and registry_recorded_facts: a get answer without a rights block serves nothing", async () => {
+  for (const [label, edit] of NO_RIGHTS) {
+    const rb = editing("get", edit);
+    const got = await runRegistryTool(
+      freshPack(),
+      "registry_get",
+      { urn: SUBJECT },
+      rb,
+    );
+    assert.equal(!got.ok && got.error.error, "NotFound", label);
+    const res = await ok(rb, "registry_resolve_parcel", {
+      state_fips: "48",
+      county_fips: "995",
+      apn: "1000001",
+    });
+    assert.equal(res.urn, null, label);
+    const rec = await runRegistryTool(
+      freshPack(),
+      "registry_recorded_facts",
+      { urn: SUBJECT },
+      rb,
+    );
+    assert.equal(!rec.ok && rec.error.error, "NotFound", label);
+  }
+});
+
+test("G3 registry_tx_equity_candidates (and its batch): a subject answer without a rights block serves nothing", async () => {
+  for (const [label, edit] of NO_RIGHTS) {
+    const rb = editing("equity_subject", edit);
+    const one = await runRegistryTool(
+      freshPack(),
+      "registry_tx_equity_candidates",
+      { urn: SUBJECT, ...DEFAULTS },
+      rb,
+    );
+    assert.equal(!one.ok && one.error.error, "NotFound", label);
+    const batch = await ok(rb, "registry_tx_equity_candidates_batch", {
+      subjects: [{ id: "a", urn: SUBJECT }],
+      ...DEFAULTS,
+    });
+    assert.equal(
+      ((batch.results as Row[])[0]!.error as Row).error,
+      "NotFound",
+      label,
+    );
+  }
+});
+
+test("G3 registry_tx_equity_candidates (and its batch): a pool answer without a rights block gives no candidate", async () => {
+  const full = await ok(backend(), "registry_tx_equity_candidates", {
+    urn: SUBJECT,
+    ...DEFAULTS,
+  });
+  assert.ok(
+    (full.candidates as Row[]).length > 0,
+    "the record's pool gives candidates",
+  );
+  for (const [label, edit] of NO_RIGHTS) {
+    const rb = editing("equity_pool", edit);
+    const one = await ok(rb, "registry_tx_equity_candidates", {
+      urn: SUBJECT,
+      ...DEFAULTS,
+    });
+    assert.deepEqual(one.candidates, [], label);
+    assert.ok(!JSON.stringify(one.candidates).includes("1000002"), label);
+    const batch = await ok(rb, "registry_tx_equity_candidates_batch", {
+      subjects: [{ id: "a", urn: SUBJECT }],
+      ...DEFAULTS,
+    });
+    assert.deepEqual((batch.results as Row[])[0]!.candidates, [], label);
   }
 });

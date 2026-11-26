@@ -253,16 +253,36 @@ export function factRights(r: RecordRights): FactRights | null {
   return out;
 }
 
-/** The cleared sources of an answer, by slug (a source not listed, or not cleared, is absent). */
+/**
+ * The cleared sources of an answer, by slug (a source not listed, or not cleared, is absent). An answer without a
+ * rights block, or with one that is not a list, is an empty list: nothing it holds is served.
+ */
 function clearedRights(
   answer: Row,
 ): Map<string, { rights: FactRights; entry: RecordRights }> {
   const out = new Map<string, { rights: FactRights; entry: RecordRights }>();
-  for (const e of (answer.rights ?? []) as RecordRights[]) {
-    const rights = factRights(e);
-    if (rights) out.set(e.source, { rights, entry: e });
+  const list = Array.isArray(answer?.rights)
+    ? (answer.rights as unknown[])
+    : [];
+  for (const e of list) {
+    if (!e || typeof e !== "object" || Array.isArray(e)) continue;
+    const entry = e as RecordRights;
+    if (typeof entry.source !== "string") continue;
+    const rights = factRights(entry);
+    if (rights) out.set(entry.source, { rights, entry });
   }
   return out;
+}
+
+/** A view of `docs` that cites only the sources in `allowed` (the rights of one answer), for the rows of that answer. */
+function limitedTo(
+  docs: Docs,
+  allowed: ReadonlyMap<string, unknown>,
+): Pick<Docs, "of"> {
+  return {
+    of: (p, asOf) =>
+      p && allowed.has(p.source) ? docs.of(p, asOf) : undefined,
+  };
 }
 
 // --- proof and documents -------------------------------------------------------------------------------------------
@@ -756,11 +776,11 @@ export async function recordSearchAddress(
     limit: Math.min(limit, 50),
   })) as Row;
   const out: Row[] = [];
-  // Narrow only: when the answer carries a rights block, a card whose source is not cleared in it is dropped. An
-  // answer without the block (an older record) is accepted as before.
-  const cleared = Array.isArray(ans.rights) ? clearedRights(ans) : null;
+  // Narrow only: a card whose source is not cleared in the answer's rights is dropped, and an answer without a
+  // rights block clears nothing.
+  const cleared = clearedRights(ans);
   for (const c of (ans.results ?? []) as RecordCard[]) {
-    if (cleared && !cleared.has(c.source)) continue;
+    if (!cleared.has(c.source)) continue;
     let urn: string;
     try {
       urn = urnOf(c.state_fips, c.county_fips, c.apn);
@@ -960,7 +980,7 @@ function equityRowOf(
   countyFips: string,
   apn: string | null,
   y: YearFacts,
-  docs: Docs,
+  docs: Pick<Docs, "of">,
   addressParts: {
     address: string | null;
     city: string | null;
@@ -1062,7 +1082,11 @@ export async function recordTxEquity(
     record_id: card.record_id,
   })) as Row;
   if (subj.found !== true) return null;
-  const cleared = clearedRights(subj);
+  // The subject's year rows are served only under the equity_subject answer's own rights, and nothing is served
+  // when that answer does not clear the parcel's own source (or carries no rights block).
+  const subjCleared = clearedRights(subj);
+  if (!subjCleared.has(String(card.source))) return null;
+  const cleared = new Map(subjCleared);
   for (const [k, v] of clearedRights(rec)) cleared.set(k, v);
   const docs = new Docs(cleared);
   const years = (subj.years ?? []) as YearFacts[];
@@ -1073,7 +1097,7 @@ export async function recordTxEquity(
       (t) => (numberOf(y.values[t]?.total) ?? 0) > 0,
     );
     for (const slug of y.sources)
-      if (cleared.has(slug))
+      if (subjCleared.has(slug))
         rollYears.set(rollSourceId(slug, y.tax_year), [y.tax_year, valued]);
   }
   const { yearUsed, available, warnings } = equityYearUsed(
@@ -1101,7 +1125,7 @@ export async function recordTxEquity(
     card.county_fips,
     card.apn,
     yearFacts,
-    docs,
+    limitedTo(docs, subjCleared),
     parts,
   )!;
   if (yearUsed === null) shaped.row.tax_year = null;
@@ -1128,7 +1152,10 @@ export async function recordTxEquity(
       throw new PoolTooLarge(
         "the record holds more candidate parcels in the area band than one answer reads; narrow area_band",
       );
-    for (const [k, v] of clearedRights(pool)) cleared.set(k, v);
+    // A candidate row is served only under the pool answer's own rights (none without a rights block).
+    const poolCleared = clearedRights(pool);
+    for (const [k, v] of poolCleared) cleared.set(k, v);
+    const poolDocs = limitedTo(docs, poolCleared);
     const cands: EquityCandidate[] = [];
     for (const r of (pool.rows ?? []) as Row[]) {
       let candUrn: string;
@@ -1149,7 +1176,7 @@ export async function recordTxEquity(
         String(r.county_fips),
         String(r.apn),
         y,
-        docs,
+        poolDocs,
         {
           address: (r.address as string | null) ?? null,
           city: (r.city as string | null) ?? null,
