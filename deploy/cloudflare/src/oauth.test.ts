@@ -2580,7 +2580,10 @@ describe("tools/list on the hosted /mcp (the real inner server)", () => {
 });
 
 describe("acting_for over OAuth: only the marked key's own grant carries its mark", () => {
-  const MARK = { organisation: "Invented Agency LLC", role: "authorized_agent" };
+  const MARK = {
+    organisation: "Invented Agency LLC",
+    role: "authorized_agent",
+  };
   /** What a tool sees as the caller's acting_for, for one tools/call through the connection. */
   const seen = async (e: Env, bearer: string) => {
     const marks: unknown[] = [];

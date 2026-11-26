@@ -1145,6 +1145,23 @@ test("acting_for: a mark the record would refuse (an email address, one characte
     assert.equal(cleanActingFor(bad), undefined, JSON.stringify(bad));
 });
 
+test("acting_for: control, format, line and paragraph separator characters (Cc, Cf, Zl, Zp) are not a mark", () => {
+  for (const ch of [
+    "\u0085",
+    "\u009b",
+    "\u200b",
+    "\u202e",
+    "\u2028",
+    "\u2029",
+    "\ufeff",
+  ])
+    assert.equal(
+      cleanActingFor({ organisation: `Agent${ch}Co`, role: "broker" }),
+      undefined,
+      `U+${ch.charCodeAt(0).toString(16)}`,
+    );
+});
+
 const pubFact = (section?: string): Json => ({
   id: "pub1",
   predicate: "parcel.market_value",

@@ -87,9 +87,8 @@ export function cleanActingFor(v: unknown): ActingFor | undefined {
     organisation.length >= 2 &&
     organisation.length <= 120 &&
     !organisation.includes("@") &&
-    ![...organisation].some(
-      (ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127,
-    ) &&
+    // No control, format (bidi overrides, zero-width), line or paragraph separator characters.
+    !/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(organisation) &&
     typeof role === "string" &&
     ACTING_ROLE.test(role)
     ? { organisation, role }
