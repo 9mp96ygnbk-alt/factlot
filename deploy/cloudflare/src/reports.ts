@@ -378,11 +378,13 @@ async function refundReport(
   subject: string,
   quota: QuotaState,
   units = 1,
-): Promise<void> {
+): Promise<boolean> {
   try {
     await env.METER.refund(subject, "month", units, quota.resets_at, "reports");
+    return true;
   } catch {
     console.error(JSON.stringify({ msg: "reports: refund failed" }));
+    return false;
   }
 }
 
@@ -1050,11 +1052,15 @@ async function buildBatch(
   }
   const quota = charged.quota;
   let refunded = 0;
-  const giveBack = async (units: number) => {
-    refunded += units;
-    await refundReport(env, subject, quota, units);
+  // Units the meter kept because giving them back failed: the answer says so, and says billed.
+  let kept = 0;
+  const giveBack = async (units: number): Promise<boolean> => {
+    const back = await refundReport(env, subject, quota, units);
     if (alsoSubject !== undefined)
       await refundReport(env, alsoSubject, quota, units);
+    if (back) refunded += units;
+    else kept += units;
+    return back;
   };
 
   const built = new Map<number, Record<string, unknown>>();
@@ -1103,19 +1109,26 @@ async function buildBatch(
         generated_at: file.generated_at,
       });
     } catch (err) {
-      // Not built or not stored: this packet is given back and says why.
-      await giveBack(units);
+      // Not built or not stored: this packet is given back and says why (and, when giving it back failed, that
+      // the month still counts it).
+      const back = await giveBack(units);
       built.set(i.index, {
         status: "not_built",
-        counted: false,
+        counted: !back,
+        ...(back
+          ? {}
+          : {
+              note: `Giving this packet back to the month failed, so the month still counts its ${units} report${units === 1 ? "" : "s"}; email ${CONTACT} to have ${units === 1 ? "it" : "them"} given back.`,
+            }),
         error:
           err instanceof ReportInputError
             ? itemError(err)
             : {
                 status: 500,
                 error: "ReportFailed",
-                message:
-                  "FactLot could not build or store this packet (a fault on our side, not in the request). It was not counted.",
+                message: back
+                  ? "FactLot could not build or store this packet (a fault on our side, not in the request). It was not counted."
+                  : "FactLot could not build or store this packet (a fault on our side, not in the request).",
                 issues: [],
                 next: `retry this property alone; if it fails again, email ${CONTACT}`,
               },
@@ -1127,7 +1140,8 @@ async function buildBatch(
     batch: true,
     status: counted > 0 ? 201 : 200,
     body: {
-      billed: counted > 0,
+      billed: counted > 0 || kept > 0,
+      ...(kept > 0 ? { units_kept_after_failed_refund: kept } : {}),
       kind: env_.kind,
       format: env_.format,
       properties: items.length,

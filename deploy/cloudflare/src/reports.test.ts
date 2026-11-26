@@ -2080,6 +2080,42 @@ describe("batch Texas protest packets: report_create with properties", () => {
     assert.equal((out.body.reports as { used: number }).used, 2);
   });
 
+  it("G6: every store fails and the refund fails too: the answer says billed and the units the month kept", async () => {
+    const t = env();
+    (t.kv as unknown as { put: unknown }).put = async (k: unknown) => {
+      if (String(k).startsWith("report:")) throw new Error("store down");
+    };
+    const refund = t.e.METER.refund.bind(t.e.METER);
+    (t.e.METER as unknown as { refund: unknown }).refund = async () => {
+      throw new Error("meter down");
+    };
+    const out = await runReport(t.e, caller("sub:g6"), batch(3), opts);
+    (t.e.METER as unknown as { refund: unknown }).refund = refund;
+    assert.ok(out.ok);
+    assert.equal(out.body.built, 0);
+    assert.equal(await used(t, "sub:g6"), 3, "the meter kept every unit");
+    assert.equal(out.body.billed, true, "the answer says what the meter kept");
+    assert.equal(out.body.units_kept_after_failed_refund, 3);
+    assert.equal((out.body.reports as { used: number }).used, 3);
+    for (const i of items(out)) {
+      assert.equal(i.status, "not_built");
+      assert.equal(i.counted, true);
+      assert.doesNotMatch(JSON.stringify(i), /It was not counted/);
+    }
+  });
+
+  it("G6: a packet that is not stored and whose refund works is not billed", async () => {
+    const t = env();
+    (t.kv as unknown as { put: unknown }).put = async (k: unknown) => {
+      if (String(k).startsWith("report:")) throw new Error("store down");
+    };
+    const out = await runReport(t.e, caller("sub:g6b"), batch(2), opts);
+    assert.ok(out.ok);
+    assert.equal(out.body.billed, false);
+    assert.equal(out.body.units_kept_after_failed_refund, undefined);
+    assert.equal(await used(t, "sub:g6b"), 0);
+  });
+
   it("every property with an input error: 200, nothing built, nothing counted, even in a used-up month", async () => {
     const t = env();
     await burn(t, "sub:b5", 50);
