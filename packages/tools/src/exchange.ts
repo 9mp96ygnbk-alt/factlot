@@ -876,7 +876,9 @@ export async function sendFactPackage(
   // Who the key acts for: the record stores it with a real package and returns it; the host also keeps it beside
   // the package, so fact_package_status can show it.
   const markByRecord = cleanActingFor(sent.acting_for);
+  const markForwarded = forward && !!actingFor;
   const actingByRecord =
+    markForwarded &&
     !!actingFor &&
     !!markByRecord &&
     markByRecord.organisation === actingFor.organisation &&
@@ -890,6 +892,10 @@ export async function sendFactPackage(
       actingRecorded = false;
     }
   }
+  // Why the record did not store the mark: it was not sent to it, or it was sent and not returned.
+  const notStoredByRecord = markForwarded
+    ? "The mark was sent with the package, but the FactLot record did not return it, so it did not store it,"
+    : "The mark was not sent to the FactLot record (it takes the mark only from a call made with a full account key through the record's application token),";
   const reliances = (sent.reliances_recorded as Json[]) ?? [];
   const sandbox = sent.sandbox === true;
   const reason = !appToken()
@@ -939,8 +945,8 @@ export async function sendFactPackage(
             note: actingByRecord
               ? `The FactLot record stored with this package that it was sent by an agent acting for ${actingFor.organisation} (${actingFor.role}), as marked on the key. fact_package_status shows it.`
               : actingRecorded
-                ? `The key is marked as acting for ${actingFor.organisation} (${actingFor.role}). The FactLot record did not store it (it keeps the mark only with a package sent for real), so only this FactLot service's own note shows it in fact_package_status.`
-                : `The key is marked as acting for ${actingFor.organisation} (${actingFor.role}), but neither the FactLot record nor this service stored it with the package; fact_package_status will not show it.`,
+                ? `The key is marked as acting for ${actingFor.organisation} (${actingFor.role}). ${notStoredByRecord} so only this FactLot service's own note shows it in fact_package_status.`
+                : `The key is marked as acting for ${actingFor.organisation} (${actingFor.role}). ${notStoredByRecord} and this service did not store it either, so fact_package_status will not show it.`,
           },
         }
       : {}),

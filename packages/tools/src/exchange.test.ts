@@ -1319,3 +1319,43 @@ test("citationProblem: the shared vectors (spec/vectors/fact_sheet_citation.json
     assert.equal(problem === undefined, c.accepted, `${c.name}: ${problem}`);
   }
 });
+
+test("acting_for: recorded_by_record is true only when the mark was forwarded; the note gives the reason it was not stored", async () => {
+  const { pkg, ids } = makePackage();
+  // (a) A test send (no account): the mark is not forwarded; a record answer that carries one anyway is not "recorded".
+  const echoed = fakeExchange(() => {
+    const r = sentOk(true)();
+    (r.json.result as Json).acting_for = AGENT;
+    return r;
+  });
+  configureExchange({ fetch: echoed.f, token: "cre_app" });
+  const a = await runWithExchangeCaller({ actingFor: AGENT }, () =>
+    runToolAsync("fact_package_send", baseInput(pkg, ids)),
+  );
+  assert.ok(a.ok);
+  assert.ok(!("acting_for" in echoed.seen[0]!.body));
+  const af = (a.result as Json).acting_for as Json;
+  assert.equal(af.recorded_by_record, false);
+  assert.equal(af.recorded, false);
+  assert.match(af.note as string, /not sent to the FactLot record/);
+  // (b) A real send where the record drops the mark: the reason is the record's answer, not "a package sent for real".
+  const dropped = fakeExchange(() => {
+    const r = sentOk(false)();
+    (r.json.result as Json).acting_for = null;
+    return r;
+  });
+  configureExchange({ fetch: dropped.f, token: "cre_app" });
+  const b = await runWithExchangeCaller(
+    { accountId: "acct_x", actingFor: AGENT },
+    () => runToolAsync("fact_package_send", baseInput(pkg, ids)),
+  );
+  assert.ok(b.ok);
+  assert.deepEqual(dropped.seen[0]!.body.acting_for, AGENT);
+  const bf = (b.result as Json).acting_for as Json;
+  assert.equal(bf.recorded_by_record, false);
+  assert.match(
+    bf.note as string,
+    /sent with the package, but the FactLot record did not return it/,
+  );
+  assert.doesNotMatch(bf.note as string, /only with a package sent for real/);
+});
