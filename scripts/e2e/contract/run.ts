@@ -22,7 +22,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { DB_NAME, asOwner, ownerSql, viaSu } from "./db.ts";
+import { HELD_CAPTURE_SHA256 } from "../stakeholders/fixtures.ts";
+import { DB_NAME, asOwner, ownerSql, seedHeldCapture, viaSu } from "./db.ts";
 import { exchangeJobsVerdict } from "./exchange_jobs.ts";
 
 const root = fileURLToPath(new URL("../../..", import.meta.url));
@@ -144,6 +145,9 @@ ownerSql(
     `insert into ops.agent (name, kind, token_sha256) values ('contract registry ${rand(3)}', 'factlot_registry', sha256(convert_to('${secrets.bridgeToken}', 'UTF8')));`,
   ].join("\n"),
 );
+// The one capture the record holds for the fact sheet cases (an ops.capture row and a landed row 7 of a load of it,
+// state 99, invented values); the broker job and the exchange contract cite it, and cite another the record does not hold.
+seedHeldCapture(db, HELD_CAPTURE_SHA256);
 
 async function freePort(): Promise<number> {
   return await new Promise((ok) => {

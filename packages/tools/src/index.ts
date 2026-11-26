@@ -20,6 +20,9 @@ export {
   type ActingFor,
   cleanActingFor,
   EXCHANGE_URL,
+  relyOnFactSheet,
+  relyRequestBody,
+  notCheckedItemKeys,
   EXCHANGE_SITE_URL,
   type ExchangeConfig,
 } from "./exchange.ts";

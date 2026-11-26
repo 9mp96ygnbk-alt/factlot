@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 // Invented fixtures for every job: fictional organisations, no real person, no real address.
 // Quillon Tower, Marrow Street Holdings LLC and Tarn Analytics Inc do not exist.
 
@@ -6,6 +8,19 @@ export const TENANT = "Tarn Analytics Inc";
 export const LENDER = "Northgate Fictional Credit Corp";
 export const BUYER = "Ashgrove Fictional Capital LP";
 export const BROKER = "Ferrule Fictional Advisory LLC";
+/**
+ * Two invented public-record captures (SHA-256 of an invented label; no real file). The one the record "holds" has an
+ * ops.capture row and a landed row 7 of a load of it (state 99): the contract runner seeds it in the scratch record and
+ * the fake exchange is told it holds it. The other is held by nobody, so an item citing it comes back not checked.
+ */
+export const HELD_CAPTURE_SHA256 = createHash("sha256")
+  .update("factlot fixture capture the record holds (invented)")
+  .digest("hex");
+export const UNHELD_CAPTURE_SHA256 = createHash("sha256")
+  .update("factlot fixture capture nobody holds (invented)")
+  .digest("hex");
+export const CAPTURE_ROW = "row 7";
+
 export const LEASE_URN = "fl:lease:01jbx3k8q2v7m9c4t6w8y0a2b4";
 
 /** The lease of Suite 300 (three pages). Every term the jobs read is written out in these words. */

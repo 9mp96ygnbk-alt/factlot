@@ -362,8 +362,10 @@ def send_fact_package(args: dict[str, Any]) -> dict[str, Any]:
     att = sent.get("attestation") if isinstance(sent.get("attestation"), dict) else None
     att_note = (f" {'ATTESTED' if att.get('status') == 'attested' else 'NOT ATTESTED'}: {att.get('line')}" if att else "")
     # Per-item proof labels, where the record's answer carries them: passed through, never softened.
+    sent_checks = proof_from_record_checks(sent.get("record_checks"))
     items_proof = [{"key": it.get("key"), **p} for it in (sent.get("items") if isinstance(sent.get("items"), list) else [])
-                   if isinstance(it, dict) and (p := proof_of(it))]
+                   if isinstance(it, dict) and (p := proof_with_checks(it, sent_checks))]
+    items_proof += [{"key": k, **p} for k, p in sent_checks.items() if not any(x["key"] == k for x in items_proof)]
     sent_note = _proof_note(sum(1 for x in items_proof if x["proof_status"] != "proven_by_record"))
     relier_tokens = sent.get("relier_tokens") if isinstance(sent.get("relier_tokens"), list) else []
     return {
@@ -408,7 +410,8 @@ _PROOF_LABELS = {
                 "read it as not checked against the record"),
 }
 # The names the record may use for an item's proof label (exchange.ts PROOF_FIELDS), read on the item, else on its facts.
-_PROOF_FIELDS = ("proof_status", "proof", "checked_against_record")
+# The record's own field is record_check (with record_check_label and record_check_note); the others are older fallbacks.
+_PROOF_FIELDS = ("record_check", "proof_status", "proof", "checked_against_record")
 _NOT_WORDS = re.compile(r"\b(not|no|never|without|unchecked|unproven|unverified|false|missing|absent|none|failed)\b")
 _PROVEN_WORDS = re.compile(r"\b(proven|proved|checked|verified|confirmed)\b|^(held|ok|yes|true)$")
 
@@ -434,9 +437,12 @@ def _classify_proof(v: Any, depth: int = 0) -> str | None:
     return "unknown"
 
 
-def _proof_text(v: Any) -> str | None:
+def _proof_text(v: Any, own: Any = None) -> str | None:
     # A bare code (not_checked) is not a label; only words with spaces, or an object's label, are the record's own.
-    if isinstance(v, str) and re.search(r"\s", v.strip()):
+    # record_check_label (own) is the record's label for record_check.
+    if isinstance(own, str) and own.strip() != "":
+        t: Any = own
+    elif isinstance(v, str) and re.search(r"\s", v.strip()):
         t: Any = v
     elif isinstance(v, dict):
         t = next((v[k] for k in ("label", "text", "description") if v.get(k) is not None), None)
@@ -450,18 +456,23 @@ def proof_of(item: dict[str, Any]) -> dict[str, str] | None:
     proof_label, or None when the record sent none (exchange.ts proofOf; shared vectors spec/vectors/proof_status.json).
     Where several names disagree, or one fact of the item is not checked, the item is not checked."""
     rank = {"proven": 0, "unknown": 1, "not": 2}
-    found: list[tuple[str, str | None]] = []
-    for k in _PROOF_FIELDS:
-        c = _classify_proof(item.get(k))
-        if c is not None:
-            found.append((c, _proof_text(item.get(k))))
+    found: list[tuple[str, str | None, str | None]] = []
+
+    def read(o: dict[str, Any]) -> None:
+        for k in _PROOF_FIELDS:
+            c = _classify_proof(o.get(k))
+            if c is None:
+                continue
+            rec = k == "record_check"
+            note = o.get("record_check_note") if rec else None
+            found.append((c, _proof_text(o.get(k), o.get("record_check_label") if rec else None),
+                          note.strip()[:300] if isinstance(note, str) and note.strip() != "" else None))
+
+    read(item)
     if not found and isinstance(item.get("facts"), list):
         for f in item["facts"]:
             if isinstance(f, dict):
-                for k in _PROOF_FIELDS:
-                    c = _classify_proof(f.get(k))
-                    if c is not None:
-                        found.append((c, _proof_text(f.get(k))))
+                read(f)
     if not found:
         return None
     worst = found[0]
@@ -473,7 +484,85 @@ def proof_of(item: dict[str, Any]) -> dict[str, str] | None:
     agrees = own is not None and (
         (status == "proven_by_record" and not _NOT_WORDS.search(own.lower()))
         or (status == "not_checked_against_record" and re.search(r"not checked|unchecked", own.lower()) is not None))
-    return {"proof_status": status, "proof_label": own if agrees and own else _PROOF_LABELS[status]}
+    out = {"proof_status": status, "proof_label": own if agrees and own else _PROOF_LABELS[status]}
+    note = worst[2]
+    if note is not None and status != "unknown" and (status == "proven_by_record") == (not _NOT_WORDS.search(note.lower())):
+        out["proof_note"] = note
+    return out
+
+
+def proof_from_record_checks(rc: Any) -> dict[str, dict[str, str]]:
+    """The per-item verdict in the record's record_checks ({proven_by_record: [keys], not_checked_against_record: [keys]}),
+    one label per item key; a key listed as not checked wins over one listed as proven (exchange.ts proofFromRecordChecks)."""
+    out: dict[str, dict[str, str]] = {}
+    if not isinstance(rc, dict):
+        return out
+    for field, status in (("proven_by_record", "proven_by_record"), ("not_checked_against_record", "not_checked_against_record")):
+        for k in rc.get(field) if isinstance(rc.get(field), list) else []:
+            if isinstance(k, str) and (out.get(k) or {}).get("proof_status") != "not_checked_against_record":
+                out[k] = {"proof_status": status, "proof_label": _PROOF_LABELS[status]}
+    return out
+
+
+def proof_with_checks(item: dict[str, Any], checks: dict[str, dict[str, str]]) -> dict[str, str] | None:
+    """An item's label from its own fields, made no better than the record's record_checks list says."""
+    own = proof_of(item)
+    listed = checks.get(str(item.get("key")))
+    if listed is None:
+        return own
+    if own is None:
+        return listed
+    if listed["proof_status"] == "not_checked_against_record" and own["proof_status"] != "not_checked_against_record":
+        return listed
+    return own
+
+
+def not_checked_item_keys(view: dict[str, Any], wanted: list[str] | None = None) -> list[str]:
+    """Keys of the items to be relied on that are not checked against the record, read from the page's answer (get or
+    status): per-item record_check (or the older names) and the record's record_checks. `wanted` limits it to those keys."""
+    checks = proof_from_record_checks(view.get("record_checks"))
+    out = []
+    for it in view.get("items") if isinstance(view.get("items"), list) else []:
+        if not isinstance(it, dict) or (wanted is not None and str(it.get("key")) not in wanted):
+            continue
+        p = proof_with_checks(it, checks)
+        if p and p["proof_status"] == "not_checked_against_record":
+            out.append(str(it.get("key")))
+    return out
+
+
+def rely_request_body(view: dict[str, Any], body: dict[str, Any], acknowledged: bool | None = None) -> dict[str, Any]:
+    """The request body for a reliance on a fact sheet, made from what the relying party has read. The acknowledgement is
+    the relying party's own decision and is never added silently: acknowledged_not_checked: true goes out only when
+    `acknowledged` is explicitly True and some item to be relied on is not checked. Otherwise, with items not checked,
+    this raises an input error naming them and what to do (exchange.ts relyRequestBody)."""
+    wanted = [str(x) for x in body["items"]] if isinstance(body.get("items"), list) else None
+    rest = {k: v for k, v in body.items() if k != "acknowledged_not_checked"}
+    keys = not_checked_item_keys(view, wanted)
+    if not keys:
+        return rest
+    one = len(keys) == 1
+    if acknowledged is not True:
+        raise DocInputError([{"path": "acknowledged_not_checked", "message": (
+            f"{'item' if one else 'items'} {', '.join(keys)} {'is' if one else 'are'} not checked against the record: the record does "
+            f"not hold the capture and row {'it cites' if one else 'they cite'}. Read {'it' if one else 'them'} and decide: pass "
+            f"acknowledged_not_checked: true to rely on {'it' if one else 'them'} anyway (the reliance is recorded but never counted), "
+            f"or leave {'it' if one else 'them'} out of items. Nothing was recorded.")}])
+    return {**rest, "acknowledged_not_checked": True}
+
+
+def rely_on_fact_sheet(inp: dict[str, Any]) -> dict[str, Any]:
+    """Record a relying party's reliance on a fact sheet's items: read the package (get) first to see which items are not
+    checked against the record, then rely, sending the acknowledgement only as rely_request_body allows."""
+    m = re.search(r"#/r/([0-9a-f-]{36})/([0-9a-zA-Z]+)/?$", str(inp.get("link", "")).strip())
+    if not m:
+        raise DocInputError([{"path": "link", "message": "not a package link from fact_package_send"}])
+    id_, token = m.group(1), m.group(2)
+    view = _call({"action": "get", "id": id_, "token": token}, False)
+    body = rely_request_body(view, {"action": "rely", "id": id_, "token": token, "name": inp.get("name"), "firm": inp.get("firm"),
+                                    "role": inp.get("role"), **({"items": inp["items"]} if inp.get("items") else {})},
+                             inp.get("acknowledged_not_checked"))
+    return _call(body, False)
 
 
 def _proof_note(not_checked: int) -> str | None:
@@ -498,6 +587,7 @@ def _id_and_token(inp: dict[str, Any]) -> tuple[str, str]:
 def fact_package_status(args: dict[str, Any]) -> dict[str, Any]:
     id_, token = _id_and_token(args)
     s = _call({"action": "status", "id": id_, "token": token}, False)
+    status_checks = proof_from_record_checks(s.get("record_checks"))
     items = []
     fact_sheet = s.get("kind") == "fact_sheet"
     for it in s["items"]:
@@ -528,7 +618,7 @@ def fact_package_status(args: dict[str, Any]) -> dict[str, Any]:
         row["answer"] = answer
         if fact_sheet:
             row["relied_by"] = _relied_by(s, str(it.get("key")))
-        row.update(proof_of(it) or {})
+        row.update(proof_with_checks(it, status_checks) or {})
         items.append(row)
     not_checked = sum(1 for x in items if x.get("proof_status") not in (None, "proven_by_record"))
     return {

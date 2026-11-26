@@ -31,8 +31,13 @@ export interface FakeExchangeOptions {
    * does since 2026-11-26). Default: none held.
    */
   recordHolds?: ReadonlySet<string>;
-  /** The per-item field name that carries it (the record's exact name was still being decided). Default proof_status. */
-  proofField?: "proof_status" | "proof" | "checked_against_record";
+  /**
+   * The per-item field name that carries it. Default record_check, the record's own (with record_check_label and
+   * record_check_note, and record_checks on send, get and status). The others are the older names, for tests of
+   * FactLot's fallbacks only.
+   */
+  proofField?:
+    "record_check" | "proof_status" | "proof" | "checked_against_record";
 }
 
 export interface FakeExchange {
@@ -179,7 +184,17 @@ export function createFakeExchange(
         options.recordHolds?.has(String(s.document_id)),
       ),
     );
-    const name = options.proofField ?? "proof_status";
+    const name = options.proofField ?? "record_check";
+    if (name === "record_check")
+      return {
+        record_check: held ? "proven_by_record" : "not_checked_against_record",
+        record_check_label: held
+          ? "proven by the record"
+          : "not checked against the record",
+        record_check_note: held
+          ? "the record holds the capture this fact cites and the row it was read from"
+          : "the record does not hold the capture and row this fact cites, so it was not checked against the record; a reliance on this item is recorded but never counted",
+      };
     return {
       [name]:
         name === "checked_against_record"
@@ -190,6 +205,25 @@ export function createFakeExchange(
     };
   };
 
+  /** The record's per-sheet lists (record_checks) on send, get and status; none for any other kind. */
+  const recordChecks = (p: Json): Json => {
+    if (p.kind !== "fact_sheet") return {};
+    const rows = (p.items as Json[]).map((it) => ({
+      key: it.key as string,
+      c: proofFields(p, it).record_check as string | undefined,
+    }));
+    return {
+      record_checks: {
+        proven_by_record: rows
+          .filter((r) => r.c === "proven_by_record")
+          .map((r) => r.key),
+        not_checked_against_record: rows
+          .filter((r) => r.c === "not_checked_against_record")
+          .map((r) => r.key),
+        rule: "an item citing a public-record fact is proven by the record when the record holds the capture (its SHA-256) and the cited row of a load of it; otherwise it is not checked against the record, and a reliance on it is recorded but never counted",
+      },
+    };
+  };
   const view = (p: Json, role: string) => {
     const owner = role === "owner";
     const pkgFacts = new Map(
@@ -274,6 +308,7 @@ export function createFakeExchange(
       reliances: p.reliances,
       reliers,
       responded_at: p.responded_at ?? null,
+      ...recordChecks(p),
       ...(owner && relyKind(p) ? { links } : {}),
     };
   };
@@ -371,6 +406,7 @@ export function createFakeExchange(
       ...(relyKind(p) ? { relier_tokens: p.relier_tokens } : {}),
       reliances_recorded: [],
       reliance_note: "nothing is recorded at sending",
+      ...recordChecks(p),
     };
   };
 
@@ -486,6 +522,26 @@ export function createFakeExchange(
       .update(norm(b.firm))
       .digest("hex")
       .slice(0, 10);
+    // As the record has it: an item not checked against the record is relied on only when the relying party says
+    // it read that (acknowledged_not_checked: true), else 400; such a reliance is recorded but never counted.
+    const notChecked: string[] =
+      p.kind === "fact_sheet"
+        ? (p.items as Json[])
+            .filter(
+              (it) =>
+                (!wanted || wanted.includes(it.key)) &&
+                proofFields(p, it).record_check ===
+                  "not_checked_against_record",
+            )
+            .map((it) => String(it.key))
+        : [];
+    if (notChecked.length && b.acknowledged_not_checked !== true) {
+      const one = notChecked.length === 1;
+      throw new Bad(
+        `${one ? "item" : "items"} ${notChecked.join(", ")} ${one ? "is" : "are"} not checked against the record: the record does not hold the capture and row ${one ? "it cites" : "they cite"}. Read ${one ? "it" : "them"}, then set acknowledged_not_checked to true to record reliance; such a reliance is recorded but never counted`,
+        400,
+      );
+    }
     const recorded: Json[] = [];
     const already: string[] = [];
     const notRecorded: Json[] = [];
@@ -517,7 +573,10 @@ export function createFakeExchange(
         decision: `relied on: ${it.label}`,
         recorded_at: "2026-11-26T12:00:00Z",
       });
-      recorded.push({ item: it.key });
+      recorded.push({
+        item: it.key,
+        ...(p.kind === "fact_sheet" ? proofFields(p, it) : {}),
+      });
     }
     if (recorded.length)
       p.events.push({
@@ -537,6 +596,14 @@ export function createFakeExchange(
       already_recorded: already,
       not_recorded: notRecorded,
       sandbox: true,
+      ...(p.kind === "fact_sheet"
+        ? {
+            not_checked_items: recorded
+              .filter((x) => x.record_check === "not_checked_against_record")
+              .map((x) => x.item),
+            acknowledged_not_checked: notChecked.length > 0,
+          }
+        : {}),
     };
   };
 

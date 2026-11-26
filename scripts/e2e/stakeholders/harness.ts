@@ -12,8 +12,13 @@ import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { createServer } from "@factlot/mcp";
-import { configureExchange, configureRegistry } from "@factlot/tools";
+import {
+  configureExchange,
+  configureRegistry,
+  relyOnFactSheet,
+} from "@factlot/tools";
 
+import { HELD_CAPTURE_SHA256 } from "./fixtures.ts";
 import { createFakeExchange, type FakeExchange } from "./fake_exchange.ts";
 import { hostedReports, type HostedReports } from "./worker_env.ts";
 
@@ -204,6 +209,23 @@ export class Agent {
     return (await res.json()) as { ok: boolean; result?: Json; error?: string };
   }
 
+  /**
+   * A relying party's reliance on a fact sheet, made with FactLot's own helper: it reads the package first, and sends
+   * acknowledged_not_checked: true only when `acknowledged_not_checked` is passed here (the relying party's own
+   * decision), else it throws an input error naming the items that are not checked. Never acknowledges by itself.
+   */
+  async relyOnSheet(input: {
+    link: string;
+    name: string;
+    firm: string;
+    role: string;
+    items?: string[];
+    acknowledged_not_checked?: boolean;
+  }): Promise<Json> {
+    this.trace.push("web_page:get", "web_page:rely");
+    return await relyOnFactSheet(input);
+  }
+
   /** Whether the job reached the exchange (a package tool or a web page request). */
   usedExchange(): boolean {
     return this.trace.some(
@@ -323,7 +345,10 @@ export function registryFixture(): string {
 export async function startAgent(): Promise<Agent> {
   configureRegistry(registryFixture());
   const sent: Json[] = [];
-  const exchange = createFakeExchange(sent);
+  // The fake record holds the one capture the contract runner seeds in the real one (fixtures.ts).
+  const exchange = createFakeExchange(sent, {
+    recordHolds: new Set([`fl:document:sha256-${HELD_CAPTURE_SHA256}`]),
+  });
   // The contract test (scripts/e2e/contract) runs the jobs against the record's real exchange function.
   const wantsReal = process.env.FACTLOT_STAKEHOLDER_EXCHANGE === "real";
   // Asked for the real exchange without its address: refuse, never fall back to the fake silently.

@@ -1,5 +1,5 @@
 {
-  "note": "Per-item proof label the record may send on a fact sheet item (proofOf / _proof_of in exchange.ts and exchange.py). Accepted field names: proof_status, proof, checked_against_record, read on the item, else on its facts. proof_status null means no field. proof_label null means the standard wording for the status.",
+  "note": "Per-item proof label the record may send on a fact sheet item (proofOf / proof_of in exchange.ts and exchange.py). The record's own field is record_check (proven_by_record or not_checked_against_record) with record_check_label and record_check_note; the older names proof_status, proof and checked_against_record are defensive fallbacks. Read on the item, else on its facts. proof_status null means no field. proof_label null means the standard wording for the status. proof_note, when a case has the key, is the expected note (null: none passed on).",
   "cases": [
     {
       "name": "proof_status proven",
@@ -217,6 +217,60 @@
       },
       "proof_status": null,
       "proof_label": null
+    },
+    {
+      "name": "record_check proven with the record's label and note",
+      "item": {
+        "key": "F1",
+        "record_check": "proven_by_record",
+        "record_check_label": "proven by the record",
+        "record_check_note": "the record holds the capture this fact cites and the row it was read from"
+      },
+      "proof_status": "proven_by_record",
+      "proof_label": "proven by the record",
+      "proof_note": "the record holds the capture this fact cites and the row it was read from"
+    },
+    {
+      "name": "record_check not checked with the record's label and note",
+      "item": {
+        "key": "F2",
+        "record_check": "not_checked_against_record",
+        "record_check_label": "not checked against the record",
+        "record_check_note": "the record does not hold the capture and row this fact cites, so it was not checked against the record; a reliance on this item is recorded but never counted"
+      },
+      "proof_status": "not_checked_against_record",
+      "proof_label": "not checked against the record",
+      "proof_note": "the record does not hold the capture and row this fact cites, so it was not checked against the record; a reliance on this item is recorded but never counted"
+    },
+    {
+      "name": "record_check alone, standard wording",
+      "item": {
+        "record_check": "not_checked_against_record"
+      },
+      "proof_status": "not_checked_against_record",
+      "proof_label": null,
+      "proof_note": null
+    },
+    {
+      "name": "record_check proven but an older field says not checked: not checked",
+      "item": {
+        "record_check": "proven_by_record",
+        "proof_status": "not_checked"
+      },
+      "proof_status": "not_checked_against_record",
+      "proof_label": null,
+      "proof_note": null
+    },
+    {
+      "name": "record_check not checked with a label that reads as proven: standard wording, no note",
+      "item": {
+        "record_check": "not_checked_against_record",
+        "record_check_label": "proven by the record",
+        "record_check_note": "the record holds the capture this fact cites and the row it was read from"
+      },
+      "proof_status": "not_checked_against_record",
+      "proof_label": "Not checked against the record",
+      "proof_note": null
     }
   ]
 }

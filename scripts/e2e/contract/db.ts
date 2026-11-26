@@ -135,3 +135,63 @@ export function mailCode(mailer: Login, address: string): string {
     throw new Error("no one-time code reached the outbox for that address");
   return code;
 }
+
+/**
+ * Make the scratch record hold a capture, the way the record's own HTTP test does: an invented test source of the
+ * reserved state code 99, one ops.capture row with this SHA-256, one standardized load of it and its landed row
+ * `row` (state 99, invented values). A fact sheet item citing "row <row>" of that capture is then proven by the
+ * record. Safe to run again (it does nothing when the capture is already held).
+ */
+export function seedHeldCapture(
+  db: string,
+  captureSha256: string,
+  row = 7,
+): void {
+  if (!/^[a-f0-9]{64}$/.test(captureSha256))
+    throw new Error("a capture SHA-256 is 64 lower-case hex characters");
+  ownerSql(
+    db,
+    `insert into ref.state (state_fips, usps, name) values ('99', 'ZZ', 'Test State') on conflict do nothing;
+create table if not exists landed.row_99 partition of landed.row for values in ('99');
+do $$
+declare src bigint; ld bigint;
+begin
+  if exists (select 1 from ops.capture where sha256 = '${captureSha256}') then return; end if;
+  insert into ops.source (slug, name, state_fips, kind, url, status, use_collect, use_serve_people, use_serve_ai, use_redistribute, attribution, license, is_test)
+  values ('zz-contract-held-${captureSha256.slice(0, 8)}', 'Test roll (contract, invented)', '99', 'bulk_file', 'https://example.invalid/contract-roll', 'approved', 'allowed', 'allowed', 'allowed', 'unknown', 'Test roll', 'public record', true)
+  returning id into src;
+  insert into ops.capture (sha256, source_id, url, storage_bucket, storage_path, fetched_by, bytes, hash_verified)
+  values ('${captureSha256}', src, 'https://example.invalid/contract-roll/roll.csv', 'raw', 'zz-contract-held/${captureSha256}', 'server', 10, true);
+  insert into ops.load (source_id, capture_sha256, state_fips, as_of, tax_year, status)
+  values (src, '${captureSha256}', '99', '2026-11-01', 2026, 'standardized') returning id into ld;
+  insert into landed.row (state_fips, load_id, row_num, data) values ('99', ld, ${Number(row)}, '{"invented": true}');
+end $$;`,
+  );
+}
+
+/** The record's measure rows for one package (ops.reliance_ledger): who relied on which item, and whether it counted. */
+export function relianceLedger(
+  db: string,
+  packageId: string,
+): {
+  item_key: string;
+  relied_by: string;
+  counted: boolean;
+  not_counted_reasons: unknown;
+}[] {
+  if (!/^[0-9a-f-]{36}$/.test(packageId)) throw new Error("not a package id");
+  return ownerJson(
+    db,
+    `select coalesce(jsonb_agg(jsonb_build_object('item_key', split_part(item_key, '@', 1), 'relied_by', relied_by, 'counted', counted, 'not_counted_reasons', to_jsonb(not_counted_reasons)) order by reliance_id), '[]'::jsonb)
+     from ops.reliance_ledger where package_id = '${packageId}';`,
+  );
+}
+
+/** The measure's cross-party reliance counts for this year (ops.north_star): real and test. */
+export function northStarCounts(db: string): { real: number; test: number } {
+  return ownerJson(
+    db,
+    `select coalesce((select jsonb_build_object('real', cross_party_reliances::int, 'test', test_cross_party_reliances::int)
+       from ops.north_star where year = extract(year from current_date)::int), '{"real":0,"test":0}'::jsonb);`,
+  );
+}

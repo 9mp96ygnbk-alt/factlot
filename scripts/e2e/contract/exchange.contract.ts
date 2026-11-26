@@ -6,10 +6,25 @@
 import assert from "node:assert/strict";
 import { before, describe, test } from "node:test";
 
-import { runTool, runToolAsync, runWithExchangeCaller } from "@factlot/tools";
+import {
+  relyOnFactSheet,
+  runTool,
+  runToolAsync,
+  runWithExchangeCaller,
+} from "@factlot/tools";
 import type { ExchangeCaller } from "@factlot/tools";
 
-import { mailCode, mailerFromEnv, ownerJson } from "./db.ts";
+import {
+  HELD_CAPTURE_SHA256,
+  UNHELD_CAPTURE_SHA256,
+} from "../stakeholders/fixtures.ts";
+import {
+  mailCode,
+  mailerFromEnv,
+  northStarCounts,
+  ownerJson,
+  relianceLedger,
+} from "./db.ts";
 import { registryTool } from "./registry_env.ts";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -634,6 +649,160 @@ describe(
       const direct = await page({ action: "send", ...badArgs, sandbox: true });
       assert.equal(direct.status, 400);
       assert.match(direct.j.error, /row|locator/);
+    });
+
+    test("fact sheet proof rule: an item citing a capture the record holds is proven and relied on without acknowledgement; one citing a capture it does not hold is not checked, refused without the acknowledgement, accepted with it, and not counted", async () => {
+      const recordFact = (id: string, sha: string, value: number): Json => ({
+        id,
+        subject: "fl:parcel:99-005-1000001",
+        predicate: "parcel.land_value",
+        value,
+        as_of: "2026-11-01",
+        unit: "usd",
+        provenance: {
+          method: "public_record",
+          sources: [
+            { document_id: `fl:document:sha256-${sha}`, section: "row 7" },
+          ],
+        },
+      });
+      const held = recordFact("held-1", HELD_CAPTURE_SHA256, 1100000);
+      const unheld = recordFact("unheld-1", UNHELD_CAPTURE_SHA256, 1200000);
+      const pkg = makePackage([held, unheld], "Contract proof-rule sheet");
+      const from = party("Summit Contract Brokerage LLC"),
+        to = party(BUYER);
+      const item = (key: string, f: Json) => ({
+        key,
+        label: `Land value ${key}`,
+        value: f.value,
+        position: "state_ours",
+        fact_ids: [f.id],
+      });
+      const sent = await ok("fact_package_send", {
+        package: pkg,
+        kind: "fact_sheet",
+        title: "Proof-rule sheet (contract test)",
+        subject: { label: "2 Beta Court (invented)" },
+        from,
+        to,
+        items: [item("H1", held), item("U1", unheld)],
+        approved_by: APPROVER,
+        approval_confirmed: true,
+      });
+      assert.equal(sent.test_mode, true);
+      assert.deepEqual(
+        sent.items_proof.map((x: Json) => [x.key, x.proof_status]),
+        [
+          ["H1", "proven_by_record"],
+          ["U1", "not_checked_against_record"],
+        ],
+      );
+      const c = parts(sent.link_for_counterparty);
+      const view = await pageOk({ action: "get", ...c });
+      const byKey = Object.fromEntries(
+        (view.items as Json[]).map((i) => [i.key, i]),
+      );
+      assert.equal(byKey.H1.record_check, "proven_by_record");
+      assert.equal(byKey.H1.record_check_label, "proven by the record");
+      assert.equal(byKey.U1.record_check, "not_checked_against_record");
+      assert.match(
+        byKey.U1.record_check_note,
+        /not checked against the record/,
+      );
+      assert.deepEqual(view.record_checks.proven_by_record, ["H1"]);
+      assert.deepEqual(view.record_checks.not_checked_against_record, ["U1"]);
+      // The status the sender reads through the tool carries one normalised label per item.
+      const st0 = await ok("fact_package_status", {
+        status_link: sent.status_link_for_sender,
+      });
+      assert.deepEqual(
+        st0.items.map((i: Json) => [i.key, i.proof_status]),
+        [
+          ["H1", "proven_by_record"],
+          ["U1", "not_checked_against_record"],
+        ],
+      );
+      assert.equal(st0.items_not_checked_against_record, 1);
+
+      const who = {
+        link: sent.link_for_counterparty,
+        name: "Pat Contract Buyer",
+        firm: BUYER,
+        role: "buyer",
+      };
+      // 1. Proven: relied on with no acknowledgement.
+      const r1 = (await relyOnFactSheet({ ...who, items: ["H1"] })) as Json;
+      assert.equal(r1.reliances_recorded.length, 1);
+      assert.equal(r1.reliances_recorded[0].record_check, "proven_by_record");
+      assert.deepEqual(r1.not_checked_items, []);
+      assert.equal(r1.acknowledged_not_checked, false);
+      // 2. Not checked: refused by FactLot's helper (nothing sent) and by the record's own 400.
+      await assert.rejects(
+        relyOnFactSheet({ ...who, items: ["U1"] }),
+        /item U1 is not checked.*acknowledged_not_checked: true/s,
+      );
+      const bare = await page({
+        action: "rely",
+        ...c,
+        name: who.name,
+        firm: BUYER,
+        role: "buyer",
+        items: ["U1"],
+      });
+      assert.equal(bare.status, 400);
+      assert.match(bare.j.error, /U1.*not checked against the record/s);
+      // 3. Accepted with the relying party's explicit acknowledgement.
+      const r2 = (await relyOnFactSheet({
+        ...who,
+        items: ["U1"],
+        acknowledged_not_checked: true,
+      })) as Json;
+      assert.equal(r2.reliances_recorded.length, 1);
+      assert.equal(
+        r2.reliances_recorded[0].record_check,
+        "not_checked_against_record",
+      );
+      assert.deepEqual(r2.not_checked_items, ["U1"]);
+      assert.equal(r2.acknowledged_not_checked, true);
+      // The record's measure: the not-checked item's reliance is never counted, and says why; the proven one is not
+      // held back by that rule (the package is a test, so neither counts in the real measure).
+      const before = northStarCounts(DB);
+      const ledger = relianceLedger(DB, sent.package_id);
+      const reasons = (key: string) =>
+        (ledger.find((l) => l.item_key === key)?.not_counted_reasons ??
+          []) as string[];
+      assert.equal(ledger.length, 2, JSON.stringify(ledger));
+      assert.ok(ledger.every((l) => l.counted === false));
+      assert.ok(
+        reasons("U1").includes("item_not_checked_against_record"),
+        JSON.stringify(ledger),
+      );
+      assert.ok(
+        !reasons("H1").includes("item_not_checked_against_record"),
+        JSON.stringify(ledger),
+      );
+      assert.deepEqual(northStarCounts(DB), before);
+      const st = await ok("fact_package_status", {
+        status_link: sent.status_link_for_sender,
+      });
+      assert.equal(st.items_relied_on, 2);
+
+      // The record refuses an all-zero capture SHA-256 on a public-record fact (400), as FactLot does before sending.
+      const zero = recordFact("zero-1", "0".repeat(64), 1);
+      const direct = await page({
+        action: "send",
+        package: makePackage([zero], "Contract zero capture"),
+        kind: "fact_sheet",
+        title: "Zero capture",
+        subject: { label: "x" },
+        from,
+        to,
+        items: [item("Z1", zero)],
+        approved_by: APPROVER,
+        approval_confirmed: true,
+        sandbox: true,
+      });
+      assert.equal(direct.status, 400, JSON.stringify(direct.j));
     });
 
     test("acting_for: a key marked as acting for a firm sends; the record stores the mark and status returns it; a test send without the record's token does not claim it", async () => {

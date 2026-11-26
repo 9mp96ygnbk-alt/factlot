@@ -7,7 +7,8 @@ import unittest
 from pathlib import Path
 
 from factlot import configure_exchange, run_tool, run_with_exchange_caller
-from factlot.exchange import bad_capture_documents, citation_problem, document_fingerprints, proof_of
+from factlot.exchange import bad_capture_documents, citation_problem, document_fingerprints, not_checked_item_keys, proof_of, rely_on_fact_sheet, rely_request_body
+from factlot.docverify import DocInputError
 from test_exchange import Fake, make_package
 
 ID = "11111111-2222-3333-4444-555555555555"
@@ -239,7 +240,7 @@ class ProofStatus(unittest.TestCase):
 
     def test_vectors(self):
         spec = json.loads((Path(__file__).resolve().parents[2] / "spec" / "vectors" / "proof_status.json").read_text("utf-8"))
-        self.assertEqual(len(spec["cases"]), 24)
+        self.assertEqual(len(spec["cases"]), 29)
         for c in spec["cases"]:
             p = proof_of(c["item"])
             self.assertEqual(p["proof_status"] if p else None, c["proof_status"], c["name"])
@@ -247,6 +248,8 @@ class ProofStatus(unittest.TestCase):
                 self.assertEqual(p["proof_label"], c["proof_label"], c["name"])
             if p and p["proof_status"] == "not_checked_against_record":
                 self.assertRegex(p["proof_label"].lower(), "not checked", c["name"])
+            if "proof_note" in c:
+                self.assertEqual((p or {}).get("proof_note"), c["proof_note"], c["name"])
 
     def test_status_passes_label_through(self):
         def f(b):
@@ -295,3 +298,79 @@ class ProofStatus(unittest.TestCase):
         self.assertEqual([(i["key"], i["proof_status"]) for i in r["items_proof"]],
                          [("share", "not_checked_against_record"), ("roof", "proven_by_record")])
         self.assertIn("not checked against the record", r["message"])
+
+
+REAL_VIEW = {
+    "role": "counterparty", "kind": "fact_sheet",
+    "items": [
+        {"key": "H1", "record_check": "proven_by_record", "record_check_label": "proven by the record",
+         "record_check_note": "the record holds the capture this fact cites and the row it was read from"},
+        {"key": "U1", "record_check": "not_checked_against_record", "record_check_label": "not checked against the record",
+         "record_check_note": "the record does not hold the capture and row this fact cites, so it was not checked against the record"},
+        {"key": "Q1"},
+    ],
+    "record_checks": {"proven_by_record": ["H1"], "not_checked_against_record": ["U1"], "rule": "r"},
+}
+
+
+class RelyAcknowledgement(unittest.TestCase):
+    def tearDown(self):
+        configure_exchange()
+
+    def test_status_reads_record_check_and_record_checks(self):
+        def f(b):
+            return (200, {"ok": True, "result": {
+                "id": ID, "kind": "fact_sheet", "title": "T", "status": "sent", "sandbox": False,
+                "to": {"organisation": "P"}, "package_root": "r" * 64, "integrity": "ok", "reliances": [],
+                "record_checks": {"proven_by_record": ["k0"], "not_checked_against_record": ["k1", "k2"], "rule": "r"},
+                "items": [{"key": "k0", "label": "L", "value": 1, "position": "state_ours", "record_check": "proven_by_record",
+                           "record_check_label": "proven by the record"},
+                          {"key": "k1", "label": "L", "value": 1, "position": "state_ours", "record_check": "not_checked_against_record",
+                           "record_check_note": "the record does not hold the capture"},
+                          {"key": "k2", "label": "L", "value": 1, "position": "state_ours"}]}})
+        configure_exchange(transport=Fake(f))
+        r = run_tool("fact_package_status", {"status_link": f"https://site.test/#/r/{ID}/ownertoken1"})
+        self.assertNotIn("error", r, r)
+        self.assertEqual([i.get("proof_status") for i in r["items"]],
+                         ["proven_by_record", "not_checked_against_record", "not_checked_against_record"])
+        self.assertEqual(r["items"][0]["proof_label"], "proven by the record")
+        self.assertIn("does not hold the capture", r["items"][1]["proof_note"])
+        self.assertEqual(r["items_not_checked_against_record"], 2)
+
+    def test_not_checked_keys(self):
+        self.assertEqual(not_checked_item_keys(REAL_VIEW), ["U1"])
+        self.assertEqual(not_checked_item_keys(REAL_VIEW, ["H1"]), [])
+
+    def test_body_never_acknowledges_silently(self):
+        base = {"action": "rely", "id": ID, "token": "t", "firm": "F"}
+        self.assertNotIn("acknowledged_not_checked", rely_request_body(REAL_VIEW, {**base, "items": ["H1"]}, True))
+        for ack in (None, False):
+            with self.assertRaises(DocInputError) as cm:
+                rely_request_body(REAL_VIEW, {**base, "items": ["H1", "U1"]}, ack)
+            msg = cm.exception.issues[0]["message"]
+            self.assertEqual(cm.exception.issues[0]["path"], "acknowledged_not_checked")
+            self.assertIn("item U1 is not checked", msg)
+            self.assertIn("acknowledged_not_checked: true", msg)
+            self.assertNotIn("H1", msg)
+        with self.assertRaises(DocInputError):
+            rely_request_body(REAL_VIEW, base)
+        with self.assertRaises(DocInputError):
+            rely_request_body(REAL_VIEW, {**base, "items": ["U1"], "acknowledged_not_checked": True})
+        self.assertIs(rely_request_body(REAL_VIEW, {**base, "items": ["U1"]}, True)["acknowledged_not_checked"], True)
+
+    def test_rely_reads_first_and_sends_the_flag_only_when_passed(self):
+        def f(b):
+            if b["action"] == "get":
+                return (200, {"ok": True, "result": REAL_VIEW})
+            return (200, {"ok": True, "result": {"reliances_recorded": [], "acknowledged_not_checked": b.get("acknowledged_not_checked") is True}})
+        fake = Fake(f)
+        configure_exchange(transport=fake)
+        who = {"link": f"https://site.test/#/r/{ID}/tok1", "name": "N", "firm": "F", "role": "buyer"}
+        with self.assertRaises(DocInputError):
+            rely_on_fact_sheet({**who, "items": ["U1"]})
+        self.assertEqual([x["body"]["action"] for x in fake.seen], ["get"])
+        rely_on_fact_sheet({**who, "items": ["H1"]})
+        self.assertNotIn("acknowledged_not_checked", fake.seen[-1]["body"])
+        r = rely_on_fact_sheet({**who, "items": ["U1"], "acknowledged_not_checked": True})
+        self.assertIs(r["acknowledged_not_checked"], True)
+        self.assertIs(fake.seen[-1]["body"]["acknowledged_not_checked"], True)

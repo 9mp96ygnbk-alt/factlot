@@ -956,12 +956,15 @@ export async function sendFactPackage(
       : ` NOT ATTESTED: ${String(att.line)}`
     : "";
   // Per-item proof labels, where the record's answer carries them: passed through, never softened.
+  const sentChecks = proofFromRecordChecks(sent.record_checks);
   const itemsProof = (Array.isArray(sent.items) ? (sent.items as Json[]) : [])
     .filter(isJson)
     .flatMap((it) => {
-      const p = proofOf(it);
+      const p = proofWithChecks(it, sentChecks);
       return p ? [{ key: it.key ?? null, ...p }] : [];
     });
+  for (const [key, p] of sentChecks)
+    if (!itemsProof.some((x) => x.key === key)) itemsProof.push({ key, ...p });
   const sentNote = proofNote(
     itemsProof.filter((x) => x.proof_status !== "proven_by_record").length,
   );
@@ -1027,7 +1030,11 @@ export async function sendFactPackage(
 
 export type ProofStatus =
   "proven_by_record" | "not_checked_against_record" | "unknown";
-export type ProofLabel = { proof_status: ProofStatus; proof_label: string };
+export type ProofLabel = {
+  proof_status: ProofStatus;
+  proof_label: string;
+  proof_note?: string;
+};
 
 const PROOF_LABELS: Record<ProofStatus, string> = {
   proven_by_record: "Proven by the record",
@@ -1037,11 +1044,18 @@ const PROOF_LABELS: Record<ProofStatus, string> = {
 };
 
 /**
- * The field names the record may use for an item's proof label (its exact name was still being decided):
- * proof_status, proof or checked_against_record, read on the item, else on its facts. Each value may be a string,
- * a boolean (checked_against_record) or an object with status/state/value/result/checked/proven and a label.
+ * The record's own field for an item's proof label is record_check ("proven_by_record" or
+ * "not_checked_against_record"), with record_check_label and record_check_note beside it; the key is absent when
+ * the item cites no public-record fact. The older names proof_status, proof and checked_against_record stay as
+ * defensive fallbacks. All are read on the item, else on its facts. A value may be a string, a boolean
+ * (checked_against_record) or an object with status/state/value/result/checked/proven and a label.
  */
-const PROOF_FIELDS = ["proof_status", "proof", "checked_against_record"];
+const PROOF_FIELDS = [
+  "record_check",
+  "proof_status",
+  "proof",
+  "checked_against_record",
+];
 const NOT_WORDS =
   /\b(not|no|never|without|unchecked|unproven|unverified|false|missing|absent|none|failed)\b/;
 const PROVEN_WORDS =
@@ -1079,14 +1093,17 @@ function classifyProof(
   return "unknown";
 }
 
-function proofText(v: unknown): string | undefined {
+function proofText(v: unknown, own?: unknown): string | undefined {
   // A bare code (not_checked) is not a label; only words with spaces, or an object's label, are the record's own.
+  // record_check_label (own) is the record's label for record_check.
   const t =
-    typeof v === "string" && /\s/.test(v.trim())
-      ? v
-      : isJson(v)
-        ? (v.label ?? v.text ?? v.description)
-        : undefined;
+    typeof own === "string" && own.trim() !== ""
+      ? own
+      : typeof v === "string" && /\s/.test(v.trim())
+        ? v
+        : isJson(v)
+          ? (v.label ?? v.text ?? v.description)
+          : undefined;
   return typeof t === "string" && t.trim() !== ""
     ? t.trim().slice(0, 200)
     : undefined;
@@ -1100,18 +1117,30 @@ function proofText(v: unknown): string | undefined {
  */
 export function proofOf(item: Json): ProofLabel | undefined {
   const rank = { proven: 0, unknown: 1, not: 2 } as const;
-  const found: { c: "proven" | "not" | "unknown"; label?: string }[] = [];
-  for (const k of PROOF_FIELDS) {
-    const c = classifyProof(item[k]);
-    if (c !== undefined) found.push({ c, label: proofText(item[k]) });
-  }
+  const found: {
+    c: "proven" | "not" | "unknown";
+    label?: string;
+    note?: string;
+  }[] = [];
+  const read = (o: Json) => {
+    for (const k of PROOF_FIELDS) {
+      const c = classifyProof(o[k]);
+      if (c === undefined) continue;
+      const rec = k === "record_check";
+      const note = rec ? o.record_check_note : undefined;
+      found.push({
+        c,
+        label: proofText(o[k], rec ? o.record_check_label : undefined),
+        note:
+          typeof note === "string" && note.trim() !== ""
+            ? note.trim().slice(0, 300)
+            : undefined,
+      });
+    }
+  };
+  read(item);
   if (!found.length && Array.isArray(item.facts))
-    for (const f of item.facts as Json[])
-      if (isJson(f))
-        for (const k of PROOF_FIELDS) {
-          const c = classifyProof(f[k]);
-          if (c !== undefined) found.push({ c, label: proofText(f[k]) });
-        }
+    for (const f of item.facts as Json[]) if (isJson(f)) read(f);
   if (!found.length) return undefined;
   const worst = found.reduce((a, b) => (rank[b.c] > rank[a.c] ? b : a));
   const status: ProofStatus =
@@ -1130,10 +1159,55 @@ export function proofOf(item: Json): ProofLabel | undefined {
       : status === "not_checked_against_record"
         ? /not checked|unchecked/.test(own.toLowerCase())
         : false);
+  const note = worst.note;
+  const noteAgrees =
+    note !== undefined &&
+    status !== "unknown" &&
+    (status === "proven_by_record") === !NOT_WORDS.test(note.toLowerCase());
   return {
     proof_status: status,
     proof_label: agrees ? own : PROOF_LABELS[status],
+    ...(noteAgrees ? { proof_note: note } : {}),
   };
+}
+
+/**
+ * The per-item verdict in the record's `record_checks` ({proven_by_record: [keys], not_checked_against_record: [keys]},
+ * on send, get and status), as one label per item key. A key listed as not checked wins over one listed as proven.
+ */
+export function proofFromRecordChecks(rc: unknown): Map<string, ProofLabel> {
+  const out = new Map<string, ProofLabel>();
+  if (!isJson(rc)) return out;
+  const put = (list: unknown, status: ProofStatus) => {
+    if (Array.isArray(list))
+      for (const k of list)
+        if (
+          typeof k === "string" &&
+          !(out.get(k)?.proof_status === "not_checked_against_record")
+        )
+          out.set(k, {
+            proof_status: status,
+            proof_label: PROOF_LABELS[status],
+          });
+  };
+  put(rc.proven_by_record, "proven_by_record");
+  put(rc.not_checked_against_record, "not_checked_against_record");
+  return out;
+}
+
+/** An item's label from its own fields, made no better than the record's `record_checks` list says. */
+export function proofWithChecks(
+  item: Json,
+  checks: Map<string, ProofLabel>,
+): ProofLabel | undefined {
+  const own = proofOf(item);
+  const listed = checks.get(String(item.key));
+  if (!listed) return own;
+  if (!own) return listed;
+  return listed.proof_status === "not_checked_against_record" &&
+    own.proof_status !== "not_checked_against_record"
+    ? listed
+    : own;
 }
 
 /** What a caller is told about items that are not proven by the record (never that they are checked). */
@@ -1141,6 +1215,94 @@ function proofNote(notChecked: number): string | undefined {
   return notChecked > 0
     ? `${notChecked} item${notChecked === 1 ? "" : "s"} cite${notChecked === 1 ? "s" : ""} a public-record fact that was not checked against the record (proof_status not_checked_against_record, or unknown where the record did not say). Say so when you pass them on: they are carried with that label, and are not proven by the record.`
     : undefined;
+}
+
+// --- reliance on a fact sheet, on behalf of a relying party -----------------------------------------
+
+/**
+ * The keys of the items a relying party would rely on that are not checked against the record, read from the
+ * page's own answer (get or status): per-item record_check (or the older names) and the record's record_checks.
+ * `wanted` limits it to those item keys; none means every item.
+ */
+export function notCheckedItemKeys(
+  view: Json,
+  wanted?: readonly string[] | null,
+): string[] {
+  const checks = proofFromRecordChecks(view.record_checks);
+  const keys: string[] = [];
+  for (const it of Array.isArray(view.items) ? (view.items as Json[]) : []) {
+    if (!isJson(it)) continue;
+    if (wanted && !wanted.includes(String(it.key))) continue;
+    if (
+      proofWithChecks(it, checks)?.proof_status === "not_checked_against_record"
+    )
+      keys.push(String(it.key));
+  }
+  return keys;
+}
+
+/**
+ * The request body for a reliance on a fact sheet, made from what the relying party has read. The acknowledgement
+ * is the relying party's own decision and is never added silently: acknowledged_not_checked: true goes out only
+ * when `acknowledged` is explicitly true AND some item to be relied on is not checked against the record. When
+ * items are not checked and it was not given, this throws an input error naming the items and what to do.
+ */
+export function relyRequestBody(
+  view: Json,
+  body: Json,
+  acknowledged?: boolean,
+): Json {
+  const wanted = Array.isArray(body.items)
+    ? (body.items as unknown[]).map(String)
+    : null;
+  const notChecked = notCheckedItemKeys(view, wanted);
+  const { acknowledged_not_checked: _drop, ...rest } = body;
+  void _drop;
+  if (!notChecked.length) return rest;
+  if (acknowledged !== true)
+    throw new ToolInputError([
+      {
+        path: "acknowledged_not_checked",
+        message: `${notChecked.length === 1 ? "item" : "items"} ${notChecked.join(", ")} ${notChecked.length === 1 ? "is" : "are"} not checked against the record: the record does not hold the capture and row ${notChecked.length === 1 ? "it cites" : "they cite"}. Read ${notChecked.length === 1 ? "it" : "them"} and decide: pass acknowledged_not_checked: true to rely on ${notChecked.length === 1 ? "it" : "them"} anyway (the reliance is recorded but never counted), or leave ${notChecked.length === 1 ? "it" : "them"} out of items. Nothing was recorded.`,
+      },
+    ]);
+  return { ...rest, acknowledged_not_checked: true };
+}
+
+/**
+ * Record a relying party's reliance on a fact sheet's items through the exchange (the package's page request):
+ * first read the package (get) to see which items are not checked against the record, then rely, sending the
+ * acknowledgement only as relyRequestBody allows. `link` is the relying party's own package link.
+ */
+export async function relyOnFactSheet(input: {
+  link: string;
+  name: string;
+  firm: string;
+  role: string;
+  items?: string[];
+  acknowledged_not_checked?: boolean;
+}): Promise<Json> {
+  const m = /#\/r\/([0-9a-f-]{36})\/([0-9a-zA-Z]+)\/?$/.exec(input.link.trim());
+  if (!m)
+    throw new ToolInputError([
+      { path: "link", message: "not a package link from fact_package_send" },
+    ]);
+  const [, id, token] = m;
+  const view = await call({ action: "get", id, token }, false);
+  const body = relyRequestBody(
+    view,
+    {
+      action: "rely",
+      id,
+      token,
+      name: input.name,
+      firm: input.firm,
+      role: input.role,
+      ...(input.items ? { items: input.items } : {}),
+    },
+    input.acknowledged_not_checked,
+  );
+  return await call(body, false);
 }
 
 // --- fact_package_status --------------------------------------------------------------------------
@@ -1419,6 +1581,7 @@ export async function factPackageStatus(
 ): Promise<Json> {
   const { id, token } = idAndToken(input);
   const s = await call({ action: "status", id, token }, false);
+  const statusChecks = proofFromRecordChecks(s.record_checks);
   // Who the sending key acted for: from the Record if it returns it, else from the host's own note.
   let actingFor = cleanActingFor(s.acting_for);
   if (!actingFor) {
@@ -1464,7 +1627,7 @@ export async function factPackageStatus(
           ? { decision: "asserted_by_sender" }
           : null,
     ...(factSheet ? { relied_by: reliedBy(s, String(it.key)) } : {}),
-    ...(proofOf(it) ?? {}),
+    ...(proofWithChecks(it, statusChecks) ?? {}),
   }));
   const notChecked = items.filter(
     (x) =>

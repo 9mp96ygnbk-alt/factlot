@@ -440,3 +440,153 @@ test("a fact sheet item that cites a public-record fact comes back proven or not
     assert.match(st.items[1].proof_label, /not checked/i, field);
   }
 });
+
+test("the fake behaves as the record does for a fact sheet's proof rule: record_check fields, record_checks, and the acknowledgement on rely", async () => {
+  const HELD = `fl:document:sha256-${"ab12".repeat(16)}`;
+  const OTHER = `fl:document:sha256-${"cd34".repeat(16)}`;
+  const pkg: Json = {
+    format: "factlot.fact_package",
+    documents: [{ document_id: HELD }, { document_id: OTHER }],
+    facts: [HELD, OTHER].map((doc, i) => ({
+      id: `pub${i}`,
+      predicate: "parcel.market_value",
+      value: 1,
+      provenance: {
+        method: "public_record",
+        sources: [{ document_id: doc, section: "row 7" }],
+      },
+    })),
+  };
+  const fx = createFakeExchange([], { recordHolds: new Set([HELD]) });
+  const post = async (body: Json) => {
+    const r = await fx.fetch("x", { body: JSON.stringify(body) } as never);
+    return { status: r.status, j: (await r.json()) as Json };
+  };
+  const sent = await post({
+    action: "send",
+    kind: "fact_sheet",
+    ...parties,
+    title: "Sheet",
+    package: pkg,
+    items: [0, 1].map((i) => ({
+      key: i === 0 ? "H1" : "U1",
+      label: `L${i}`,
+      value: 1,
+      position: "state_ours",
+      fact_ids: [`pub${i}`],
+    })),
+  });
+  assert.equal(sent.j.ok, true, JSON.stringify(sent.j));
+  const expected = {
+    proven_by_record: ["H1"],
+    not_checked_against_record: ["U1"],
+  };
+  assert.deepEqual(
+    { ...sent.j.result.record_checks, rule: undefined },
+    { ...expected, rule: undefined },
+    "send",
+  );
+  const c = {
+    id: sent.j.result.id,
+    token: sent.j.result.counterparty_token,
+  };
+  const got = await post({ action: "get", ...c });
+  const [h, u] = got.j.result.items;
+  assert.equal(h.record_check, "proven_by_record");
+  assert.equal(h.record_check_label, "proven by the record");
+  assert.match(h.record_check_note, /holds the capture/);
+  assert.equal(u.record_check, "not_checked_against_record");
+  assert.match(u.record_check_note, /does not hold the capture/);
+  assert.deepEqual(got.j.result.record_checks.not_checked_against_record, [
+    "U1",
+  ]);
+  const rely = (extra: Json) =>
+    post({
+      action: "rely",
+      ...c,
+      name: "N",
+      firm: "Buyer Co",
+      role: "buyer",
+      ...extra,
+    });
+  // Proven: no acknowledgement needed.
+  const r1 = await rely({ items: ["H1"] });
+  assert.equal(r1.status, 200);
+  assert.deepEqual(r1.j.result.not_checked_items, []);
+  assert.equal(r1.j.result.acknowledged_not_checked, false);
+  // Not checked: 400 without it (also when only true-ish values are given), naming the item.
+  for (const extra of [
+    {},
+    { acknowledged_not_checked: "yes" },
+    { acknowledged_not_checked: false },
+  ]) {
+    const r = await rely({ items: ["U1"], ...extra });
+    assert.equal(r.status, 400);
+    assert.match(r.j.error, /item U1 is not checked against the record/);
+  }
+  // An item left out of the request does not need it; all items do.
+  assert.equal((await rely({})).status, 400);
+  const r2 = await rely({ items: ["U1"], acknowledged_not_checked: true });
+  assert.equal(r2.status, 200);
+  assert.deepEqual(r2.j.result.not_checked_items, ["U1"]);
+  assert.equal(r2.j.result.acknowledged_not_checked, true);
+  assert.equal(
+    r2.j.result.reliances_recorded[0].record_check,
+    "not_checked_against_record",
+  );
+  assert.equal(
+    r2.j.result.reliances_recorded[0].record_check_label,
+    "not checked against the record",
+  );
+  // An item that cites no public-record fact carries no record_check key at all.
+  const plain = await post({
+    action: "send",
+    kind: "fact_sheet",
+    ...parties,
+    title: "Plain",
+    package: {
+      format: "factlot.fact_package",
+      documents: [{ document_id: "doc:a", sha256: "e".repeat(64) }],
+      facts: [
+        {
+          id: "q1",
+          predicate: "lease.area",
+          value: 1,
+          provenance: {
+            method: "extracted",
+            sources: [{ document_id: "doc:a", page: 1, quote: "q" }],
+          },
+        },
+      ],
+    },
+    items: [
+      {
+        key: "P1",
+        label: "L",
+        value: 1,
+        position: "state_ours",
+        fact_ids: ["q1"],
+      },
+    ],
+  });
+  assert.equal(plain.j.ok, true, JSON.stringify(plain.j));
+  const pv = await post({
+    action: "get",
+    id: plain.j.result.id,
+    token: plain.j.result.counterparty_token,
+  });
+  assert.equal("record_check" in pv.j.result.items[0], false);
+  assert.equal(
+    (
+      await post({
+        action: "rely",
+        id: plain.j.result.id,
+        token: plain.j.result.counterparty_token,
+        name: "N",
+        firm: "Buyer Co",
+        role: "buyer",
+      })
+    ).status,
+    200,
+  );
+});

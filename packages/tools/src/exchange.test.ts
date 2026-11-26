@@ -15,6 +15,8 @@ import {
   cleanActingFor,
   documentFingerprints,
   proofOf,
+  relyOnFactSheet,
+  relyRequestBody,
 } from "./exchange.ts";
 
 afterEach(() => configureExchange({}));
@@ -1376,9 +1378,10 @@ test("proofOf: the shared vectors (spec/vectors/proof_status.json), as the Pytho
       item: Json;
       proof_status: string | null;
       proof_label: string | null;
+      proof_note?: string | null;
     }[];
   };
-  assert.equal(spec.cases.length, 24);
+  assert.equal(spec.cases.length, 29);
   for (const c of spec.cases) {
     const p = proofOf(c.item);
     assert.equal(p?.proof_status ?? null, c.proof_status, c.name);
@@ -1387,6 +1390,8 @@ test("proofOf: the shared vectors (spec/vectors/proof_status.json), as the Pytho
     if (p?.proof_status === "not_checked_against_record")
       assert.match(p.proof_label, /not checked/i, c.name);
     if (p) assert.ok(p.proof_label.length > 0, c.name);
+    if (c.proof_note !== undefined)
+      assert.equal(p?.proof_note ?? null, c.proof_note, c.name);
   }
 });
 
@@ -1513,4 +1518,160 @@ test("fact_package_send: a send answer that carries per-item proof labels is pas
     ],
   );
   assert.match(r.message as string, /not checked against the record/);
+});
+
+const REAL_VIEW: Json = {
+  role: "counterparty",
+  kind: "fact_sheet",
+  items: [
+    {
+      key: "H1",
+      record_check: "proven_by_record",
+      record_check_label: "proven by the record",
+      record_check_note:
+        "the record holds the capture this fact cites and the row it was read from",
+    },
+    {
+      key: "U1",
+      record_check: "not_checked_against_record",
+      record_check_label: "not checked against the record",
+      record_check_note:
+        "the record does not hold the capture and row this fact cites, so it was not checked against the record; a reliance on this item is recorded but never counted",
+    },
+    { key: "Q1" },
+  ],
+  record_checks: {
+    proven_by_record: ["H1"],
+    not_checked_against_record: ["U1"],
+    rule: "r",
+  },
+};
+
+test("fact_package_status reads the record's record_check, label and note, and its record_checks list", async () => {
+  const x = statusOfSheet([
+    {
+      record_check: "proven_by_record",
+      record_check_label: "proven by the record",
+      record_check_note: "the record holds the capture this fact cites",
+    },
+    {
+      record_check: "not_checked_against_record",
+      record_check_label: "not checked against the record",
+      record_check_note: "the record does not hold the capture",
+    },
+    {},
+  ]);
+  configureExchange({
+    fetch: (async (u: string, i: { body: string }) => {
+      const r = (await (await x.f(u, i as never)).json()) as { result: Json };
+      // The record lists k2 as not checked although the item itself carries nothing.
+      r.result.record_checks = {
+        proven_by_record: ["k0"],
+        not_checked_against_record: ["k1", "k2"],
+        rule: "r",
+      };
+      return { status: 200, json: async () => r };
+    }) as unknown as typeof fetch,
+  });
+  const o = await runToolAsync("fact_package_status", {
+    status_link: `https://site.test/#/r/${ID}/ownertoken1`,
+  });
+  assert.ok(o.ok, JSON.stringify(o));
+  const r = o.result as Json;
+  const items = r.items as Json[];
+  assert.deepEqual(
+    items.map((i) => i.proof_status),
+    [
+      "proven_by_record",
+      "not_checked_against_record",
+      "not_checked_against_record",
+    ],
+  );
+  assert.equal(items[0]!.proof_label, "proven by the record");
+  assert.match(items[1]!.proof_note as string, /does not hold the capture/);
+  assert.equal(r.items_not_checked_against_record, 2);
+});
+
+test("relyRequestBody: the acknowledgement is never added silently, and the refusal names the items and what to do", () => {
+  const base = { action: "rely", id: ID, token: "t", firm: "F" };
+  // Only a proven item: nothing to acknowledge, so none is sent (even when the caller offers it).
+  assert.equal(
+    "acknowledged_not_checked" in
+      relyRequestBody(REAL_VIEW, { ...base, items: ["H1"] }, true),
+    false,
+  );
+  // A not-checked item without the caller's acknowledgement: input error naming it.
+  for (const ack of [undefined, false]) {
+    assert.throws(
+      () => relyRequestBody(REAL_VIEW, { ...base, items: ["H1", "U1"] }, ack),
+      (e: Error & { issues?: { path: string; message: string }[] }) =>
+        e.issues?.[0]?.path === "acknowledged_not_checked" &&
+        /item U1 is not checked/.test(e.issues[0].message) &&
+        /acknowledged_not_checked: true/.test(e.issues[0].message) &&
+        !/H1/.test(e.issues[0].message),
+    );
+  }
+  // No item list means every item: U1 is still caught.
+  assert.throws(() => relyRequestBody(REAL_VIEW, base), /U1/);
+  // A body that already carries the flag does not get it through without the explicit argument.
+  assert.throws(
+    () =>
+      relyRequestBody(REAL_VIEW, {
+        ...base,
+        items: ["U1"],
+        acknowledged_not_checked: true,
+      }),
+    /U1/,
+  );
+  // Explicit acknowledgement: sent.
+  assert.equal(
+    relyRequestBody(REAL_VIEW, { ...base, items: ["U1"] }, true)
+      .acknowledged_not_checked,
+    true,
+  );
+});
+
+test("relyOnFactSheet reads the package first, refuses without the acknowledgement (nothing sent), and sends it only when passed", async () => {
+  const seen: Json[] = [];
+  configureExchange({
+    fetch: (async (_u: string, i: { body: string }) => {
+      const b = JSON.parse(i.body) as Json;
+      seen.push(b);
+      if (b.action === "get")
+        return {
+          status: 200,
+          json: async () => ({ ok: true, result: REAL_VIEW }),
+        };
+      return {
+        status: 200,
+        json: async () => ({
+          ok: true,
+          result: {
+            reliances_recorded: [],
+            acknowledged_not_checked: b.acknowledged_not_checked === true,
+          },
+        }),
+      };
+    }) as unknown as typeof fetch,
+  });
+  const link = `https://site.test/#/r/${ID}/tok1`;
+  const who = { link, name: "N", firm: "F", role: "buyer" };
+  await assert.rejects(
+    relyOnFactSheet({ ...who, items: ["U1"] }),
+    /item U1 is not checked/,
+  );
+  assert.deepEqual(
+    seen.map((b) => b.action),
+    ["get"],
+  );
+  const ok = await relyOnFactSheet({ ...who, items: ["H1"] });
+  assert.equal(ok.acknowledged_not_checked, false);
+  assert.equal(seen.at(-1)!.acknowledged_not_checked, undefined);
+  const acked = await relyOnFactSheet({
+    ...who,
+    items: ["U1"],
+    acknowledged_not_checked: true,
+  });
+  assert.equal(acked.acknowledged_not_checked, true);
+  assert.equal(seen.at(-1)!.acknowledged_not_checked, true);
 });
