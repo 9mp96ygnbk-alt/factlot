@@ -514,7 +514,8 @@ export function documentFingerprints(pkg: Json): Set<string> {
  * Why a fact an item rests on does not carry its proof as the FactLot record requires, or undefined when it does.
  * Each source needs a verbatim quote and its page; on a fact sheet a public-record fact (method public_record) may
  * instead give its row or line in the captured file (section "row N" or "line N"). Either way the source's document
- * must carry a SHA-256 fingerprint in the package (for a public record, the capture's).
+ * must carry a SHA-256 fingerprint in the package (for a public record, the capture's). A fact sheet refuses an
+ * inferred fact (provenance method inferred).
  */
 export function citationProblem(
   fact: Json,
@@ -524,6 +525,9 @@ export function citationProblem(
   const prov = fact.provenance as Json | undefined;
   const sources = Array.isArray(prov?.sources) ? (prov!.sources as Json[]) : [];
   if (!sources.length) return "has no source in its provenance";
+  // A fact sheet states facts that rest on a source; an inferred fact is a conclusion, not one of them.
+  if (factSheet && prov?.method === "inferred")
+    return "is an inferred fact (provenance method inferred); a fact sheet takes only facts read from a source, so give the extracted or public-record facts it rests on";
   for (const src of sources) {
     const quoted =
       typeof src?.quote === "string" &&
@@ -894,7 +898,7 @@ export async function sendFactPackage(
   const message = sandbox
     ? `TEST MODE: this package was sent in test mode. It does not count in the FactLot record's measure and records no real reliance, because ${reason}. The counterparty can still open the link and ${rentRoll || factSheet ? "read it" : "answer"}.`
     : factSheet
-      ? `SENT FOR REAL: the fact sheet was sent to ${input.to.organisation}. Nothing is recorded as relied on yet: a reliance is recorded for each item when a relying party, a different firm from the sender, records its own on its link. There is no answer step. FactLot checked that each item rests on a quoted source in the package; the sender's statement of the items, not FactLot, is what a relying party relies on.`
+      ? `SENT FOR REAL: the fact sheet was sent to ${input.to.organisation}. Nothing is recorded as relied on yet: a reliance is recorded for each item when a relying party, a different firm from the sender, records its own on its link. There is no answer step. FactLot checked only that each fact an item rests on gives, in each source, a quote and page (or, for a public-record fact, its row or line in the captured file) and a document whose SHA-256 fingerprint is in the package; it did not read the documents. The sender's statement of the items, not FactLot, is what a relying party relies on.`
       : rentRoll
         ? `SENT FOR REAL: the certified rent roll was sent to ${input.to.organisation}. Nothing is recorded as relied on yet: a reliance is recorded for each line graded as matching when a lender or buyer, a different firm from the sender, records its own. A line that differs from its lease, has no lease or could not be checked is never recorded as relied on. The sender's certification, not FactLot, is what the lender or buyer relies on.`
         : estoppel

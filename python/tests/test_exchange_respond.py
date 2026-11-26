@@ -75,6 +75,18 @@ class FactSheet(unittest.TestCase):
         self.assertEqual(r["recorded"]["items_awaiting_answer"], [])
         self.assertIn("can still open the link and read it", r["message"])
 
+    def test_sent_for_real_says_only_what_was_checked(self):
+        result = {"id": ID, "digest": "d" * 64, "package_root": "r" * 64, "status": "sent", "sandbox": False,
+                  "owner_token": "ownertoken1", "counterparty_token": "countertoken2",
+                  "relier_tokens": [{"label": "Lender Co", "token": "reliertoken3"}], "reliances_recorded": []}
+        configure_exchange(transport=Fake(lambda b: (200, {"ok": True, "result": result})), site_url="https://site.test")
+        with run_with_exchange_caller("acct_1"):
+            r = run_tool("fact_package_send", sheet_input(self.pkg, self.ids))
+        self.assertNotIn("error", r, r)
+        self.assertTrue(r["message"].startswith("SENT FOR REAL: the fact sheet"), r["message"])
+        self.assertNotIn("rests on a quoted source", r["message"])
+        self.assertIn("did not read the documents", r["message"])
+
     def test_refusals(self):
         fake = Fake(lambda b: (200, {"ok": True, "result": {}}))
         configure_exchange(transport=fake)

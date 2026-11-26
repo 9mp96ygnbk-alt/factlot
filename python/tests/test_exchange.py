@@ -258,3 +258,8 @@ class Citations(unittest.TestCase):
         self.assertIn("row or line", citation_problem(row_only, docs, True))
         self.assertIn("no SHA-256 fingerprint", citation_problem(quoted, set(), False))
         self.assertIn("no source", citation_problem({"provenance": {"sources": []}}, docs, True))
+
+    def test_fact_sheet_refuses_inferred(self):
+        from factlot.exchange import citation_problem
+        inferred = {"provenance": {"method": "inferred", "sources": [{"document_id": "doc:a", "page": 2, "quote": "Rent is $10."}]}}
+        self.assertIn("inferred", citation_problem(inferred, {"doc:a"}, True))

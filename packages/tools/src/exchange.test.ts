@@ -1178,6 +1178,31 @@ const pubFact = (section?: string): Json => ({
   },
 });
 
+test("citationProblem: a fact sheet refuses an inferred fact, even one with a quote and page", () => {
+  const docs = new Set(["doc:a"]);
+  const inferred: Json = {
+    provenance: {
+      method: "inferred",
+      sources: [{ document_id: "doc:a", page: 2, quote: "Rent is $10." }],
+    },
+  };
+  assert.match(citationProblem(inferred, docs, true)!, /inferred/);
+});
+
+test("fact_sheet sent for real: the answer says only what FactLot checked", async () => {
+  const { pkg, ids } = makePackage();
+  const x = fakeExchange(sheetSent(false));
+  configureExchange({ fetch: x.f, siteUrl: "https://site.test" });
+  const o = await runWithExchangeCaller({ accountId: "acct_1" }, () =>
+    runToolAsync("fact_package_send", sheetInput(pkg, ids)),
+  );
+  assert.ok(o.ok, JSON.stringify(o));
+  const m = (o.result as Json).message as string;
+  assert.match(m, /^SENT FOR REAL: the fact sheet/);
+  assert.doesNotMatch(m, /rests on a quoted source/);
+  assert.match(m, /did not read the documents/);
+});
+
 test("citationProblem: the record's rule for what proves a fact", () => {
   const docs = new Set([`fl:document:sha256-${"c".repeat(64)}`, "doc:a"]);
   const quoted: Json = {

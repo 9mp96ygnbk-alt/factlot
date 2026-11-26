@@ -140,6 +140,10 @@ def citation_problem(fact: dict[str, Any], fingerprints: set[str], fact_sheet: b
     sources = prov.get("sources") if isinstance(prov.get("sources"), list) else []
     if not sources:
         return "has no source in its provenance"
+    # A fact sheet states facts that rest on a source; an inferred fact is a conclusion, not one of them.
+    if fact_sheet and prov.get("method") == "inferred":
+        return ("is an inferred fact (provenance method inferred); a fact sheet takes only facts read from a source, "
+                "so give the extracted or public-record facts it rests on")
     for src in sources:
         src = src if isinstance(src, dict) else {}
         quote = src.get("quote")
@@ -304,8 +308,10 @@ def send_fact_package(args: dict[str, Any]) -> dict[str, Any]:
     elif fact_sheet:
         message = (f"SENT FOR REAL: the fact sheet was sent to {to_org}. Nothing is recorded as relied on yet: a reliance is recorded for "
                    f"each item when a relying party, a different firm from the sender, records its own on its link. There is no answer "
-                   f"step. FactLot checked that each item rests on a quoted source in the package; the sender's statement of the items, "
-                   f"not FactLot, is what a relying party relies on.")
+                   f"step. FactLot checked only that each fact an item rests on gives, in each source, a quote and page (or, for a "
+                   f"public-record fact, its row or line in the captured file) and a document whose SHA-256 fingerprint is in the "
+                   f"package; it did not read the documents. The sender's statement of the items, not FactLot, is what a relying "
+                   f"party relies on.")
     elif rent_roll:
         message = (f"SENT FOR REAL: the certified rent roll was sent to {to_org}. Nothing is recorded as relied on yet: a reliance "
                    f"is recorded for each line graded as matching when a lender or buyer, a different firm from the sender, "
