@@ -127,7 +127,9 @@ def actionable_outcome(outcome: dict[str, Any], args: Any, schema: dict[str, Any
     for p in dict.fromkeys(i["path"] for i in named):
         if _shown(p) != p:
             message = message.replace(p, _shown(p))
-    out = {**outcome, "message": message, "fields": fields, "fix": fix}
-    if any(redact_secrets(str(i.get("path", ""))) != i.get("path", "") for i in issues):
-        out["issues"] = [{**i, "path": redact_secrets(str(i.get("path", "")))} for i in issues]
+    # A key- or token-shaped VALUE the message or an issue's message quotes is not shown either.
+    out = {**outcome, "message": redact_secrets(message), "fields": fields, "fix": redact_secrets(fix)}
+    if issues:
+        out["issues"] = [{**i, "path": redact_secrets(str(i.get("path", ""))),
+                          "message": redact_secrets(str(i.get("message", "")))} for i in issues]
     return out

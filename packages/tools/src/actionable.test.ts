@@ -75,3 +75,62 @@ test("F7: a long or secret-looking unknown field name is cut to 64 characters in
     else assert.equal(e.issues[0]!.path, key);
   }
 });
+
+// Secret-shaped VALUES (not only names) are never echoed in `message` or `issues[i].message`.
+// Shapes treated as secrets: sk_/pk_/rk_ live|test keys, fl_live_/fl_free_/fl_guest_ keys, GitHub tokens
+// (ghp_ ... github_pat_), Slack xox tokens, AWS AKIA ids, JWTs (eyJ...), "Bearer <credential>", and any run of
+// 32 or more key characters that mixes upper case, lower case and digits. Shown as they are: a parcel number,
+// a tax year, a hexadecimal hash (lower case and digits only, such as a SHA-256 document id), a short ID.
+test("a key- or token-shaped value is not echoed in message or issues[].message, on any tool", async () => {
+  const SK = "sk_live_" + "Ab3".repeat(10);
+  const FL = "fl_live_" + "Zz9".repeat(10);
+  const GEN = "Q7f" + "kL2pX9".repeat(6);
+  const BEARER = "Bearer abcDEF123456";
+  const cases: [string, unknown][] = [
+    ["calculate_batch", { calculations: [{ tool: SK, arguments: {} }] }],
+    ["calc_npv", { rate: SK, cash_flows: [1, 2] }],
+    ["calc_npv", { rate: 0.1, cash_flows: [GEN] }],
+    ["calc_npv", { rate: BEARER, cash_flows: [1] }],
+    [
+      "fact_package_send",
+      {
+        package: { facts: [] },
+        kind: "fact_sheet",
+        title: "x",
+        subject: { label: "x" },
+        from: { organisation: "A Co", person: "a" },
+        to: { organisation: "B Co", person: "b" },
+        items: [
+          {
+            key: SK,
+            label: "l",
+            value: "v",
+            position: "state_ours",
+            fact_ids: [FL],
+          },
+        ],
+        approved_by: "a",
+        approval_confirmed: true,
+      },
+    ],
+  ];
+  for (const [tool, args] of cases) {
+    const o = await runToolAsync(tool, args);
+    // calculate_batch answers ok with each calculator's error inside its entry.
+    const all = JSON.stringify(tool === "calculate_batch" ? o : errOf(o));
+    for (const s of [SK, FL, GEN, "abcDEF123456"])
+      assert.equal(all.includes(s), false, `${tool} leaks ${s.slice(0, 8)}`);
+  }
+});
+
+test("an ordinary value (parcel number, tax year, hash id) is still shown in the error", async () => {
+  const HASH = "a".repeat(10) + "0123456789abcdef".repeat(3) + "ab";
+  const e = errOf(
+    await runToolAsync("id_parse", { urn: `parcel-48-0123-4567-${HASH}` }),
+  );
+  assert.ok(e.message.includes(HASH), e.message);
+  for (const v of ["2026", "48-0123-4567-089"]) {
+    const e2 = errOf(await runToolAsync("id_parse", { urn: v }));
+    assert.ok(e2.message.includes(v), e2.message);
+  }
+});

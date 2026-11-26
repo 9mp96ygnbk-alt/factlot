@@ -167,13 +167,15 @@ export function actionableOutcome<T extends { ok: boolean }>(
   let message = e.message;
   for (const p of new Set(named.map((i) => i.path)))
     if (shown(p) !== p) message = message.split(p).join(shown(p));
-  const issues = e.issues.map((i) =>
-    redactSecrets(i.path) === i.path
-      ? i
-      : { ...i, path: redactSecrets(i.path) },
-  );
+  // A key- or token-shaped VALUE the message or an issue's message quotes is not shown either.
+  message = redactSecrets(message);
+  const issues = e.issues.map((i) => ({
+    ...i,
+    path: redactSecrets(i.path),
+    message: redactSecrets(i.message),
+  }));
   return {
     ...outcome,
-    error: { ...e, message, issues, fields, fix },
+    error: { ...e, message, issues, fields, fix: redactSecrets(fix) },
   } as unknown as T;
 }

@@ -91,3 +91,36 @@ class EchoedNames(unittest.TestCase):
             self.assertIn("looks like a key or token", json.dumps(direct))
         plain = factlot.run_tool("calc_irr", {"cash_flows": [-1, 2], "discount_rat": 0.1})
         self.assertIn("discount_rat", json.dumps(plain))
+
+
+class SecretValues(unittest.TestCase):
+    """Key- or token-shaped values are not echoed (shapes listed in actionable.ts); ordinary values are."""
+
+    SK = "sk_live_" + "Ab3" * 10
+    FL = "fl_live_" + "Zz9" * 10
+    GEN = "Q7f" + "kL2pX9" * 6
+
+    def test_values_not_echoed(self):
+        cases = [
+            ("calculate_batch", {"calculations": [{"tool": self.SK, "arguments": {}}]}),
+            ("calc_npv", {"rate": self.SK, "cash_flows": [1, 2]}),
+            ("calc_npv", {"rate": 0.1, "cash_flows": [self.GEN]}),
+            ("calc_npv", {"rate": "Bearer abcDEF123456", "cash_flows": [1]}),
+            ("fact_package_send", {
+                "package": {"facts": []}, "kind": "fact_sheet", "title": "x", "subject": {"label": "x"},
+                "from": {"organisation": "A Co", "person": "a"}, "to": {"organisation": "B Co", "person": "b"},
+                "items": [{"key": self.SK, "label": "l", "value": "v", "position": "state_ours", "fact_ids": [self.FL]}],
+                "approved_by": "a", "approval_confirmed": True}),
+        ]
+        for tool, args in cases:
+            e = factlot.run_tool(tool, args)
+            if tool != "calculate_batch":
+                self.assertIn("error", e, tool)
+            s = str(e)
+            for secret in (self.SK, self.FL, self.GEN, "abcDEF123456"):
+                self.assertNotIn(secret, s, tool)
+
+    def test_ordinary_values_shown(self):
+        h = "a" * 10 + "0123456789abcdef" * 3 + "ab"
+        e = factlot.run_tool("id_parse", {"urn": f"parcel-48-0123-4567-{h}"})
+        self.assertIn(h, e["message"])
