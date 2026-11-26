@@ -13,8 +13,8 @@
  *
  * Rules: deterministic (same inputs, same statements; no model, no clock: `as_of` is an input); no
  * source, no fact (a lease statement without a verified lease fact behind it is never produced);
- * nothing is approximated. The statements are facts and arithmetic, not legal advice: the tenant's
- * signature, not FactLot, is what makes a certificate an estoppel. python/src/factlot/estoppel.py is
+ * nothing is approximated. The statements are facts and arithmetic, not legal advice, prepared for the
+ * tenant to answer; FactLot never signs or answers for the tenant. python/src/factlot/estoppel.py is
  * the same code; spec/differential runs both on the same inputs.
  *
  * Hosted plan: like audit_expense_statement, a caller without a Pro or Team key gets the summary only
@@ -1532,7 +1532,7 @@ export function prepareEstoppel(input: EstoppelInput): Json {
     warnings,
     notes: [
       "These statements are facts and arithmetic, not legal advice. A statement marked from the lease shows the quote and page it rests on; a statement marked tenant to confirm has no lease source because only the tenant can know it.",
-      "The tenant's signature, not FactLot, is what makes this certificate an estoppel. FactLot prepares the statements and records who confirmed or disputed each; nothing here binds the tenant until the tenant answers.",
+      "FactLot prepares the statements for the tenant to answer and records who confirmed or disputed each; FactLot never signs or answers for the tenant, and a statement shows no answer of the tenant's until the tenant gives one.",
       "A statement with a gap or a conflict is withheld from the items to send until a person resolves it.",
     ],
   };

@@ -91,3 +91,19 @@ test("review: no doubled words, no legal conclusion in estoppel_prepare, and a m
     /also counts as one registry lookup/,
   );
 });
+
+test("G7: no description, prompt or comment says what makes a certificate an estoppel (a legal conclusion)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const conclusion =
+    /makes? (a certificate |it |this |this certificate )?an estoppel|what makes a certificate|binds the tenant/i;
+  for (const t of tools) assert.doesNotMatch(t.description, conclusion, t.name);
+  for (const f of [
+    "../../mcp/src/prompts.ts",
+    "./estoppel.ts",
+    "../../reports/src/kinds/estoppel.ts",
+    "../../../python/src/factlot/estoppel.py",
+  ]) {
+    const text = readFileSync(new URL(f, import.meta.url), "utf8");
+    assert.doesNotMatch(text, conclusion, f);
+  }
+});
