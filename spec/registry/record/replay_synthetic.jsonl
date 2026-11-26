@@ -1,0 +1,12 @@
+# A small synthetic recording for scripts/registry/replay.ts (the November 20 recordings are not in this repository).
+# Pack counties (48997, 24998) and the record-served test county 48995 (the fake bridge's capture).
+{"tool": "registry_coverage", "input": {}}
+{"tool": "registry_resolve_parcel", "input": {"state_fips": "48", "county_fips": "997", "apn": "1000001"}}
+{"tool": "registry_get", "input": {"urn": "fl:parcel:us-48997:1000001"}}
+{"tool": "registry_tx_equity_candidates", "arguments": {"urn": "fl:parcel:us-48997:1000001", "area_band": 0.35, "year_band": 15, "min_matches": 10, "limit": 50}}
+{"name": "registry_search_address", "arguments": {"query": "1 Alpha Plaza", "county_fips": "48997"}, "recorded_at": "2026-11-20T10:00:00Z"}
+{"tool": "registry_resolve_parcel", "input": {"state_fips": "48", "county_fips": "995", "apn": "1000001"}}
+{"tool": "registry_get", "input": {"urn": "fl:parcel:us-48995:1000001", "include_history": true}}
+{"tool": "registry_tx_equity_candidates", "input": {"urn": "fl:parcel:us-48995:1000001", "area_band": 0.35, "year_band": 15, "min_matches": 10, "limit": 50}}
+{"tool": "registry_get", "input": {"urn": "fl:parcel:us-48995:9999999"}}
+{"tool": "registry_get", "input": {"urn": "not a urn"}}

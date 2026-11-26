@@ -6,6 +6,9 @@
 //   node --experimental-strip-types --conditions=factlot-source scripts/site/gen-hosted.ts <pack dir>
 //   node --experimental-strip-types --conditions=factlot-source scripts/site/gen-hosted.ts --text   (from hosted.json)
 //   node --experimental-strip-types --conditions=factlot-source scripts/site/gen-hosted.ts --check  (fail if out of date)
+//   ... gen-hosted.ts <pack dir> --record-coverage <api.registry_coverage answer.json> --record-counties 48995,...
+//       (one store: the counties the registry Worker serves from the record, stated from the record's own coverage
+//       answer, never written by hand; --record-counties defaults to RECORD_COUNTIES)
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -13,6 +16,10 @@ import { fileURLToPath } from "node:url";
 
 import { ANONYMOUS_REGISTRY_LOOKUPS_PER_DAY } from "../../deploy/cloudflare/src/plans.ts";
 import type { Manifest } from "../../deploy/registry/src/format.ts";
+import {
+  recordCounties,
+  withRecordCoverage,
+} from "../../deploy/registry/src/record.ts";
 import { countyName } from "../../packages/tools/src/county_names.ts";
 
 import { FIELDS_DATA, fieldsData, writeFieldsData } from "./gen-fields.ts";
@@ -166,7 +173,15 @@ function writeData(data: HostedData): void {
 async function main(argv: string[]): Promise<void> {
   const check = argv.includes("--check");
   const textOnly = argv.includes("--text");
-  const packDir = argv.find((a) => !a.startsWith("--"));
+  const valueOf = (flag: string) => {
+    const i = argv.indexOf(flag);
+    return i >= 0 ? argv[i + 1] : undefined;
+  };
+  const recordFile = valueOf("--record-coverage");
+  const flagValues = new Set(
+    [recordFile, valueOf("--record-counties")].filter((v) => v !== undefined),
+  );
+  const packDir = argv.find((a) => !a.startsWith("--") && !flagValues.has(a));
   if (!check && !textOnly && !packDir) {
     console.error(
       "usage: gen-hosted.ts <pack dir> | --text | --check  (see the comment at the top)",
@@ -175,9 +190,22 @@ async function main(argv: string[]): Promise<void> {
   }
   let data: HostedData;
   if (packDir) {
-    const m = JSON.parse(
+    let m = JSON.parse(
       readFileSync(join(packDir, "manifest.json"), "utf8"),
     ) as Manifest;
+    if (recordFile) {
+      const counties = recordCounties(
+        valueOf("--record-counties") ?? process.env.RECORD_COUNTIES,
+      );
+      m = withRecordCoverage(
+        m,
+        JSON.parse(readFileSync(recordFile, "utf8")) as Record<string, unknown>,
+        counties,
+      );
+      console.log(
+        `coverage: ${counties.size} counties from the record's coverage answer (${recordFile})`,
+      );
+    }
     const texas = (
       JSON.parse(
         readFileSync(join(root, "site/_data/texas-counties.json"), "utf8"),

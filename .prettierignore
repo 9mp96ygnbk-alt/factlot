@@ -8,3 +8,4 @@ deploy/cloudflare/public/
 site/_content/coverage-geometry.json
 site/_data/stories/
 scripts/site/fixtures/
+spec/registry/record/api_capture.json

@@ -5,6 +5,7 @@
  */
 import { FactLotIdError, parse } from "@factlot/id";
 
+import type { RegistryCoverage } from "../../../packages/tools/src/registry.ts";
 import {
   TEXAS_FIPS,
   TX_EQUITY_NOTICE,
@@ -40,6 +41,23 @@ import {
   hostedParcelMiss,
   hostedRecordMiss,
 } from "./hosted.ts";
+import {
+  BridgeInputError,
+  BridgeUnavailable,
+  PoolTooLarge,
+  mergedCoverage,
+  mergedCoverageResult,
+  parcelCounty,
+  recordCoverageAnswer,
+  recordCoveragePart,
+  recordGetResult,
+  recordParcel,
+  recordSearchAddress,
+  recordTxEquity,
+  servedByRecord,
+  whereCounty,
+  type RecordBackend,
+} from "./record.ts";
 import { searchAddress, searchEntities } from "./search.ts";
 import type { Pack } from "./store.ts";
 
@@ -118,34 +136,71 @@ async function parcelUrn(
   stateFips: string,
   countyFips: string,
   apn: string,
+  rb?: RecordBackend,
 ): Promise<string> {
   const m = await pack.manifest();
   const region = `us-${stateFips}${countyFips}`;
+  // A record-served county: the record keys parcels with rule 2 (ops.parcel_key), whatever the pack was built with.
+  if (servedByRecord(rb, `${stateFips}${countyFips}`))
+    return parcelUrnForRule(CURRENT_PARCEL_RULE, stateFips, countyFips, apn);
   const rule = Object.hasOwn(m.counties, region)
     ? m.dbs[m.counties[region]!]!.parcel_rule
     : CURRENT_PARCEL_RULE;
   return parcelUrnForRule(rule, stateFips, countyFips, apn);
 }
 
-async function notFound(pack: Pack, urn: string): Promise<never> {
+async function notFound(
+  pack: Pack,
+  urn: string,
+  rb?: RecordBackend,
+): Promise<never> {
   const m = await pack.manifest();
-  const coverage = hostedRecordMiss(m, m.coverage, urn);
+  const coverage = hostedRecordMiss(m, await coverageOf(pack, rb), urn);
   throw new Missing(
     `no registry record for ${urn}: ${String(coverage.message)}`,
     coverage,
   );
 }
 
-async function run(pack: Pack, tool: string, i: Input): Promise<unknown> {
+/**
+ * What the Worker serves: the pack's coverage, or with a record source the pack's without the record-served
+ * counties and the record's part (api.registry_coverage) merged in.
+ */
+async function coverageOf(
+  pack: Pack,
+  rb: RecordBackend | undefined,
+): Promise<RegistryCoverage> {
   const m = await pack.manifest();
-  const cov = m.coverage;
+  if (!rb) return m.coverage;
+  return mergedCoverage(
+    m.coverage,
+    recordCoveragePart(await recordCoverageAnswer(rb), rb.counties),
+    rb.counties,
+  );
+}
+
+async function run(
+  pack: Pack,
+  tool: string,
+  i: Input,
+  rb?: RecordBackend,
+): Promise<unknown> {
+  const m = await pack.manifest();
+  // The pack's own coverage when no county is record-served: exactly today's answers.
+  const covAll = (): Promise<RegistryCoverage> =>
+    rb ? coverageOf(pack, rb) : Promise.resolve(m.coverage);
   switch (tool) {
     case "registry_get": {
       const urn = str(i, "urn");
       const asOf = optStr(i, "as_of");
       parse(urn);
+      if (servedByRecord(rb, parcelCounty(urn))) {
+        const rec = await recordParcel(rb, urn);
+        if (!rec) return notFound(pack, urn, rb);
+        return recordGetResult(urn, rec, i.include_history === true, asOf);
+      }
       const entry = await pack.entry(urn);
-      if (!entry) return notFound(pack, urn);
+      if (!entry) return notFound(pack, urn, rb);
       return getResult(
         entry,
         m.dbs[entry.k]!.dates,
@@ -157,10 +212,14 @@ async function run(pack: Pack, tool: string, i: Input): Promise<unknown> {
     case "registry_resolve_parcel": {
       const s = str(i, "state_fips");
       const c = str(i, "county_fips");
-      const urn = await parcelUrn(pack, s, c, str(i, "apn"));
+      const urn = await parcelUrn(pack, s, c, str(i, "apn"), rb);
+      if (servedByRecord(rb, `${s}${c}`))
+        return (await recordParcel(rb, urn, false))
+          ? { urn }
+          : { urn: null, coverage: hostedParcelMiss(m, await covAll(), s, c) };
       return (await pack.entry(urn))
         ? { urn }
-        : { urn: null, coverage: hostedParcelMiss(m, cov, s, c) };
+        : { urn: null, coverage: hostedParcelMiss(m, await covAll(), s, c) };
     }
     case "registry_resolve_external": {
       const system = str(i, "system");
@@ -168,11 +227,31 @@ async function run(pack: Pack, tool: string, i: Input): Promise<unknown> {
       const urn = await pack.crosswalk(system, id);
       return urn
         ? { urn }
-        : { urn: null, coverage: externalMiss(cov, system, id) };
+        : { urn: null, coverage: externalMiss(await covAll(), system, id) };
     }
     case "registry_search_address": {
       const query = typeof i.query === "string" ? i.query : str(i, "address");
       const where = addressWhereOf(i);
+      const county = whereCounty(where);
+      if (county !== null && servedByRecord(rb, county)) {
+        const found = await recordSearchAddress(rb, county, query, limitOf(i));
+        return found.length
+          ? hostedAddressFoundOf(
+              m,
+              await covAll(),
+              addressFound(query, where, found),
+            )
+          : {
+              results: found,
+              coverage: hostedAddressMiss(
+                m,
+                await covAll(),
+                query,
+                where,
+                null,
+              ),
+            };
+      }
       const { results, hint } = await searchAddress(
         pack,
         query,
@@ -180,17 +259,21 @@ async function run(pack: Pack, tool: string, i: Input): Promise<unknown> {
         where,
       );
       return results.length
-        ? hostedAddressFoundOf(m, cov, addressFound(query, where, results))
+        ? hostedAddressFoundOf(
+            m,
+            m.coverage,
+            addressFound(query, where, results),
+          )
         : {
             results,
-            coverage: hostedAddressMiss(m, cov, query, where, hint),
+            coverage: hostedAddressMiss(m, await covAll(), query, where, hint),
           };
     }
     case "registry_search_entities": {
       const results = await searchEntities(pack, str(i, "query"), limitOf(i));
       return results.length
         ? { results }
-        : { results, coverage: hostedEntitiesMiss(m, cov) };
+        : { results, coverage: hostedEntitiesMiss(m, await covAll()) };
     }
     case "registry_owned_by": {
       const urn = str(i, "entity_urn");
@@ -205,25 +288,45 @@ async function run(pack: Pack, tool: string, i: Input): Promise<unknown> {
       return {
         results: [],
         buildings: [],
-        coverage: hostedEntityMiss(m, cov, parts[0] ?? "", entry !== undefined),
+        coverage: hostedEntityMiss(
+          m,
+          await covAll(),
+          parts[0] ?? "",
+          entry !== undefined,
+        ),
       };
     }
     case "registry_recorded_facts":
-      return recordedFacts(pack, i);
-    case "registry_coverage":
-      return i.fields === true && m.coverage_result_fields !== undefined
-        ? m.coverage_result_fields
-        : m.coverage_result;
+      return recordedFacts(pack, i, rb);
+    case "registry_coverage": {
+      const packResult =
+        i.fields === true && m.coverage_result_fields !== undefined
+          ? m.coverage_result_fields
+          : m.coverage_result;
+      if (!rb) return packResult;
+      // The record-served counties from api.registry_coverage, never from a hand-written list.
+      return mergedCoverageResult(
+        packResult as Record<string, unknown>,
+        await covAll(),
+        recordCoveragePart(await recordCoverageAnswer(rb), rb.counties),
+        m.versions,
+        i.fields === true && m.coverage_result_fields !== undefined,
+      );
+    }
     case "registry_tx_equity_candidates":
-      return txEquity(pack, i);
+      return txEquity(pack, i, rb);
     case "registry_tx_equity_candidates_batch":
-      return txEquityBatch(pack, i);
+      return txEquityBatch(pack, i, rb);
   }
   throw new Error(`unhandled tool ${tool}`);
 }
 
 // registry_recorded_facts: a capped record's lists from its pages (g/<k>/r/), any other record's from its facts.
-async function recordedFacts(pack: Pack, i: Input): Promise<unknown> {
+async function recordedFacts(
+  pack: Pack,
+  i: Input,
+  rb?: RecordBackend,
+): Promise<unknown> {
   const urn = str(i, "urn");
   const predicate = optStr(i, "predicate");
   const cursor = optStr(i, "cursor");
@@ -241,8 +344,17 @@ async function recordedFacts(pack: Pack, i: Input): Promise<unknown> {
       },
     ]);
   parse(urn);
+  if (servedByRecord(rb, parcelCounty(urn))) {
+    // The record holds no recorded sales or documents in FactLot's model yet (docs/ONE-STORE-MAPPING.md): an
+    // empty page for a parcel it serves.
+    if (!(await recordParcel(rb, urn, false))) return notFound(pack, urn, rb);
+    const none = parseRecordedCursor(cursor, {});
+    if (!none)
+      throw new InputIssue([{ path: "cursor", message: RECORDED_CURSOR_HELP }]);
+    return recordedPage(urn, predicate, {}, none, {}, limit);
+  }
   const entry = await pack.entry(urn);
-  if (!entry) return notFound(pack, urn);
+  if (!entry) return notFound(pack, urn, rb);
   const lists: Record<string, PagedList | unknown[]> = {};
   const totals: Record<string, number> = {};
   if (entry.f) {
@@ -290,7 +402,11 @@ async function recordedFacts(pack: Pack, i: Input): Promise<unknown> {
 
 // The catalog's registry_tx_equity_candidates checks, in its order; then the candidates from the pack (equity.ts), or
 // the SDK's NotFound for a parcel the pack does not hold.
-async function txEquity(pack: Pack, i: Input): Promise<unknown> {
+async function txEquity(
+  pack: Pack,
+  i: Input,
+  rb?: RecordBackend,
+): Promise<unknown> {
   const urnIn = optStr(i, "urn");
   const stateIn = optStr(i, "state_fips");
   const countyIn = optStr(i, "county_fips");
@@ -322,10 +438,11 @@ async function txEquity(pack: Pack, i: Input): Promise<unknown> {
     const withheld = txEquityWithheld(countyIn!);
     if (withheld)
       throw new InputIssue([{ path: "county_fips", message: withheld }]);
-    urn = await parcelUrn(pack, state, countyIn!, apnIn!);
+    urn = await parcelUrn(pack, state, countyIn!, apnIn!, rb);
   }
-  const entry = await pack.entry(urn);
-  if (!entry) return notFound(pack, urn);
+  const record = servedByRecord(rb, parcelCounty(urn));
+  const entry = record ? undefined : await pack.entry(urn);
+  if (!record && !entry) return notFound(pack, urn, rb);
   const num = (k: string): number => {
     const v = i[k];
     if (typeof v !== "number")
@@ -358,6 +475,12 @@ async function txEquity(pack: Pack, i: Input): Promise<unknown> {
     same_local_use_code: flag("same_local_use_code"),
     ...(codes === undefined ? {} : { local_use_codes: codes as string[] }),
   };
+  if (record) {
+    // FactLot's own rule on the record's rows (record.ts), never the record's stand-in rule.
+    const answer = await recordTxEquity(rb!, urn, params);
+    if (!answer) return notFound(pack, urn, rb);
+    return answer;
+  }
   if (
     (params.same_local_use_code || params.local_use_codes) &&
     ((await pack.manifest()).equity?.rv ?? 1) < EQUITY_ROW_VERSION
@@ -365,7 +488,7 @@ async function txEquity(pack: Pack, i: Input): Promise<unknown> {
     throw new Unavailable(
       "this registry build holds no local use codes for candidates; same_local_use_code and local_use_codes need the next registry build",
     );
-  return equityFromPack(pack, urn, entry, params);
+  return equityFromPack(pack, urn, entry!, params);
 }
 
 /** A tool error as runTool reports it, or undefined for an error that is not a tool outcome. */
@@ -383,6 +506,21 @@ function toolError(err: unknown): ToolError | undefined {
     };
   if (err instanceof Unavailable)
     return { error: "RegistryUnavailable", message: err.message, issues: [] };
+  // The record bridge: a refused input names its field (an input error, never metered); no answer is unavailable.
+  if (err instanceof BridgeInputError)
+    return {
+      error: "InputError",
+      message: `invalid input: ${err.message}`,
+      issues: [{ path: err.field, message: err.message }],
+    };
+  if (err instanceof BridgeUnavailable)
+    return {
+      error: "RegistryUnavailable",
+      message: "the registry's record source did not answer; try again shortly",
+      issues: [],
+    };
+  if (err instanceof PoolTooLarge)
+    return { error: "RegistryUnavailable", message: err.message, issues: [] };
   return undefined;
 }
 
@@ -399,7 +537,11 @@ const TX_EQUITY_PARAMS = [
 
 // registry_tx_equity_candidates_batch (catalog.ts): each subject through the single-subject path, with its own
 // checks and errors; the rule and notice once at the top.
-async function txEquityBatch(pack: Pack, i: Input): Promise<unknown> {
+async function txEquityBatch(
+  pack: Pack,
+  i: Input,
+  rb?: RecordBackend,
+): Promise<unknown> {
   const subjects = i.subjects;
   if (!Array.isArray(subjects))
     throw new InputIssue([{ path: "subjects", message: "expected array" }]);
@@ -410,7 +552,7 @@ async function txEquityBatch(pack: Pack, i: Input): Promise<unknown> {
     const { id, ...subject } = raw;
     let answer: Input;
     try {
-      answer = (await txEquity(pack, { ...subject, ...params })) as Input;
+      answer = (await txEquity(pack, { ...subject, ...params }, rb)) as Input;
     } catch (err) {
       const error = toolError(err);
       // No registry is no answer for any subject: the whole call fails, as the single tool does.
@@ -442,6 +584,7 @@ export async function runRegistryTool(
   pack: Pack,
   tool: string,
   input: unknown,
+  record?: RecordBackend,
 ): Promise<ToolOutcome> {
   if (!(REGISTRY_TOOLS as readonly string[]).includes(tool))
     return {
@@ -456,7 +599,7 @@ export async function runRegistryTool(
     input && typeof input === "object" && !Array.isArray(input) ? input : {}
   ) as Input;
   try {
-    return { ok: true, result: await run(pack, tool, i) };
+    return { ok: true, result: await run(pack, tool, i, record) };
   } catch (err) {
     const error = toolError(err);
     if (error) return { ok: false, error };
