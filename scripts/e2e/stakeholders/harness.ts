@@ -325,9 +325,13 @@ export async function startAgent(): Promise<Agent> {
   const sent: Json[] = [];
   const exchange = createFakeExchange(sent);
   // The contract test (scripts/e2e/contract) runs the jobs against the record's real exchange function.
-  const real =
-    process.env.FACTLOT_STAKEHOLDER_EXCHANGE === "real" &&
-    !!process.env.FACTLOT_EXCHANGE_URL;
+  const wantsReal = process.env.FACTLOT_STAKEHOLDER_EXCHANGE === "real";
+  // Asked for the real exchange without its address: refuse, never fall back to the fake silently.
+  if (wantsReal && !process.env.FACTLOT_EXCHANGE_URL)
+    throw new Error(
+      "FACTLOT_STAKEHOLDER_EXCHANGE=real needs FACTLOT_EXCHANGE_URL; refusing to fall back to the fake exchange",
+    );
+  const real = wantsReal;
   if (real) configureExchange({ url: process.env.FACTLOT_EXCHANGE_URL });
   else configureExchange({ fetch: exchange.fetch });
   const [ct, st] = InMemoryTransport.createLinkedPair();

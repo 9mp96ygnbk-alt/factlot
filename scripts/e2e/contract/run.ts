@@ -23,6 +23,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { DB_NAME, asOwner, ownerSql, viaSu } from "./db.ts";
+import { exchangeJobsVerdict } from "./exchange_jobs.ts";
 
 const root = fileURLToPath(new URL("../../..", import.meta.url));
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -334,6 +335,11 @@ const real = jobLines.filter((j) => j.exchange === "real");
 summary.push(
   `stakeholder jobs: ${passed.length}/${jobLines.length} PASS; ${real.filter((j) => j.status === "PASS").length} of them used the real exchange (${real.map((j) => j.id).join(", ") || "none"})`,
 );
+// Jobs that fell back to the fake would let this pass without testing the record: fail unless every designed job
+// used the real exchange.
+const reach = exchangeJobsVerdict(jobLines);
+summary.push(`stakeholder jobs on the real exchange: ${reach.line}`);
+if (!reach.ok) failed = true;
 if (
   jobs.code !== 0 ||
   passed.length !== jobLines.length ||

@@ -1,222 +1,222 @@
 {
- "note": "Per-item proof label the record may send on a fact sheet item (proofOf / _proof_of in exchange.ts and exchange.py). Accepted field names: proof_status, proof, checked_against_record, read on the item, else on its facts. proof_status null means no field. proof_label null means the standard wording for the status.",
- "cases": [
-  {
-   "name": "proof_status proven",
-   "item": {
-    "proof_status": "proven"
-   },
-   "proof_status": "proven_by_record",
-   "proof_label": null
-  },
-  {
-   "name": "proof_status proven_by_record",
-   "item": {
-    "proof_status": "proven_by_record"
-   },
-   "proof_status": "proven_by_record",
-   "proof_label": null
-  },
-  {
-   "name": "proof_status upper case",
-   "item": {
-    "proof_status": "PROVEN"
-   },
-   "proof_status": "proven_by_record",
-   "proof_label": null
-  },
-  {
-   "name": "proof_status not_checked",
-   "item": {
-    "proof_status": "not_checked"
-   },
-   "proof_status": "not_checked_against_record",
-   "proof_label": null
-  },
-  {
-   "name": "record's own label passes through",
-   "item": {
-    "proof_status": "not checked against the record"
-   },
-   "proof_status": "not_checked_against_record",
-   "proof_label": "not checked against the record"
-  },
-  {
-   "name": "unchecked",
-   "item": {
-    "proof_status": "unchecked"
-   },
-   "proof_status": "not_checked_against_record",
-   "proof_label": null
-  },
-  {
-   "name": "not proven",
-   "item": {
-    "proof_status": "Not proven"
-   },
-   "proof_status": "not_checked_against_record",
-   "proof_label": null
-  },
-  {
-   "name": "unverified",
-   "item": {
-    "proof": "unverified"
-   },
-   "proof_status": "not_checked_against_record",
-   "proof_label": null
-  },
-  {
-   "name": "proof checked",
-   "item": {
-    "proof": "checked"
-   },
-   "proof_status": "proven_by_record",
-   "proof_label": null
-  },
-  {
-   "name": "proof not_checked_against_record",
-   "item": {
-    "proof": "not_checked_against_record"
-   },
-   "proof_status": "not_checked_against_record",
-   "proof_label": null
-  },
-  {
-   "name": "checked_against_record true",
-   "item": {
-    "checked_against_record": true
-   },
-   "proof_status": "proven_by_record",
-   "proof_label": null
-  },
-  {
-   "name": "checked_against_record false",
-   "item": {
-    "checked_against_record": false
-   },
-   "proof_status": "not_checked_against_record",
-   "proof_label": null
-  },
-  {
-   "name": "checked_against_record 'false'",
-   "item": {
-    "checked_against_record": "false"
-   },
-   "proof_status": "not_checked_against_record",
-   "proof_label": null
-  },
-  {
-   "name": "checked_against_record 'true'",
-   "item": {
-    "checked_against_record": "true"
-   },
-   "proof_status": "proven_by_record",
-   "proof_label": null
-  },
-  {
-   "name": "object with status and label",
-   "item": {
-    "proof_status": {
-     "status": "not_checked",
-     "label": "Not checked against the record"
+  "note": "Per-item proof label the record may send on a fact sheet item (proofOf / _proof_of in exchange.ts and exchange.py). Accepted field names: proof_status, proof, checked_against_record, read on the item, else on its facts. proof_status null means no field. proof_label null means the standard wording for the status.",
+  "cases": [
+    {
+      "name": "proof_status proven",
+      "item": {
+        "proof_status": "proven"
+      },
+      "proof_status": "proven_by_record",
+      "proof_label": null
+    },
+    {
+      "name": "proof_status proven_by_record",
+      "item": {
+        "proof_status": "proven_by_record"
+      },
+      "proof_status": "proven_by_record",
+      "proof_label": null
+    },
+    {
+      "name": "proof_status upper case",
+      "item": {
+        "proof_status": "PROVEN"
+      },
+      "proof_status": "proven_by_record",
+      "proof_label": null
+    },
+    {
+      "name": "proof_status not_checked",
+      "item": {
+        "proof_status": "not_checked"
+      },
+      "proof_status": "not_checked_against_record",
+      "proof_label": null
+    },
+    {
+      "name": "record's own label passes through",
+      "item": {
+        "proof_status": "not checked against the record"
+      },
+      "proof_status": "not_checked_against_record",
+      "proof_label": "not checked against the record"
+    },
+    {
+      "name": "unchecked",
+      "item": {
+        "proof_status": "unchecked"
+      },
+      "proof_status": "not_checked_against_record",
+      "proof_label": null
+    },
+    {
+      "name": "not proven",
+      "item": {
+        "proof_status": "Not proven"
+      },
+      "proof_status": "not_checked_against_record",
+      "proof_label": null
+    },
+    {
+      "name": "unverified",
+      "item": {
+        "proof": "unverified"
+      },
+      "proof_status": "not_checked_against_record",
+      "proof_label": null
+    },
+    {
+      "name": "proof checked",
+      "item": {
+        "proof": "checked"
+      },
+      "proof_status": "proven_by_record",
+      "proof_label": null
+    },
+    {
+      "name": "proof not_checked_against_record",
+      "item": {
+        "proof": "not_checked_against_record"
+      },
+      "proof_status": "not_checked_against_record",
+      "proof_label": null
+    },
+    {
+      "name": "checked_against_record true",
+      "item": {
+        "checked_against_record": true
+      },
+      "proof_status": "proven_by_record",
+      "proof_label": null
+    },
+    {
+      "name": "checked_against_record false",
+      "item": {
+        "checked_against_record": false
+      },
+      "proof_status": "not_checked_against_record",
+      "proof_label": null
+    },
+    {
+      "name": "checked_against_record 'false'",
+      "item": {
+        "checked_against_record": "false"
+      },
+      "proof_status": "not_checked_against_record",
+      "proof_label": null
+    },
+    {
+      "name": "checked_against_record 'true'",
+      "item": {
+        "checked_against_record": "true"
+      },
+      "proof_status": "proven_by_record",
+      "proof_label": null
+    },
+    {
+      "name": "object with status and label",
+      "item": {
+        "proof_status": {
+          "status": "not_checked",
+          "label": "Not checked against the record"
+        }
+      },
+      "proof_status": "not_checked_against_record",
+      "proof_label": "Not checked against the record"
+    },
+    {
+      "name": "object proven",
+      "item": {
+        "proof": {
+          "status": "proven"
+        }
+      },
+      "proof_status": "proven_by_record",
+      "proof_label": null
+    },
+    {
+      "name": "unrecognised word",
+      "item": {
+        "proof_status": "pending"
+      },
+      "proof_status": "unknown",
+      "proof_label": null
+    },
+    {
+      "name": "a number",
+      "item": {
+        "proof_status": 5
+      },
+      "proof_status": "unknown",
+      "proof_label": null
+    },
+    {
+      "name": "null is absent, next name is read",
+      "item": {
+        "proof_status": null,
+        "proof": "proven"
+      },
+      "proof_status": "proven_by_record",
+      "proof_label": null
+    },
+    {
+      "name": "no field at all",
+      "item": {
+        "key": "k"
+      },
+      "proof_status": null,
+      "proof_label": null
+    },
+    {
+      "name": "proof_status wins in order but a disagreement is never read as checked",
+      "item": {
+        "proof_status": "proven",
+        "checked_against_record": false
+      },
+      "proof_status": "not_checked_against_record",
+      "proof_label": null
+    },
+    {
+      "name": "one fact not checked makes the item not checked",
+      "item": {
+        "facts": [
+          {
+            "proof": "proven"
+          },
+          {
+            "proof": "not_checked"
+          }
+        ]
+      },
+      "proof_status": "not_checked_against_record",
+      "proof_label": null
+    },
+    {
+      "name": "all facts proven",
+      "item": {
+        "facts": [
+          {
+            "proof": "proven"
+          },
+          {
+            "checked_against_record": true
+          }
+        ]
+      },
+      "proof_status": "proven_by_record",
+      "proof_label": null
+    },
+    {
+      "name": "facts without the field",
+      "item": {
+        "facts": [
+          {
+            "id": "a"
+          }
+        ]
+      },
+      "proof_status": null,
+      "proof_label": null
     }
-   },
-   "proof_status": "not_checked_against_record",
-   "proof_label": "Not checked against the record"
-  },
-  {
-   "name": "object proven",
-   "item": {
-    "proof": {
-     "status": "proven"
-    }
-   },
-   "proof_status": "proven_by_record",
-   "proof_label": null
-  },
-  {
-   "name": "unrecognised word",
-   "item": {
-    "proof_status": "pending"
-   },
-   "proof_status": "unknown",
-   "proof_label": null
-  },
-  {
-   "name": "a number",
-   "item": {
-    "proof_status": 5
-   },
-   "proof_status": "unknown",
-   "proof_label": null
-  },
-  {
-   "name": "null is absent, next name is read",
-   "item": {
-    "proof_status": null,
-    "proof": "proven"
-   },
-   "proof_status": "proven_by_record",
-   "proof_label": null
-  },
-  {
-   "name": "no field at all",
-   "item": {
-    "key": "k"
-   },
-   "proof_status": null,
-   "proof_label": null
-  },
-  {
-   "name": "proof_status wins in order but a disagreement is never read as checked",
-   "item": {
-    "proof_status": "proven",
-    "checked_against_record": false
-   },
-   "proof_status": "not_checked_against_record",
-   "proof_label": null
-  },
-  {
-   "name": "one fact not checked makes the item not checked",
-   "item": {
-    "facts": [
-     {
-      "proof": "proven"
-     },
-     {
-      "proof": "not_checked"
-     }
-    ]
-   },
-   "proof_status": "not_checked_against_record",
-   "proof_label": null
-  },
-  {
-   "name": "all facts proven",
-   "item": {
-    "facts": [
-     {
-      "proof": "proven"
-     },
-     {
-      "checked_against_record": true
-     }
-    ]
-   },
-   "proof_status": "proven_by_record",
-   "proof_label": null
-  },
-  {
-   "name": "facts without the field",
-   "item": {
-    "facts": [
-     {
-      "id": "a"
-     }
-    ]
-   },
-   "proof_status": null,
-   "proof_label": null
-  }
- ]
+  ]
 }
