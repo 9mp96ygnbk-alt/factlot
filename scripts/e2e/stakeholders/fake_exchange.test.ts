@@ -262,3 +262,77 @@ test("fact_sheet end to end: relying parties have their own links, reliance is p
   assert.equal((byKey.get("share") as Json).relied_by[0].name, "Lee Lender");
   assert.deepEqual((byKey.get("roof") as Json).relied_by, []);
 });
+
+test("the fake refuses what the record refuses (contract test, 2026-11-26): a fact without its proof, one organisation on both sides, status on a link that is not the sender's", async () => {
+  const fx = createFakeExchange();
+  const post = async (body: Json) =>
+    (await (
+      await fx.fetch("x", { body: JSON.stringify(body) } as never)
+    ).json()) as Json;
+  const doc = `fl:document:sha256-${"c".repeat(64)}`;
+  const pub = (section?: string) => ({
+    format: "factlot.fact_package",
+    documents: [{ document_id: doc }],
+    facts: [
+      {
+        id: "pub1",
+        predicate: "parcel.market_value",
+        value: 1000000,
+        provenance: {
+          method: "public_record",
+          sources: [{ document_id: doc, ...(section ? { section } : {}) }],
+        },
+      },
+    ],
+  });
+  const sheet = (pkg: Json, kind = "fact_sheet") => ({
+    action: "send",
+    kind,
+    ...parties,
+    title: "Sheet",
+    package: pkg,
+    items: [
+      {
+        key: "roll",
+        label: "Roll",
+        value: 1000000,
+        position: "state_ours",
+        fact_ids: ["pub1"],
+      },
+    ],
+  });
+  // A public-record fact with its row: taken on a fact sheet, confirmed at sending, nothing recorded.
+  const okSend = await post(sheet(pub("row 7")));
+  assert.equal(okSend.ok, true, JSON.stringify(okSend));
+  assert.equal(okSend.result.status, "confirmed");
+  assert.deepEqual(okSend.result.reliances_recorded, []);
+  assert.equal(okSend.result.acting_for, null);
+  // The relier's page shows the row.
+  const page = await post({
+    action: "get",
+    id: okSend.result.id,
+    token: "counterpartyfixturetoken",
+  });
+  assert.equal(page.result.items[0].facts[0].sources[0].section, "row 7");
+  // Without its row, or on another kind: refused, as the record refuses it.
+  const noRow = await post(sheet(pub()));
+  assert.equal(noRow.ok, false);
+  assert.match(noRow.error, /row or line/);
+  const onEstoppel = await post(sheet(pub("row 7"), "estoppel"));
+  assert.equal(onEstoppel.ok, false);
+  assert.match(onEstoppel.error, /quote and a page/);
+  // One organisation on both sides.
+  const same = await post({
+    ...sheet(pub("row 7")),
+    to: { organisation: "SENDER CO" },
+  });
+  assert.equal(same.ok, false);
+  // status is the sender's link only.
+  const st = await post({
+    action: "status",
+    id: okSend.result.id,
+    token: "counterpartyfixturetoken",
+  });
+  assert.equal(st.ok, false);
+  assert.match(st.error, /sender's private link/);
+});

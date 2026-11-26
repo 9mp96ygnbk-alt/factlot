@@ -9,17 +9,12 @@
     },
     {
       "jobs": ["broker"],
-      "limit": "No tool records reliance: each relying party does it on its own link. The job performs the page's request against the in-process fake.",
+      "limit": "No tool records reliance: each relying party does it on its own link. The job performs the page's request (against the in-process fake, or the record's real function in the contract test).",
       "needs": "a web page (by design)"
     },
     {
-      "jobs": ["broker"],
-      "limit": "A fact_sheet item may rest on public-record (registry) facts, which carry a capture and load but no quote and page; the record's present send requires a quote and page for every fact an item rests on.",
-      "needs": "the record side (accept public-record citations for fact_sheet, or the sender supplies document facts)"
-    },
-    {
       "jobs": ["lender", "buyer"],
-      "limit": "A relying party cannot read a package through any tool (fact_package_status is the sender's link only); the fake lets any link read it.",
+      "limit": "A relying party cannot read a package through any tool (fact_package_status is the sender's link only, in the record and in the fake); jobs 4 and 5 read the estoppel on the relying party's own link, as its web page does (get).",
       "needs": "the record side plus a tool"
     },
     {

@@ -60,6 +60,8 @@ export interface JobOutcome {
   figures_before_failure?: number;
   tools: string[];
   limits: string[];
+  /** Which exchange the job reached, if any: the in-process fake, or the record's real function (contract test). */
+  exchange?: "fake" | "real";
   known_gap?: boolean;
   new_failure?: boolean;
   gap_closed?: boolean;
@@ -103,7 +105,11 @@ export async function runJob(job: Job, number: number): Promise<JobOutcome> {
     title: job.title,
   };
   const agent = await startAgent();
-  const done = () => ({ ms: Date.now() - started, tools: agent.toolsUsed() });
+  const done = () => ({
+    ms: Date.now() - started,
+    tools: agent.toolsUsed(),
+    ...(agent.usedExchange() ? { exchange: agent.exchangeMode } : {}),
+  });
   try {
     const r: JobResult = await job.run(agent);
     assertCited(agent, r);

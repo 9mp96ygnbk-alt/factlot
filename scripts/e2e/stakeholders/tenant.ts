@@ -78,8 +78,7 @@ export const job: Job = {
     if (sent.test_mode !== true)
       throw new Error("the fixture send must be in test mode");
     const status = await a.call("fact_package_status", {
-      package_id: sent.package_id,
-      token: "ownerfixturetoken",
+      status_link: sent.status_link_for_sender,
     });
     limits.push(
       "lease.audit_right is left out: its starts_from is not written in the clause, so doc_verify_facts holds it for a person's confirmation; the deadline and cost-shifting checks do not run unattended",

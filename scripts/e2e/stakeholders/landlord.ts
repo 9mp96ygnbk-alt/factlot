@@ -222,8 +222,7 @@ export const job: Job = {
     if (answered.test_mode !== true || answered.answered !== true)
       throw new Error("the fixture answer must be given in test mode");
     const seen = await a.call("fact_package_status", {
-      package_id: incoming.package_id,
-      token: "ownerfixturetoken",
+      status_link: incoming.status_link_for_sender,
     });
     if (seen.agreed !== 1 || seen.disputed !== decisions.length - 1)
       throw new Error(

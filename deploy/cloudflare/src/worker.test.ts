@@ -13829,6 +13829,18 @@ describe("fact_package_send: which account is calling", () => {
       });
       assert.equal((await run(e, bad.key)).acting, null);
     });
+
+    it("a mark the FactLot record would refuse (an email address, one character) is not used", async () => {
+      // The record refuses a whole send whose mark names an email address or is shorter than 2 characters.
+      for (const organisation of ["agent@example.invalid", "A"]) {
+        const e = env();
+        e.RL_ANON = new CountingLimit(1000);
+        const bad = await issue(e, {
+          acting_for: { organisation, role: "property_manager" },
+        });
+        assert.equal((await run(e, bad.key)).acting, null, organisation);
+      }
+    });
   });
 
   it("an inactive paid key is refused before any tool runs, so it is never an account", async () => {

@@ -124,7 +124,8 @@ class Respond(unittest.TestCase):
             "action": "respond", "id": ID, "token": "countertoken2", "responded_by_name": "Lee Landlord",
             "responded_by_org": "Landlord Co",
             "decisions": [{"key": "roof", "decision": "agree"},
-                          {"key": "fee", "decision": "dispute", "note": "The lease allows more. Our figure: 250.", "own_value": 250}]})
+                          {"key": "fee", "decision": "dispute", "note": "The lease allows more. Our figure: 250."}]})
+        # The record keeps own_value for an estoppel only: the figure is in the note and own_value is not sent.
         self.assertEqual((r["answered"], r["test_mode"], r["recorded_as"], r["agreed"], r["disputed"]), (True, True, "sandbox", 1, 1))
         self.assertTrue(r["message"].startswith("TEST MODE: "))
 

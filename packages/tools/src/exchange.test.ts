@@ -8,6 +8,11 @@ import {
   runToolAsync,
   runWithExchangeCaller,
 } from "./index.ts";
+import {
+  citationProblem,
+  cleanActingFor,
+  documentFingerprints,
+} from "./exchange.ts";
 
 afterEach(() => configureExchange({}));
 
@@ -124,7 +129,10 @@ const sentOk = (sandbox: boolean) => () => ({
       sandbox,
       owner_token: "ownertoken1",
       counterparty_token: "countertoken2",
-      reliances_recorded: [{ item: "share", reliance_id: 1 }],
+      // As the record answers (contract test): nothing is recorded at sending.
+      reliances_recorded: [],
+      reliance_note: "nothing is recorded at sending",
+      acting_for: null,
     },
   },
 });
@@ -287,8 +295,9 @@ test("sends through the public endpoint; the token is added only when configured
   assert.equal(rr.test_mode, false);
   assert.match(
     rr.message as string,
-    /^SENT FOR REAL: the FactLot record recorded 1 reliance now/,
+    /^SENT FOR REAL: nothing is recorded as relied on yet \(nothing is recorded at sending\)/,
   );
+  assert.equal((rr.recorded as Json).reliances_recorded, 0);
   assert.ok(!JSON.stringify(rr).includes("cre_testtoken"));
 });
 
@@ -909,8 +918,8 @@ test("fact_package_respond: reads the package, sends one decision per stated ite
       {
         key: "fee",
         decision: "dispute",
+        // The record keeps own_value for an estoppel only: the figure is in the note, and own_value is not sent.
         note: "The lease allows more. Our figure: 250.",
-        own_value: 250,
       },
     ],
   });
@@ -1089,4 +1098,153 @@ test("fact_package_respond: the one-time code step (email, then code) and the re
     code: "1",
   });
   assert.equal(both.ok, false);
+});
+
+// --- what the FactLot record requires (found by the contract test, scripts/e2e/contract) ----------------
+
+test("acting_for: the record's own answer says whether it stored the mark; without the record's token the mark is not sent", async () => {
+  const { pkg, ids } = makePackage();
+  // With the token and an account: sent, and the record returns it (no host store needed).
+  const stored = fakeExchange((b) => {
+    const r = sentOk(false)();
+    (r.json.result as Json).acting_for = b.acting_for ?? null;
+    return r;
+  });
+  configureExchange({ fetch: stored.f, token: "cre_app" });
+  const a = await runWithExchangeCaller(
+    { accountId: "acct_x", actingFor: AGENT },
+    () => runToolAsync("fact_package_send", baseInput(pkg, ids)),
+  );
+  assert.ok(a.ok, JSON.stringify(a));
+  const af = (a.result as Json).acting_for as Json;
+  assert.equal(af.recorded, true);
+  assert.equal(af.recorded_by_record, true);
+  assert.match(af.note as string, /The FactLot record stored/);
+  // No account (a test send): the token is not forwarded, so the mark is not sent and nothing claims it was stored.
+  const test = fakeExchange(sentOk(true));
+  configureExchange({ fetch: test.f, token: "cre_app" });
+  const b = await runWithExchangeCaller({ actingFor: AGENT }, () =>
+    runToolAsync("fact_package_send", baseInput(pkg, ids)),
+  );
+  assert.ok(b.ok);
+  assert.ok(!("acting_for" in test.seen[0]!.body));
+  const bf = (b.result as Json).acting_for as Json;
+  assert.equal(bf.recorded, false);
+  assert.equal(bf.recorded_by_record, false);
+});
+
+test("acting_for: a mark the record would refuse (an email address, one character, a long free-text role) is not a mark", () => {
+  assert.deepEqual(cleanActingFor(AGENT), AGENT);
+  for (const bad of [
+    { organisation: "agent@example.invalid", role: "broker" },
+    { organisation: "A", role: "broker" },
+    { organisation: " Padded Co", role: "broker" },
+    { organisation: "Agent Co", role: "x".repeat(61) },
+    { organisation: "Agent Co", role: "agent (Dallas)" },
+  ])
+    assert.equal(cleanActingFor(bad), undefined, JSON.stringify(bad));
+});
+
+const pubFact = (section?: string): Json => ({
+  id: "pub1",
+  predicate: "parcel.market_value",
+  value: 1000000,
+  provenance: {
+    method: "public_record",
+    sources: [
+      {
+        document_id: `fl:document:sha256-${"c".repeat(64)}`,
+        title: "Roll (record load 1)",
+        ...(section ? { section } : {}),
+      },
+    ],
+  },
+});
+
+test("citationProblem: the record's rule for what proves a fact", () => {
+  const docs = new Set([`fl:document:sha256-${"c".repeat(64)}`, "doc:a"]);
+  const quoted: Json = {
+    provenance: {
+      method: "extracted",
+      sources: [{ document_id: "doc:a", page: 2, quote: "Rent is $10." }],
+    },
+  };
+  assert.equal(citationProblem(quoted, docs, false), undefined);
+  assert.equal(citationProblem(quoted, docs, true), undefined);
+  // A public-record fact: its row in the capture proves it on a fact sheet only.
+  assert.equal(citationProblem(pubFact("row 12"), docs, true), undefined);
+  assert.equal(citationProblem(pubFact("line 2"), docs, true), undefined);
+  assert.match(
+    citationProblem(pubFact("row 12"), docs, false)!,
+    /quote and a page/,
+  );
+  assert.match(citationProblem(pubFact(), docs, true)!, /row or line/);
+  assert.match(
+    citationProblem(pubFact("somewhere"), docs, true)!,
+    /row or line/,
+  );
+  // An extracted fact never gets the row exemption, and every source's document needs a fingerprint.
+  const rowOnly: Json = {
+    provenance: {
+      method: "extracted",
+      sources: [{ document_id: "doc:a", section: "row 3" }],
+    },
+  };
+  assert.match(citationProblem(rowOnly, docs, true)!, /row or line/);
+  assert.match(
+    citationProblem(quoted, new Set(), false)!,
+    /no SHA-256 fingerprint/,
+  );
+  assert.match(
+    citationProblem({ provenance: { sources: [] } }, docs, true)!,
+    /no source/,
+  );
+});
+
+test("documentFingerprints: a document's own sha256, or a fl:document:sha256- id", () => {
+  const fp = documentFingerprints({
+    documents: [
+      { document_id: "doc:a", sha256: "a".repeat(64) },
+      { document_id: `fl:document:sha256-${"b".repeat(64)}` },
+      { document_id: "doc:none" },
+    ],
+  });
+  assert.deepEqual(
+    [...fp].sort(),
+    [`fl:document:sha256-${"b".repeat(64)}`, "doc:a"].sort(),
+  );
+});
+
+test("fact_package_send refuses, before any call, an item whose fact does not carry its proof", async () => {
+  const { pkg, ids } = makePackage();
+  const { f, seen } = fakeExchange(sentOk(true));
+  configureExchange({ fetch: f });
+  // Strip the quote from the first fact: the package no longer verifies as the same package, so build one.
+  const facts = (pkg.facts as Json[]).map((x) =>
+    x.id === ids[0]
+      ? {
+          ...x,
+          provenance: {
+            ...(x.provenance as Json),
+            sources: ((x.provenance as Json).sources as Json[]).map((s) => ({
+              ...s,
+              quote: undefined,
+            })),
+          },
+        }
+      : x,
+  );
+  const made = runTool("fact_package_create", {
+    facts,
+    title: "No quote",
+    created_at: "2026-11-19T12:00:00Z",
+  });
+  if (!made.ok) return; // fact_package_create itself refuses a fact without its quote: nothing to send.
+  const o = await runToolAsync(
+    "fact_package_send",
+    baseInput((made.result as Json).package as Json, ids),
+  );
+  assert.equal(o.ok, false);
+  assert.match(JSON.stringify(o), /quote and a page/);
+  assert.equal(seen.length, 0);
 });

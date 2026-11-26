@@ -71,16 +71,27 @@ export interface ActingFor {
   role: string;
 }
 
-/** The mark as shown: only its two fields, whatever else a store or the Record returned. */
+/** The role of a mark as the FactLot record takes it: a short plain word or phrase. */
+const ACTING_ROLE = /^[A-Za-z][A-Za-z0-9 _.,'&-]{0,59}$/;
+
+/**
+ * The mark as shown and sent: only its two fields, whatever else a store or the Record returned, and only when the
+ * FactLot record would take it (organisation 2 to 120 characters, one line, no email address; role a short plain word
+ * or phrase). The record refuses a whole send whose mark breaks its rule, so a mark that does not pass is not one.
+ */
 export function cleanActingFor(v: unknown): ActingFor | undefined {
   if (typeof v !== "object" || v === null || Array.isArray(v)) return undefined;
   const { organisation, role } = v as Record<string, unknown>;
   return typeof organisation === "string" &&
-    organisation.length > 0 &&
+    organisation.trim() === organisation &&
+    organisation.length >= 2 &&
     organisation.length <= 120 &&
+    !organisation.includes("@") &&
+    ![...organisation].some(
+      (ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127,
+    ) &&
     typeof role === "string" &&
-    role.length > 0 &&
-    role.length <= 80
+    ACTING_ROLE.test(role)
     ? { organisation, role }
     : undefined;
 }
@@ -195,7 +206,7 @@ export const ExchangeItem = z.object({
   position: z
     .enum(["accept_theirs", "state_ours"])
     .describe(
-      "accept_theirs: the sender accepts the counterparty's figure (recorded at once as relied on by the sender). state_ours: the sender states its own figure and asks the counterparty to agree or dispute it.",
+      "accept_theirs: the sender accepts the counterparty's figure (no answer is asked for it, and it is not recorded as a reliance). state_ours: the sender states its own figure and asks the counterparty to agree or dispute it; an agreed item is recorded as relied on by the counterparty when it answers.",
     ),
   their_value: Figure.optional().describe(
     "The counterparty's figure, when it differs (always give it for state_ours).",
@@ -205,7 +216,7 @@ export const ExchangeItem = z.object({
     .min(0)
     .max(20)
     .describe(
-      "The ids of the facts in the package this item rests on. Each fact must carry a source quote, page and document sha256. Only an estoppel statement the tenant alone can confirm (tenant_to_confirm true) may have none.",
+      "The ids of the facts in the package this item rests on. Each fact must carry a source quote, page and document sha256; on a fact sheet a public-record fact (registry_get) may instead carry its row or line in the captured file (section) with the capture's sha256. Only an estoppel statement the tenant alone can confirm (tenant_to_confirm true) may have none.",
     ),
   note: z
     .string()
@@ -306,7 +317,7 @@ export const FactPackageSendInput = z.object({
       "fact_sheet",
     ])
     .describe(
-      "What is being confirmed. fact_sheet: a one-way sheet of facts the sender states, each item resting on its source quote and page, with no answer step; the firm named in to and each of relying_parties get their own link and record reliance on each item. estoppel: the statements from estoppel_prepare, answered by the tenant and then open to a lender or buyer through relying_parties. rent_roll: a certified rent roll from rent_roll_certify, asserted by the sender (no answer step) and open at once to the lender or buyer named in to, and to relying_parties, who record reliance on each line graded as matching.",
+      "What is being confirmed. fact_sheet: a one-way sheet of facts the sender states, each item resting on its source quote and page (or, for a public-record fact from the registry, its row in the captured file), with no answer step; the firm named in to and each of relying_parties get their own link and record reliance on each item. estoppel: the statements from estoppel_prepare, answered by the tenant and then open to a lender or buyer through relying_parties. rent_roll: a certified rent roll from rent_roll_certify, asserted by the sender (no answer step) and open at once to the lender or buyer named in to, and to relying_parties, who record reliance on each line graded as matching.",
     ),
   title: z.string().min(1).max(160).describe("A title the counterparty sees."),
   subject: z
@@ -477,6 +488,62 @@ export const FactPackageRespondInput = z.object({
       "The one-time code that was sent to your email address. It is checked, then the answer is sent in the same call.",
     ),
 });
+
+// --- citations ------------------------------------------------------------------------------------
+
+/** A public-record fact's place in its captured file, as FactLot's registry cites it ("row 12", "line 2"). */
+export const RECORD_LOCATOR = /^(row|line) [1-9][0-9]{0,8}$/;
+const SHA_DOCUMENT = /^fl:document:sha256-([a-f0-9]{64})$/;
+
+/** The package's documents that carry a SHA-256 fingerprint (their own sha256, or a fl:document:sha256- id). */
+export function documentFingerprints(pkg: Json): Set<string> {
+  const out = new Set<string>();
+  for (const d of Array.isArray(pkg.documents)
+    ? (pkg.documents as Json[])
+    : []) {
+    if (typeof d?.document_id !== "string") continue;
+    if (
+      (typeof d.sha256 === "string" && d.sha256) ||
+      SHA_DOCUMENT.test(d.document_id)
+    )
+      out.add(d.document_id);
+  }
+  return out;
+}
+
+/**
+ * Why a fact an item rests on does not carry its proof as the FactLot record requires, or undefined when it does.
+ * Each source needs a verbatim quote and its page; on a fact sheet a public-record fact (method public_record) may
+ * instead give its row or line in the captured file (section "row N" or "line N"). Either way the source's document
+ * must carry a SHA-256 fingerprint in the package (for a public record, the capture's).
+ */
+export function citationProblem(
+  fact: Json,
+  fingerprints: Set<string>,
+  factSheet: boolean,
+): string | undefined {
+  const prov = fact.provenance as Json | undefined;
+  const sources = Array.isArray(prov?.sources) ? (prov!.sources as Json[]) : [];
+  if (!sources.length) return "has no source in its provenance";
+  for (const src of sources) {
+    const quoted =
+      typeof src?.quote === "string" &&
+      src.quote.trim() !== "" &&
+      typeof src.page === "number";
+    const located =
+      factSheet &&
+      prov?.method === "public_record" &&
+      typeof src?.section === "string" &&
+      RECORD_LOCATOR.test(src.section);
+    if (!quoted && !located)
+      return factSheet
+        ? 'needs, in each source, a quote and a page, or, for a public-record fact, the row or line of the captured file it was read from (section "row N" or "line N")'
+        : "needs a quote and a page in each source (only a fact sheet takes a public-record fact's row instead)";
+    if (!fingerprints.has(String(src.document_id)))
+      return `cites document ${String(src.document_id)}, which has no SHA-256 fingerprint in the package`;
+  }
+  return undefined;
+}
 
 // --- platform calls ------------------------------------------------------------------------------
 
@@ -706,21 +773,24 @@ export async function sendFactPackage(
         });
     }),
   );
-  if (factSheet) {
+  // Every fact an item rests on carries its proof, by the FactLot record's own rule (citationProblem), so the
+  // record does not refuse what FactLot let through.
+  {
     const byId = new Map(
       (Array.isArray(input.package.facts)
         ? (input.package.facts as Json[])
         : []
       ).map((f) => [f?.id, f]),
     );
+    const fingerprints = documentFingerprints(input.package);
     input.items.forEach((it, i) =>
       it.fact_ids.forEach((fid, j) => {
         const f = byId.get(fid);
-        const sources = (f?.provenance as Json | undefined)?.sources;
-        if (f && !(Array.isArray(sources) && sources.length > 0))
+        const problem = f && citationProblem(f, fingerprints, factSheet);
+        if (problem)
           issues.push({
             path: `items.${i}.fact_ids.${j}`,
-            message: `${fid} has no source in its provenance: a fact sheet item cites the source of each fact it rests on`,
+            message: `${fid} ${problem}`,
           });
       }),
     );
@@ -791,12 +861,20 @@ export async function sendFactPackage(
       approval_confirmed: true,
       ...(input.attestation ? { attestation: input.attestation } : {}),
       ...(forward ? { sender_account: accountId } : {}),
-      ...(actingFor ? { acting_for: actingFor } : {}),
+      // The record keeps a mark only from a caller holding its application token, so it is sent only then.
+      ...(forward && actingFor ? { acting_for: actingFor } : {}),
     },
     forward,
   );
   const id = String(sent.id);
-  // Who the key acts for is kept by the host beside the package, so fact_package_status can show it.
+  // Who the key acts for: the record stores it with a real package and returns it; the host also keeps it beside
+  // the package, so fact_package_status can show it.
+  const markByRecord = cleanActingFor(sent.acting_for);
+  const actingByRecord =
+    !!actingFor &&
+    !!markByRecord &&
+    markByRecord.organisation === actingFor.organisation &&
+    markByRecord.role === actingFor.role;
   let actingRecorded = false;
   if (actingFor && caller?.actingForStore) {
     try {
@@ -822,7 +900,9 @@ export async function sendFactPackage(
         ? `SENT FOR REAL: the certified rent roll was sent to ${input.to.organisation}. Nothing is recorded as relied on yet: a reliance is recorded for each line graded as matching when a lender or buyer, a different firm from the sender, records its own. A line that differs from its lease, has no lease or could not be checked is never recorded as relied on. The sender's certification, not FactLot, is what the lender or buyer relies on.`
         : estoppel
           ? `SENT FOR REAL: the estoppel statements were sent to ${input.to.organisation}. Nothing is recorded as relied on yet: a reliance is recorded for each statement the tenant confirms when a lender or buyer, a different firm from the sender and the tenant, records its own. A disputed statement is never recorded as relied on.`
-          : `SENT FOR REAL: the FactLot record recorded ${reliances.length} reliance${reliances.length === 1 ? "" : "s"} now (the sender relies on ${reliances.length === 1 ? "the figure" : "the figures"} it accepted from ${input.to.organisation}), and each item ${input.to.organisation} agrees to will be recorded as relied on by them. Each is tied to the sender's FactLot account.`;
+          : reliances.length
+            ? `SENT FOR REAL: the FactLot record recorded ${reliances.length} reliance${reliances.length === 1 ? "" : "s"} now, and each item ${input.to.organisation} agrees to will be recorded as relied on by them. Each is tied to the sender's FactLot account.`
+            : `SENT FOR REAL: nothing is recorded as relied on yet (${String(sent.reliance_note ?? "the FactLot record records nothing at sending")}). Each item the sender states that ${input.to.organisation} agrees to is recorded as relied on by them when they answer; an item the sender accepts (accept_theirs) needs no answer and is not recorded as a reliance. Each is tied to the sender's FactLot account.`;
   const att = isJson(sent.attestation) ? sent.attestation : undefined;
   const attNote = att
     ? att.status === "attested"
@@ -848,10 +928,13 @@ export async function sendFactPackage(
       ? {
           acting_for: {
             ...actingFor,
-            recorded: actingRecorded,
-            note: actingRecorded
-              ? `This package records that it was sent by an agent acting for ${actingFor.organisation} (${actingFor.role}), as marked on the key. fact_package_status shows it.`
-              : `The key is marked as acting for ${actingFor.organisation} (${actingFor.role}), but this could not be stored with the package; fact_package_status may not show it.`,
+            recorded: actingByRecord || actingRecorded,
+            recorded_by_record: actingByRecord,
+            note: actingByRecord
+              ? `The FactLot record stored with this package that it was sent by an agent acting for ${actingFor.organisation} (${actingFor.role}), as marked on the key. fact_package_status shows it.`
+              : actingRecorded
+                ? `The key is marked as acting for ${actingFor.organisation} (${actingFor.role}). The FactLot record did not store it (it keeps the mark only with a package sent for real), so only this FactLot service's own note shows it in fact_package_status.`
+                : `The key is marked as acting for ${actingFor.organisation} (${actingFor.role}), but neither the FactLot record nor this service stored it with the package; fact_package_status will not show it.`,
           },
         }
       : {}),
@@ -1099,11 +1182,10 @@ export async function respondFactPackage(
         decisions: input.decisions.map((d) => ({
           key: d.key,
           decision: d.decision,
+          // The record keeps own_value for an estoppel only (signed on its page, never here), so the figure goes in
+          // the note and own_value is not sent.
           ...(d.decision === "dispute"
-            ? {
-                note: disputeNote(d.note!, d.own_value!),
-                own_value: d.own_value,
-              }
+            ? { note: disputeNote(d.note!, d.own_value!) }
             : d.note
               ? { note: d.note }
               : {}),

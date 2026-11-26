@@ -81,7 +81,7 @@ export const ACTING_ROLES = [
 ] as const;
 
 /**
- * The mark as a validated value: an organisation name (one line, up to 120 characters) and a role from
+ * The mark as a validated value: an organisation name (one line, 2 to 120 characters, no email address) and a role from
  * ACTING_ROLES. Anything else is not a mark.
  */
 export function validActingFor(
@@ -92,8 +92,11 @@ export function validActingFor(
   if (
     typeof organisation !== "string" ||
     organisation.trim() !== organisation ||
-    organisation.length < 1 ||
+    // The FactLot record's rule for the mark (2 to 120 characters, no email address): it refuses a whole send
+    // whose mark breaks it, so such a mark is not one.
+    organisation.length < 2 ||
     organisation.length > 120 ||
+    organisation.includes("@") ||
     [...organisation].some(
       (ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127,
     ) ||

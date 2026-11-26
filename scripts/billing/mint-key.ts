@@ -183,7 +183,7 @@ if (command === "acting" || command === "acting-clear") {
     const mark = validActingFor({ organisation: args[3], role: args[4] });
     if (!mark)
       usage(
-        `give an organisation name (one line, up to 120 characters) and a role: ${ACTING_ROLES.join(", ")}`,
+        `give an organisation name (one line, 2 to 120 characters, no email address) and a role: ${ACTING_ROLES.join(", ")}`,
       );
     next.acting_for = mark;
   }

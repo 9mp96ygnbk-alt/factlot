@@ -7,6 +7,7 @@ import {
   type Figure,
   type Job,
   type JobResult,
+  linkParts,
   type Json,
 } from "./harness.ts";
 import { ownerScenario, rollRentCitation } from "./scenario.ts";
@@ -44,11 +45,16 @@ export const job: Job = {
       );
 
     // 2. The estoppel: what has the tenant said?
-    const est = await a.call("fact_package_status", {
-      package_id: s.estoppelSent.package_id,
-      token: "counterpartyfixturetoken",
+    // fact_package_status is the sender's link only; the lender reads the estoppel on its own link's web page.
+    const est = await a.onWebPage({
+      action: "get",
+      ...linkParts(String(s.estoppelSent.links_for_relying_parties[0].link)),
     });
-    const awaiting = Number(est.awaiting_answer);
+    if (!est.ok)
+      throw new Error(`the lender's page did not open: ${est.error}`);
+    const awaiting = (est.result!.items as Json[]).filter(
+      (it) => it.position === "state_ours" && !it.response,
+    ).length;
     limits.push(
       `estoppel for Suite 300: ${awaiting} statements are awaiting the tenant's answer; nothing is relied on from it (a tenant answers on the package's web page, there is no tool for it)`,
     );

@@ -72,7 +72,8 @@ class Fake:
 def sent_ok(sandbox, reason=None):
     result = {"id": OK_ID, "digest": "d" * 64, "package_root": "r" * 64, "status": "sent", "sandbox": sandbox,
               "owner_token": "ownertoken1", "counterparty_token": "countertoken2",
-              "reliances_recorded": [{"item": "share", "reliance_id": 1}]}
+              # As the record answers (contract test): nothing is recorded at sending.
+              "reliances_recorded": [], "reliance_note": "nothing is recorded at sending", "acting_for": None}
     if reason:
         result["test_mode_reason"] = reason
     return lambda b: (200, {"ok": True, "result": result})
@@ -156,7 +157,8 @@ class ExchangeTools(unittest.TestCase):
             r = run_tool("fact_package_send", self.inp)
         self.assertFalse(r["test_mode"])
         self.assertEqual(r["recorded_as"], "real")
-        self.assertTrue(r["message"].startswith("SENT FOR REAL"))
+        self.assertTrue(r["message"].startswith("SENT FOR REAL: nothing is recorded as relied on yet (nothing is recorded at sending)"))
+        self.assertEqual(r["recorded"]["reliances_recorded"], 0)
         self.assertTrue(r["recorded"]["counts_in_the_measure"])
         self.assertEqual(fake.seen[0]["headers"]["authorization"], "Bearer apptoken-fictional")
         self.assertEqual(fake.seen[0]["body"]["sender_account"], "acct_fictional_0001")
@@ -226,3 +228,33 @@ class ExchangeTools(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Citations(unittest.TestCase):
+    """The record's rule for what proves a fact (exchange.ts citationProblem), found by the contract test."""
+
+    DOC = "fl:document:sha256-" + "c" * 64
+
+    def pub(self, section=None):
+        src = {"document_id": self.DOC, "title": "Roll (record load 1)"}
+        if section:
+            src["section"] = section
+        return {"id": "pub1", "predicate": "parcel.market_value", "value": 1000000,
+                "provenance": {"method": "public_record", "sources": [src]}}
+
+    def test_rule(self):
+        from factlot.exchange import citation_problem, document_fingerprints
+        docs = document_fingerprints({"documents": [{"document_id": self.DOC}, {"document_id": "doc:a", "sha256": "a" * 64},
+                                                     {"document_id": "doc:none"}]})
+        self.assertEqual(docs, {self.DOC, "doc:a"})
+        quoted = {"provenance": {"method": "extracted", "sources": [{"document_id": "doc:a", "page": 2, "quote": "Rent is $10."}]}}
+        self.assertIsNone(citation_problem(quoted, docs, False))
+        self.assertIsNone(citation_problem(self.pub("row 12"), docs, True))
+        self.assertIsNone(citation_problem(self.pub("line 2"), docs, True))
+        self.assertIn("quote and a page", citation_problem(self.pub("row 12"), docs, False))
+        self.assertIn("row or line", citation_problem(self.pub(), docs, True))
+        self.assertIn("row or line", citation_problem(self.pub("somewhere"), docs, True))
+        row_only = {"provenance": {"method": "extracted", "sources": [{"document_id": "doc:a", "section": "row 3"}]}}
+        self.assertIn("row or line", citation_problem(row_only, docs, True))
+        self.assertIn("no SHA-256 fingerprint", citation_problem(quoted, set(), False))
+        self.assertIn("no source", citation_problem({"provenance": {"sources": []}}, docs, True))

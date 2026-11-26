@@ -3,8 +3,12 @@
 // rely, with the record's own rules where they matter (who may call what; every state_ours item needs
 // a decision; a dispute needs a note; an estoppel, a rent roll and a fact sheet are not answered on
 // respond; a reliance is a different firm from the sender and is recorded once per item and firm).
-// Every package is a sandbox package here. The fact_sheet kind is modelled as the request shape
-// fact_package_send sends (see docs/stakeholders/JOBS.md); the record side is adding it in parallel.
+// Every package is a sandbox package here. Checked against the record's real function by the contract test
+// (scripts/e2e/contract, 2026-11-26): a rent roll and a fact sheet are confirmed at sending; nothing is recorded at
+// sending; every fact an item rests on carries its proof (a quote and a page, or on a fact sheet a public-record
+// fact's row in the captured file, and a document fingerprint either way); the two parties are different
+// organisations; status is the sender's link only; acting_for is never stored on a test package. Where the fake is
+// stricter than the record (it does not take an estoppel's answer or a relier's estoppel reliance), it says so.
 import { createHash } from "node:crypto";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -17,9 +21,8 @@ export interface FakeExchangeOptions {
   /** True: respond and rely are refused until the party behind the link has verified an email (as for a real package under identity enforcement). */
   requireEmailCode?: boolean;
   /**
-   * True: status is the sender's link only, as the record has it. Default false: any of a package's links
-   * may read it, because jobs 4 and 5 (lender, buyer) read an estoppel's status with a relying party's
-   * token, which the record refuses (there is no tool for a relying party to read a package; see JOBS.md).
+   * Default true: status is the sender's link only, as the record has it. False only for a test that needs
+   * the old, looser behaviour (no job does: a relying party reads a package on its own link's page, get).
    */
   statusForOwnerOnly?: boolean;
 }
@@ -44,6 +47,65 @@ const RELIANCE_GRADES = new Set([
   "matches_lease",
   "matches_lease_confirmed_by_tenant",
 ]);
+/** A public-record fact's place in its captured file ("row 12", "line 2"), as the record takes it on a fact sheet. */
+const RECORD_LOCATOR = /^(row|line) [1-9][0-9]{0,8}$/;
+const SHA_DOCUMENT = /^fl:document:sha256-[a-f0-9]{64}$/;
+
+/** The record's check of the facts an item rests on (supabase/functions/exchange send), with its own wording. */
+function checkItemFacts(b: Json, factSheet: boolean): void {
+  const pkg = (b.package ?? {}) as Json;
+  const byId = new Map(
+    ((Array.isArray(pkg.facts) ? pkg.facts : []) as Json[]).map((f) => [
+      f.id,
+      f,
+    ]),
+  );
+  const docs = new Map(
+    ((Array.isArray(pkg.documents) ? pkg.documents : []) as Json[]).map((d) => [
+      d.document_id,
+      d,
+    ]),
+  );
+  for (const it of b.items as Json[]) {
+    const tenantOnly = b.kind === "estoppel" && it.tenant_to_confirm === true;
+    const ids = Array.isArray(it.fact_ids) ? (it.fact_ids as string[]) : [];
+    if (ids.length < (tenantOnly ? 0 : 1) || ids.length > 20)
+      throw new Bad(
+        `item "${it.key}": fact_ids must list 1 to 20 facts from the package`,
+      );
+    for (const fid of ids) {
+      const f = byId.get(fid) as Json | undefined;
+      if (!f)
+        throw new Bad(`item "${it.key}": fact ${fid} is not in the package`);
+      const sources = (f.provenance?.sources ?? []) as Json[];
+      if (!sources.length)
+        throw new Bad(`item "${it.key}": fact ${fid} has no source`);
+      for (const s of sources) {
+        const quoted =
+          typeof s.quote === "string" &&
+          s.quote.trim() &&
+          typeof s.page === "number";
+        const located =
+          factSheet &&
+          f.provenance?.method === "public_record" &&
+          typeof s.section === "string" &&
+          RECORD_LOCATOR.test(s.section);
+        if (!quoted && !located)
+          throw new Bad(
+            factSheet
+              ? `item "${it.key}": fact ${fid} needs, in each source, a quote and a page, or, for a public-record fact, the row or line of the captured file it was read from (section "row N" or "line N")`
+              : `item "${it.key}": fact ${fid} needs a quote and a page in each source`,
+          );
+        const d = docs.get(s.document_id) as Json | undefined;
+        if (!d || !(d.sha256 || SHA_DOCUMENT.test(String(d.document_id))))
+          throw new Bad(
+            `item "${it.key}": the document ${String(s.document_id)} has no SHA-256 fingerprint in the package`,
+          );
+      }
+    }
+  }
+}
+
 const norm = (x: unknown) =>
   String(x ?? "")
     .toLowerCase()
@@ -76,8 +138,27 @@ export function createFakeExchange(
 
   const view = (p: Json, role: string) => {
     const owner = role === "owner";
+    const pkgFacts = new Map(
+      ((p.package?.facts ?? []) as Json[]).map((f) => [f.id, f]),
+    );
     const items = (p.items as Json[]).map((it) => ({
       ...it,
+      // As the record shows them: each fact with its sources (quote, page or a public record's row).
+      facts: ((it.fact_ids ?? []) as string[]).map((fid) => {
+        const f = (pkgFacts.get(fid) ?? {}) as Json;
+        return {
+          id: fid,
+          predicate: f.predicate,
+          value: f.value,
+          method: f.provenance?.method ?? null,
+          sources: ((f.provenance?.sources ?? []) as Json[]).map((s) => ({
+            document_id: s.document_id,
+            page: s.page ?? null,
+            quote: s.quote ?? null,
+            section: typeof s.section === "string" ? s.section : null,
+          })),
+        };
+      }),
       response: p.responses.get(it.key) ?? null,
     }));
     const reliers = (p.events as Json[])
@@ -152,10 +233,19 @@ export function createFakeExchange(
     ];
     if (!kinds.includes(b.kind))
       throw new Bad(`kind must be one of ${kinds.join(", ")}`);
+    if (
+      norm(b.from?.organisation) !== "" &&
+      String(b.from?.organisation).toLowerCase() ===
+        String(b.to?.organisation ?? "").toLowerCase()
+    )
+      throw new Bad("the two parties must be different organisations");
     if (!b.approved_by || b.approval_confirmed !== true)
       throw new Bad(
         "approval_confirmed must be true: a named person has to approve what is sent",
       );
+    if (!Array.isArray(b.items) || b.items.length < 1 || b.items.length > 60)
+      throw new Bad("between 1 and 60 items are required");
+    checkItemFacts(b, b.kind === "fact_sheet");
     if (b.kind === "fact_sheet") {
       for (const it of b.items as Json[]) {
         if (it.position !== "state_ours")
@@ -185,11 +275,18 @@ export function createFakeExchange(
         : b.kind === "rent_roll" || b.kind === "fact_sheet"
           ? (b.relying_parties ?? [])
           : [];
+    // A rent roll and a fact sheet have no answer step: confirmed at sending, as the record has them.
+    const status =
+      b.kind === "rent_roll" ||
+      b.kind === "fact_sheet" ||
+      !(b.items as Json[]).some((x) => x.position === "state_ours")
+        ? "confirmed"
+        : "sent";
     const p: Json = {
       ...b,
       id,
       digest,
-      status: "sent",
+      status,
       owner_token: "ownerfixturetoken",
       counterparty_token: "counterpartyfixturetoken",
       relier_tokens: relying.map((label, i) => ({
@@ -208,12 +305,17 @@ export function createFakeExchange(
       id,
       digest,
       package_root: b.package?.integrity?.merkle_root ?? digest,
-      status: "sent",
+      status,
       sandbox: true,
+      test_mode_reason:
+        "the request carried no valid application token for the FactLot record",
+      // Never stored on a test package (the record keeps it only with a valid application token).
+      acting_for: null,
       owner_token: p.owner_token,
       counterparty_token: p.counterparty_token,
       ...(relyKind(p) ? { relier_tokens: p.relier_tokens } : {}),
       reliances_recorded: [],
+      reliance_note: "nothing is recorded at sending",
     };
   };
 
@@ -397,7 +499,7 @@ export function createFakeExchange(
     },
     status: (b) => {
       const { p, role } = load(b.id, b.token);
-      if (options.statusForOwnerOnly && role !== "owner")
+      if (options.statusForOwnerOnly !== false && role !== "owner")
         throw new Bad("status is for the sender's private link", 403);
       return view(p, "owner");
     },

@@ -72,6 +72,13 @@ export interface JobResult {
   limits: string[];
 }
 
+/** The package id and token of a link from fact_package_send (it ends #/r/<package id>/<token>). */
+export function linkParts(link: string): { id: string; token: string } {
+  const m = /#\/r\/([0-9a-f-]{36})\/([0-9a-zA-Z]+)$/.exec(link);
+  if (!m) throw new Error(`not a package link: ${link}`);
+  return { id: m[1]!, token: m[2]! };
+}
+
 export function arith(res: Json, label?: string): Citation {
   const id = res?.formula?.id;
   const steps = res?.steps;
@@ -158,32 +165,54 @@ export class Agent {
   private readonly client: Client;
   readonly sent: Json[] = [];
   readonly exchange: FakeExchange;
+  /** "fake": the in-process fake exchange; "real": the record's exchange function at FACTLOT_EXCHANGE_URL. */
+  readonly exchangeMode: "fake" | "real";
 
   constructor(
     client: Client,
     toolNames: Set<string>,
     sent: Json[],
     exchange: FakeExchange,
+    exchangeMode: "fake" | "real" = "fake",
   ) {
     this.client = client;
     this.toolNames = toolNames;
     this.sent = sent;
     this.exchange = exchange;
+    this.exchangeMode = exchangeMode;
   }
 
   /**
    * What a person does on a package's web page, which no tool does: here the page's own request to the
-   * exchange, posted to the in-process fake. Recorded in the trace as web_page:<action>, never as a tool.
+   * exchange (the in-process fake, or the real one in the contract test). Recorded in the trace as
+   * web_page:<action>, never as a tool.
    */
   async onWebPage(
     body: Json,
   ): Promise<{ ok: boolean; result?: Json; error?: string }> {
     this.trace.push(`web_page:${String(body.action)}`);
-    const res = (await this.exchange.fetch("https://exchange.invalid", {
-      method: "POST",
-      body: JSON.stringify(body),
-    } as never)) as unknown as { json(): Promise<Json> };
+    const real = this.exchangeMode === "real";
+    const f = real ? globalThis.fetch : this.exchange.fetch;
+    const res = (await f(
+      real ? process.env.FACTLOT_EXCHANGE_URL! : "https://exchange.invalid",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      } as never,
+    )) as unknown as { json(): Promise<Json> };
     return (await res.json()) as { ok: boolean; result?: Json; error?: string };
+  }
+
+  /** Whether the job reached the exchange (a package tool or a web page request). */
+  usedExchange(): boolean {
+    return this.trace.some(
+      (t) =>
+        t.startsWith("web_page:") ||
+        t === "fact_package_send" ||
+        t === "fact_package_respond" ||
+        t === "fact_package_status",
+    );
   }
 
   has(tool: string): boolean {
@@ -295,13 +324,18 @@ export async function startAgent(): Promise<Agent> {
   configureRegistry(registryFixture());
   const sent: Json[] = [];
   const exchange = createFakeExchange(sent);
-  configureExchange({ fetch: exchange.fetch });
+  // The contract test (scripts/e2e/contract) runs the jobs against the record's real exchange function.
+  const real =
+    process.env.FACTLOT_STAKEHOLDER_EXCHANGE === "real" &&
+    !!process.env.FACTLOT_EXCHANGE_URL;
+  if (real) configureExchange({ url: process.env.FACTLOT_EXCHANGE_URL });
+  else configureExchange({ fetch: exchange.fetch });
   const [ct, st] = InMemoryTransport.createLinkedPair();
   await createServer({ registry: true }).connect(st);
   const client = new Client({ name: "stakeholder-job", version: "0.0.0" });
   await client.connect(ct);
   const names = new Set((await client.listTools()).tools.map((t) => t.name));
-  return new Agent(client, names, sent, exchange);
+  return new Agent(client, names, sent, exchange, real ? "real" : "fake");
 }
 
 // ---- jobs ----------------------------------------------------------------------------------------

@@ -141,8 +141,7 @@ export const job: Job = {
         `the page refused the prospect's reliance: ${relied.error}`,
       );
     const status = await a.call("fact_package_status", {
-      package_id: sent.package_id,
-      token: "ownerfixturetoken",
+      status_link: sent.status_link_for_sender,
     });
     const rows = status.items as Json[];
     const reliedItems = rows
@@ -161,7 +160,7 @@ export const job: Job = {
     limits.push(
       `reliance recorded on the package's page by the prospect (${reliedItems.join("; ")}); no tool records reliance: each relying party does it on its own link`,
       `${links.length} further relying party has its own link (${F.LENDER}); no one has relied through it yet`,
-      "the sheet's items rest on public-record facts, which carry a capture and load but no quote and page; the record's present send requires a quote and page for every fact an item rests on, so the record side must accept public-record citations for the fact_sheet kind",
+      "the sheet's items rest on public-record facts: each carries no quote or page but its row in the captured file and the capture's SHA-256, which the record takes as a public-record fact's proof on a fact sheet (and on no other kind)",
     );
     return {
       summary: `sheet sent in test mode to ${F.BUYER}; reliance tracked (${reliedItems.length} of ${rows.length} items relied on)`,

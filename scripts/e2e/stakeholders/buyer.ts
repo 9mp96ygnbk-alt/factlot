@@ -9,6 +9,7 @@ import {
   type Figure,
   type Job,
   type JobResult,
+  linkParts,
   type Json,
 } from "./harness.ts";
 import { ownerScenario, rollRentCitation } from "./scenario.ts";
@@ -52,12 +53,18 @@ export const job: Job = {
 
     // 2. The seller's certified roll and the estoppel status.
     const s = await ownerScenario(a);
-    const estoppel = await a.call("fact_package_status", {
-      package_id: s.estoppelSent.package_id,
-      token: "counterpartyfixturetoken",
+    // fact_package_status is the sender's link only; the buyer reads the estoppel on its own link's web page.
+    const estoppel = await a.onWebPage({
+      action: "get",
+      ...linkParts(String(s.estoppelSent.links_for_relying_parties[0].link)),
     });
+    if (!estoppel.ok)
+      throw new Error(`the buyer's page did not open: ${estoppel.error}`);
+    const awaiting = (estoppel.result!.items as Json[]).filter(
+      (it) => it.position === "state_ours" && !it.response,
+    ).length;
     limits.push(
-      `estoppel status: ${String(estoppel.awaiting_answer)} statements awaiting the tenant; none agreed, none disputed`,
+      `estoppel status read on the buyer's own link: ${awaiting} statements awaiting the tenant; none agreed, none disputed`,
     );
     const matched = (s.cert.lines as Json[]).filter(
       (l) => l.grade === "matches_lease",

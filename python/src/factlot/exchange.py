@@ -119,6 +119,44 @@ def _link(id_: str, token: str) -> str:
     return f"{_site()}/#/r/{id_}/{token}"
 
 
+RECORD_LOCATOR = re.compile(r"^(row|line) [1-9][0-9]{0,8}$")
+_SHA_DOCUMENT = re.compile(r"^fl:document:sha256-[a-f0-9]{64}$")
+
+
+def document_fingerprints(pkg: dict[str, Any]) -> set[str]:
+    """The package's documents that carry a SHA-256 fingerprint (their own sha256, or a fl:document:sha256- id)."""
+    out: set[str] = set()
+    for d in pkg.get("documents") if isinstance(pkg.get("documents"), list) else []:
+        if not isinstance(d, dict) or not isinstance(d.get("document_id"), str):
+            continue
+        if (isinstance(d.get("sha256"), str) and d["sha256"]) or _SHA_DOCUMENT.match(d["document_id"]):
+            out.add(d["document_id"])
+    return out
+
+
+def citation_problem(fact: dict[str, Any], fingerprints: set[str], fact_sheet: bool) -> str | None:
+    """Why a fact does not carry its proof as the FactLot record requires (exchange.ts citationProblem), or None."""
+    prov = fact.get("provenance") if isinstance(fact.get("provenance"), dict) else {}
+    sources = prov.get("sources") if isinstance(prov.get("sources"), list) else []
+    if not sources:
+        return "has no source in its provenance"
+    for src in sources:
+        src = src if isinstance(src, dict) else {}
+        quote = src.get("quote")
+        page = src.get("page")
+        quoted = isinstance(quote, str) and quote.strip() != "" and isinstance(page, (int, float)) and not isinstance(page, bool)
+        section = src.get("section")
+        located = (fact_sheet and prov.get("method") == "public_record" and isinstance(section, str)
+                   and RECORD_LOCATOR.match(section) is not None)
+        if not quoted and not located:
+            return ('needs, in each source, a quote and a page, or, for a public-record fact, the row or line of the captured file '
+                    'it was read from (section "row N" or "line N")' if fact_sheet else
+                    "needs a quote and a page in each source (only a fact sheet takes a public-record fact's row instead)")
+        if str(src.get("document_id")) not in fingerprints:
+            return f"cites document {src.get('document_id')}, which has no SHA-256 fingerprint in the package"
+    return None
+
+
 def send_fact_package(args: dict[str, Any]) -> dict[str, Any]:
     inp = args
     issues: list[dict[str, str]] = []
@@ -206,15 +244,15 @@ def send_fact_package(args: dict[str, Any]) -> dict[str, Any]:
         for j, fid in enumerate(it["fact_ids"]):
             if fid not in ids:
                 issues.append({"path": f"items.{i}.fact_ids.{j}", "message": f"{fid} is not a fact in the package"})
-    if fact_sheet:
-        by_id = {f.get("id"): f for f in pkg.get("facts", []) if isinstance(f, dict)} if isinstance(pkg.get("facts"), list) else {}
-        for i, it in enumerate(inp["items"]):
-            for j, fid in enumerate(it["fact_ids"]):
-                f = by_id.get(fid)
-                sources = (f.get("provenance") or {}).get("sources") if f else None
-                if f and not (isinstance(sources, list) and len(sources) > 0):
-                    issues.append({"path": f"items.{i}.fact_ids.{j}", "message":
-                                   f"{fid} has no source in its provenance: a fact sheet item cites the source of each fact it rests on"})
+    # Every fact an item rests on carries its proof, by the FactLot record's own rule (citation_problem).
+    by_id = {f.get("id"): f for f in pkg.get("facts", []) if isinstance(f, dict)} if isinstance(pkg.get("facts"), list) else {}
+    fingerprints = document_fingerprints(pkg)
+    for i, it in enumerate(inp["items"]):
+        for j, fid in enumerate(it["fact_ids"]):
+            f = by_id.get(fid)
+            problem = citation_problem(f, fingerprints, fact_sheet) if f else None
+            if problem:
+                issues.append({"path": f"items.{i}.fact_ids.{j}", "message": f"{fid} {problem}"})
     if rent_roll and isinstance(pkg.get("facts"), list) and len(pkg["facts"]) > RENT_ROLL_PACKAGE_FACTS:
         issues.append({"path": "package.facts", "message":
                        f"a rent roll package holds at most {RENT_ROLL_PACKAGE_FACTS} facts (this one has {len(pkg['facts'])}): "
@@ -278,9 +316,14 @@ def send_fact_package(args: dict[str, Any]) -> dict[str, Any]:
                    f"is recorded for each statement the tenant confirms when a lender or buyer, a different firm from the sender and "
                    f"the tenant, records its own. A disputed statement is never recorded as relied on.")
     else:
-        message = (f"SENT FOR REAL: the FactLot record recorded {n} reliance{'' if n == 1 else 's'} now (the sender relies on "
-                   f"{'the figure' if n == 1 else 'the figures'} it accepted from {to_org}), and each item {to_org} agrees to will be "
-                   f"recorded as relied on by them. Each is tied to the sender's FactLot account.")
+        if n:
+            message = (f"SENT FOR REAL: the FactLot record recorded {n} reliance{'' if n == 1 else 's'} now, and each item {to_org} "
+                       f"agrees to will be recorded as relied on by them. Each is tied to the sender's FactLot account.")
+        else:
+            message = (f"SENT FOR REAL: nothing is recorded as relied on yet ({sent.get('reliance_note') or 'the FactLot record records nothing at sending'}). "
+                       f"Each item the sender states that {to_org} agrees to is recorded as relied on by them when they answer; an item "
+                       f"the sender accepts (accept_theirs) needs no answer and is not recorded as a reliance. Each is tied to the "
+                       f"sender's FactLot account.")
     att = sent.get("attestation") if isinstance(sent.get("attestation"), dict) else None
     att_note = (f" {'ATTESTED' if att.get('status') == 'attested' else 'NOT ATTESTED'}: {att.get('line')}" if att else "")
     relier_tokens = sent.get("relier_tokens") if isinstance(sent.get("relier_tokens"), list) else []
@@ -521,8 +564,8 @@ def respond_fact_package(inp: dict[str, Any]) -> dict[str, Any]:
     for d in inp["decisions"]:
         row: dict[str, Any] = {"key": d["key"], "decision": d["decision"]}
         if d["decision"] == "dispute":
+            # The record keeps own_value for an estoppel only, so the figure goes in the note and own_value is not sent.
             row["note"] = _dispute_note(d["note"], d["own_value"])
-            row["own_value"] = d["own_value"]
         elif d.get("note"):
             row["note"] = d["note"]
         decisions.append(row)

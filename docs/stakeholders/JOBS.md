@@ -44,16 +44,18 @@ It also runs inside `npm test` (`scripts/e2e/stakeholders/run.test.ts`) and nigh
    the key may send real packages; an estoppel, a rent roll and a fact sheet are refused with where to go).
 2. **No one-way fact sheet with reliance** (job 6). **Closed on the FactLot side**: `fact_package_send` kind
    `fact_sheet`, relying parties as for estoppel and rent roll, and `fact_package_status` shows per item who
-   has relied (`relied_by`). **Open on the record side**: the exchange function must accept the kind (the
-   request shape is in the Phase 4 gaps report), and its present send requires a quote and page for every
-   fact an item rests on, which registry (public-record) facts do not carry.
+   has relied (`relied_by`). **Closed on the record side** (contract test, 2026-11-26): the record's exchange
+   function takes the kind, and on a fact sheet only it takes a public-record fact's row or line in the captured
+   file (source `section` "row N" or "line N", method `public_record`) with the capture's SHA-256 as that fact's
+   proof, in place of a quote and page. Every other fact still needs its quote and page.
 3. **Structured lease terms need a person unattended.** `doc_verify_facts` holds `lease.cam_cap` (method),
    `lease.audit_right` (starts_from), statement line flags and similar parts for confirmation, and says an
    agent must not confirm its own extraction. The tenant job therefore runs without the cap, gross-up and
    deadline checks and lists them as not run. Open (needs a person).
 4. **Estoppel answers only on the web page** (jobs 2, 4 and 5). Open by design: the tenant's signer signs on
    the page; `fact_package_respond` does not sign for anyone. A relying party also has no tool to read a
-   package or record reliance (job 6 performs the page's request against the fake).
+   package or record reliance (job 6 performs the page's request; jobs 4 and 5 read the estoppel on the
+   relying party's own link, as its page does).
 5. **`report_create` is hosted only.** The in-process server does not list it; jobs 3 and 7 call the Worker's
    report code through an in-memory copy of its storage (`worker_env.ts`). Open.
 6. **Audit findings carried steps but no formula id.** **Closed**: each finding has `formula`
@@ -67,7 +69,10 @@ It also runs inside `npm test` (`scripts/e2e/stakeholders/run.test.ts`) and nigh
    supplied. It is not an appraisal or an opinion of value, and FactLot did not choose the rate."
    (`VALUE_ARITHMETIC_NOTICE`, pinned by `value_notice.test.ts` and `test_value_notice.py`). The buyer job reports
    none of the values; the appraiser job treats these tools as forbidden.
-9. **The exchange is a fake.** The jobs use `fake_exchange.ts`, an in-process stand-in for send, get, status,
-   respond, request_code, verify_code and rely; every package is a test package. The real exchange, real
-   reliances and signed packages are not exercised. The fake lets any link read status (jobs 4 and 5 read an
-   estoppel with a relying party's token, which the record refuses) unless `statusForOwnerOnly` is set.
+9. **The exchange is a fake in `npm test`.** The jobs use `fake_exchange.ts`, an in-process stand-in for send,
+   get, status, respond, request_code, verify_code and rely; every package is a test package. The contract test
+   (`npm run test:contract`, `scripts/e2e/contract/README.md`) runs the same ten jobs against the record's real
+   exchange function served locally (`FACTLOT_STAKEHOLDER_EXCHANGE=real`), and the fake follows what that run
+   showed: status is the sender's link only, a rent roll and a fact sheet are confirmed at sending, nothing is
+   recorded at sending, and every fact an item rests on carries its proof. Real (not test) reliances and signed
+   packages are exercised by the contract test's own cases, not by the jobs.
