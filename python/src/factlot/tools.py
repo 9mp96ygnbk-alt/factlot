@@ -27,6 +27,7 @@ from importlib import resources
 from typing import Any
 
 from . import __version__
+from .actionable import actionable_outcome
 from ._core import CalcInputError, input_shape_issue, num_str
 from .calc import CALCULATORS
 from .rules import RULES
@@ -1005,6 +1006,9 @@ _lookup_answered: list[bool] = [False]
 
 def _lookup_call(tool: str, args: dict[str, Any]) -> dict[str, Any]:
     out = run_tool(tool, args)
+    # Item errors of registry_lookup_batch carry no fields/fix in TypeScript (lookupBatchSync): the plain outcome here.
+    if _is_error(out):
+        out = {k: v for k, v in out.items() if k not in ("fields", "fix")}
     if _is_error(out) and out["error"] == "RegistryUnavailable":
         raise _LookupUnavailable(out)
     _lookup_answered[0] = True
@@ -1256,8 +1260,15 @@ def run_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
 
     Returns the tool result. Calculator results include ``provenance`` for a FactLot
     ``computed`` fact. Invalid input returns ``{"error", "message", "issues"}`` instead of
-    raising, so the model can read the problem and retry.
+    raising, so the model can read the problem and retry. An input error also names its ``fields`` and the ``fix``.
     """
+    out = _run_tool(name, arguments)
+    if isinstance(name, str) and out.get("error") in ("CalcInputError", "InputError", "FactLotIdError"):
+        out = actionable_outcome(out, {} if arguments is None else arguments, _input_schemas().get(name))
+    return out
+
+
+def _run_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
     if not isinstance(name, str):
         return {"error": "UnknownTool", "message": f"no FactLot tool named {name!r}", "issues": []}
     known = ((name.startswith("calc_") and name[5:] in CALCULATORS) or (name.startswith("rules_") and name[6:] in RULES)

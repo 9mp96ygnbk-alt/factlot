@@ -389,7 +389,9 @@ class TxEquity(unittest.TestCase):
         expected = {k: v for k, v in single.items() if k != "notice"}
         expected["selection"] = {k: v for k, v in single["selection"].items() if k != "rule"}
         self.assertEqual(out["results"][0], {"id": "A", **expected})
-        self.assertEqual(out["results"][1], {"id": "T", "error": tarrant})
+        # A batch entry carries the error as the check made it, without the single call's fields and fix (as in TypeScript).
+        plain = {k: v for k, v in tarrant.items() if k not in ("fields", "fix")}
+        self.assertEqual(out["results"][1], {"id": "T", "error": plain})
         self.assertEqual(out["results"][2]["error"]["error"], "NotFound")
         self.assertEqual((out["notice"], out["rule"]), (NOTICE, single["selection"]["rule"]))
         # Answered subjects are what the hosted API meters, one lookup each.

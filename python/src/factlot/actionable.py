@@ -1,0 +1,103 @@
+"""Input errors an agent can act on (port of packages/tools/src/actionable.ts).
+
+Every input error names its fields (``fields``) and says the fix (``fix``). ``issues`` stay as the check made them
+(the shared vectors pin them); ``fields`` is inferred where an issue left its path empty.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+_FIELDS_KINDS = {"CalcInputError", "InputError", "FactLotIdError"}
+_NAME_MAX = 64
+
+
+def _camel_to_snake(s: str) -> str:
+    return re.sub(r"([A-Z])", lambda m: "_" + m.group(1).lower(), s)
+
+
+def _string_paths(args: Any) -> list[tuple[str, str]]:
+    out: list[tuple[str, str]] = []
+
+    def walk(v: Any, p: str, depth: int) -> None:
+        if isinstance(v, str):
+            out.append((p, v))
+        elif depth < 3 and isinstance(v, list):
+            for i, x in enumerate(v[:50]):
+                walk(x, f"{p}.{i}" if p else f"{i}", depth + 1)
+        elif depth < 3 and isinstance(v, dict):
+            for k, x in v.items():
+                walk(x, f"{p}.{k}" if p else k, depth + 1)
+
+    walk(args, "", 0)
+    return out
+
+
+def _field_for(message: str, args: Any, properties: list[str], required: list[str]) -> str:
+    for p, v in _string_paths(args):
+        if len(v) > 0 and f'"{v}"' in message:
+            return p
+    for w in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", message):
+        snake = _camel_to_snake(w)
+        if w in properties:
+            return w
+        if snake in properties:
+            return snake
+    if required:
+        return required[0]
+    return properties[0] if properties else ""
+
+
+def _shown(name: str) -> str:
+    return name[:_NAME_MAX] + "..." if len(name) > _NAME_MAX else name
+
+
+def _fix_for(issue: dict[str, str], kind: str) -> str:
+    m = issue["message"]
+    f = _shown(issue["path"] or "the input")
+    r = re.search(r"expected (.+?), received undefined", m)
+    if r:
+        return f"add the required field {f} as {r.group(1)}"
+    r = re.search(r"expected (.+?), received (\w+)", m)
+    if r:
+        return f"send {f} as {r.group(1)}, not {r.group(2)}"
+    if "unknown field" in m:
+        k = re.search(r"known fields here: (.*)$", m)
+        return f"remove {f}, or use one of: {k.group(1)}" if k else f"remove {f}; it is not a field of this tool"
+    if re.search(r"Too small|>=|at least", m, re.I):
+        return f"send {f} at or above the minimum the message gives"
+    if re.search(r"Too big|<=|at most|over", m, re.I):
+        return f"send {f} at or below the maximum the message gives"
+    if re.search(r"Invalid option|expected one of", m, re.I):
+        return f"send {f} as one of the values the message lists"
+    if re.search(r"not a FactLot URN|not a valid .* URN|is a \w+ URN", m):
+        return f"send {f} as a FactLot URN of the right kind, for example fl:parcel:<id> as registry_resolve_parcel returns it"
+    if "short ID" in m:
+        return f"send {f} as a FactLot short ID (fl_<kind>_<id>) or a URN"
+    if "empty after normalization" in m:
+        return f"send {f} with at least one letter or digit"
+    if re.search(r"digits|ZIP", m):
+        return f"send {f} in the digit format the message gives"
+    if kind == "FactLotIdError":
+        return f"correct {f} as the message says and call again"
+    return f"correct {f} as the message says and call again; an input error is never counted"
+
+
+def actionable_outcome(outcome: dict[str, Any], args: Any, schema: dict[str, Any] | None) -> dict[str, Any]:
+    """The same outcome with each input error's ``fields`` and a ``fix`` added; other outcomes unchanged."""
+    if not isinstance(outcome, dict) or outcome.get("error") not in _FIELDS_KINDS:
+        return outcome
+    props = list(((schema or {}).get("properties") or {}).keys())
+    required = list((schema or {}).get("required") or [])
+    message = str(outcome.get("message", ""))
+    issues = outcome.get("issues") or []
+    given = issues if issues else [{"path": "", "message": re.sub(r"^invalid input: ", "", message)}]
+    named = [i if i.get("path") else {"path": _field_for(i["message"], args, props, required), "message": i["message"]}
+             for i in given]
+    fields = list(dict.fromkeys(_shown(i["path"]) for i in named if i["path"]))
+    fix = "; ".join(_fix_for(i, outcome["error"]) for i in named)
+    for p in dict.fromkeys(i["path"] for i in named):
+        if len(p) > _NAME_MAX:
+            message = message.replace(p, _shown(p))
+    return {**outcome, "message": message, "fields": fields, "fix": fix}
