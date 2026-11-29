@@ -160,10 +160,15 @@ export function recordBackendFromEnv(
 ): RecordBackend | undefined {
   const counties = recordCounties(env.RECORD_COUNTIES);
   if (!counties.size) return undefined;
-  if (!env.RECORD_BRIDGE_URL || !env.RECORD_BRIDGE_TOKEN)
-    throw new BridgeUnavailable(
+  if (!env.RECORD_BRIDGE_URL || !env.RECORD_BRIDGE_TOKEN) {
+    // A Worker published with the county list but without the bridge's address or its secret must not take the pack
+    // counties down with it. The record counties answer RegistryUnavailable, exactly as when the bridge is down, and
+    // every pack county answers as before.
+    const unavailable = new BridgeUnavailable(
       "RECORD_COUNTIES is set but RECORD_BRIDGE_URL or RECORD_BRIDGE_TOKEN is not",
     );
+    return { bridge: { call: () => Promise.reject(unavailable) }, counties };
+  }
   return {
     bridge: httpBridge(env.RECORD_BRIDGE_URL, env.RECORD_BRIDGE_TOKEN, fetcher),
     counties,

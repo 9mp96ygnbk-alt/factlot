@@ -25,6 +25,7 @@ import {
   BridgeUnavailable,
   factRights,
   httpBridge,
+  recordBackendFromEnv,
   recordCounties,
   recordCoveragePart,
   withRecordCoverage,
@@ -586,6 +587,30 @@ test("configuration: RECORD_COUNTIES is checked, never serves a withheld county,
   assert.throws(() => {
     throw new BridgeUnavailable("x");
   }, BridgeUnavailable);
+});
+
+test("configuration: a county list without the bridge's address or token does not throw; its record counties are unavailable", async () => {
+  for (const env of [
+    { RECORD_COUNTIES: COUNTY },
+    {
+      RECORD_COUNTIES: COUNTY,
+      RECORD_BRIDGE_URL: "https://bridge.invalid/functions/v1/registry",
+    },
+    { RECORD_COUNTIES: COUNTY, RECORD_BRIDGE_TOKEN: "cre_00" },
+  ]) {
+    const rb = recordBackendFromEnv(env);
+    assert.ok(rb, "a backend is returned, so pack counties keep answering");
+    assert.deepEqual([...rb.counties], [COUNTY]);
+    await assert.rejects(
+      () => rb.bridge.call("coverage", {}),
+      BridgeUnavailable,
+    );
+  }
+  assert.equal(
+    recordBackendFromEnv({}),
+    undefined,
+    "no county list: no record source",
+  );
 });
 
 // --- review fixes: F1 (pack counties with the bridge down), F2 (address search rights) ------------------------------
