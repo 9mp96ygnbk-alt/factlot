@@ -582,7 +582,7 @@ const LEGAL_TEXT = {
   "privacy.html":
     "50805affaf8470bb9f9830ac02dd97991c56d203bddaa2c4effb652bc4831e33",
   "terms.html":
-    "bd0a593038c6622dea829532a6e9c2a787f9638b7175261ea004621f5daed0ce",
+    "827a2e13661cbb76f52050b80f098fadf1c87327fa4f218d345f354235aa8f92",
 };
 // The same pages' <main>, byte for byte: every tag, attribute and link target as well as the
 // words. Only the chrome outside <main> was meant to change when the pages took the shell.
@@ -590,7 +590,7 @@ const LEGAL_MAIN = {
   "privacy.html":
     "8d062f00bd646a278f4e1cd876937b2ed8b58d98494052478eaade7e75a6c64d",
   "terms.html":
-    "51a1a9501ecbe64259a83032367fa1e39b518146657330fb7c4f0a89b3bac264",
+    "91e6c61d2632a142bfe5420f1191d2738251aeed55371fbdfce65e5c0ace24fe",
 };
 const mainOf = (html: string) =>
   /<main\b[^>]*>([\s\S]*?)<\/main>/.exec(html)![1]!;
