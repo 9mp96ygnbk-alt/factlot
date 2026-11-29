@@ -584,7 +584,7 @@ export function plansResource(data: ResourceData) {
   return {
     uri: "factlot://plans",
     about:
-      "Plans of the hosted API (https://api.factlot.com), as GET /v1/plans states them. Every calculator, ID, fact, rules and document tool is on every plan; registry lookups are metered. Reading these resources and prompts uses no registry lookup and needs no key.",
+      "Plans of the hosted API (https://api.factlot.com), as GET /v1/plans states them. Every calculator, ID, fact and rules tool is on every plan, and so is every document tool except six: without a Pro or Team key, audit_expense_statement, audit_expense_portfolio, estoppel_prepare and rent_roll_certify return a summary (a free key verified by email gets one whole document in total across audit_expense_statement, estoppel_prepare and rent_roll_certify), and doc_extract_lease and report_narrative are not included. Registry lookups are metered. Reading these resources and prompts uses no registry lookup and needs no key.",
     pricing: p.pricing_url,
     free: p.free,
     paid: p.paid,

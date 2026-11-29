@@ -7158,6 +7158,20 @@ describe("paid gating (GATING_ENABLED)", () => {
 
   const on = () => env({ GATING_ENABLED: "true" });
 
+  it("GET /v1/plans: the free note names the document tools that are not whole without a paid key", async () => {
+    const { api } = historyApi();
+    const body = (await (
+      await call(on(), api, "/v1/plans", { method: "GET" })
+    ).json()) as { plans: { free: { note: string } } };
+    assert.ok(
+      body.plans.free.note.startsWith(
+        "Every calculator, ID, fact and rules tool, and every document tool except six, at 60 requests a minute per IP address, and 25 registry lookups a day per IP address. Without a Pro or Team key, audit_expense_statement, audit_expense_portfolio, estoppel_prepare and rent_roll_certify return a summary (a free key verified by email gets one whole document in total across audit_expense_statement, estoppel_prepare and rent_roll_certify), and doc_extract_lease and report_narrative are not included. ",
+      ),
+      body.plans.free.note,
+    );
+    assert.ok(!body.plans.free.note.includes("rules and document tool at"));
+  });
+
   it("REST: a free caller gets the current roll year only; Pro keeps everything", async () => {
     const { api } = historyApi();
     const free = (await (
