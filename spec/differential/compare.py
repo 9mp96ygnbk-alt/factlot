@@ -9,8 +9,18 @@ cases, ts, py = (json.load(open(p)) for p in sys.argv[1:4])
 
 def walk(a, b, path, out):
     if isinstance(a, dict) and isinstance(b, dict):
+        # An input error carried inside a result (an item of calculate_batch): as for a whole-call error
+        # (run_py.py and the TypeScript runner keep only the error type and the issue paths), the two SDKs
+        # word their messages differently; the type, the paths and every other key must agree.
+        nested_error = all({"message", "issues"} <= set(o) and isinstance(o["issues"], list) for o in (a, b))
         for k in sorted(set(a) | set(b)):
             if k == "producer":  # names the SDK that produced a fact; differs by design
+                continue
+            if nested_error and k == "message":
+                continue
+            if nested_error and k == "issues":
+                walk([i.get("path") if isinstance(i, dict) else i for i in a[k]],
+                     [i.get("path") if isinstance(i, dict) else i for i in b[k]], f"{path}.{k}", out)
                 continue
             walk(a.get(k, "<missing>"), b.get(k, "<missing>"), f"{path}.{k}", out)
     elif isinstance(a, list) and isinstance(b, list):
