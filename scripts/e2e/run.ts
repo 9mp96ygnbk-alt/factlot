@@ -135,10 +135,10 @@ function mcpSuite(connect: () => Promise<Client>) {
     for (const t of tools) {
       assert.equal(t.inputSchema.type, "object", `${t.name} input schema`);
       assert.ok((t.description ?? "").length > 20, `${t.name} description`);
-      // fact_package_send is the one tool that writes (it sends to an outside party).
+      // fact_package_send and fact_package_respond are the two tools that write (each sends to an outside party).
       assert.equal(
         t.annotations?.readOnlyHint,
-        t.name !== "fact_package_send",
+        t.name !== "fact_package_send" && t.name !== "fact_package_respond",
         `${t.name} readOnlyHint`,
       );
       assert.equal(
