@@ -1211,7 +1211,7 @@ describe("plan facts (site/_data/plans.json and the documents that state them)",
       portfolio: "an owner's parcels are limited to the first three",
       batch: "the registry batch lookups",
       documents:
-        "The expense audit, estoppel and rent roll tools give a summary only",
+        "The expense audit (one statement or a portfolio), estoppel preparation and rent roll certification tools return a summary without a Pro or Team key",
       model_tools: "the model-backed tools",
       account_tools: "the account tools are not included",
     };

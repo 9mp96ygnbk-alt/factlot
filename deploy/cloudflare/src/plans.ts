@@ -171,7 +171,9 @@ export function publicPlans(
       requests_per_minute: ANONYMOUS_REQUESTS_PER_MINUTE,
       registry_lookups_per_day: ANONYMOUS_REGISTRY_LOOKUPS_PER_DAY,
       auth: "none",
-      note: `Every calculator, ID, fact, rules and document-checking (doc_*) tool at ${ANONYMOUS_REQUESTS_PER_MINUTE} requests a minute per IP address, and ${ANONYMOUS_REGISTRY_LOOKUPS_PER_DAY} registry lookups a day per IP address.`,
+      note: gating
+        ? `Every calculator, ID, fact and rules tool, and every document tool except six, at ${ANONYMOUS_REQUESTS_PER_MINUTE} requests a minute per IP address, and ${ANONYMOUS_REGISTRY_LOOKUPS_PER_DAY} registry lookups a day per IP address. Without a Pro or Team key, audit_expense_statement, audit_expense_portfolio, estoppel_prepare and rent_roll_certify return a summary (a free key verified by email gets one whole document in total across audit_expense_statement, estoppel_prepare and rent_roll_certify), and doc_extract_lease and report_narrative are not included.`
+        : `Every calculator, ID, fact, rules and document tool at ${ANONYMOUS_REQUESTS_PER_MINUTE} requests a minute per IP address, and ${ANONYMOUS_REGISTRY_LOOKUPS_PER_DAY} registry lookups a day per IP address.`,
       ...(freeKey
         ? {
             free_key: {

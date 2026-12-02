@@ -577,13 +577,14 @@ describe("the brand images", () => {
 });
 
 // The legal text as it stood when the pages took the shared shell. A change to the words of either
-// page changes its hash: update it in the same commit as the change, on purpose. terms.html: 26
-// November 2026 (free-plan document summaries; what the software does for Texas property tax work).
+// page changes its hash: update it in the same commit as the change, on purpose. terms.html: 28
+// November 2026 (the Free plan's description in section 4) with the 26 November change (what the
+// software does for Texas property tax work).
 const LEGAL_TEXT = {
   "privacy.html":
     "50805affaf8470bb9f9830ac02dd97991c56d203bddaa2c4effb652bc4831e33",
   "terms.html":
-    "11a69cea43502152c895d6d9e5f4014fbecdb15d82c418c414aa671641923ad0",
+    "2db70a8a73dcc994c70627692aa8615ae587b8216b48dd7bed01cc818673794f",
 };
 // The same pages' <main>, byte for byte: every tag, attribute and link target as well as the
 // words. Only the chrome outside <main> was meant to change when the pages took the shell.
@@ -591,7 +592,7 @@ const LEGAL_MAIN = {
   "privacy.html":
     "8d062f00bd646a278f4e1cd876937b2ed8b58d98494052478eaade7e75a6c64d",
   "terms.html":
-    "0704bffa9c232f0ea2022d57b9336a63b39e90cf3278c76b38ac7307d86589cb",
+    "072444c9bb747653f2c90274d50f20bf11c645ffccc3025f44cdd1170ce7776e",
 };
 const mainOf = (html: string) =>
   /<main\b[^>]*>([\s\S]*?)<\/main>/.exec(html)![1]!;
