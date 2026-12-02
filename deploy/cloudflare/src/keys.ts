@@ -59,6 +59,51 @@ export interface KeyRecord {
    * sign-ins never resolve to it.
    */
   guest?: true;
+  /**
+   * An agent's key: marked by the maintainer (scripts/billing/mint-key.ts) as acting for a named
+   * party, an organisation and a role. A package this key sends through fact_package_send records
+   * who the agent acts for, and fact_package_status shows it. A key without the mark behaves as
+   * any other. It names an organisation, never a private individual's details, and nothing in a
+   * request can set it.
+   */
+  acting_for?: { organisation: string; role: string };
+}
+
+/** The roles a key can act in (a controlled list, so the field never holds free personal text). */
+export const ACTING_ROLES = [
+  "property_manager",
+  "asset_manager",
+  "broker",
+  "attorney",
+  "accountant",
+  "lender_representative",
+  "authorized_agent",
+] as const;
+
+/**
+ * The mark as a validated value: an organisation name (one line, 2 to 120 characters, no email address) and a role from
+ * ACTING_ROLES. Anything else is not a mark.
+ */
+export function validActingFor(
+  v: unknown,
+): { organisation: string; role: string } | undefined {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return undefined;
+  const { organisation, role } = v as Record<string, unknown>;
+  if (
+    typeof organisation !== "string" ||
+    organisation.trim() !== organisation ||
+    // The FactLot record's rule for the mark (2 to 120 characters, no email address): it refuses a whole send
+    // whose mark breaks it, so such a mark is not one.
+    organisation.length < 2 ||
+    organisation.length > 120 ||
+    organisation.includes("@") ||
+    // No control, format (bidi overrides, zero-width), line or paragraph separator characters.
+    /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(organisation) ||
+    typeof role !== "string" ||
+    !(ACTING_ROLES as readonly string[]).includes(role)
+  )
+    return undefined;
+  return { organisation, role };
 }
 
 /** How long KV keeps a record that is no longer active. */

@@ -32,6 +32,10 @@ export const NOTICE =
   "of value (Tex. Occ. Code §1103.003(1)), it is not legal or tax advice, and it is not a substitute for the advice " +
   "of an attorney. It does not say whether to protest or what value to claim. FactLot does not represent property owners.";
 
+/** Printed above the median: what the figure is. */
+export const MEDIAN_NOTE =
+  "The median below is arithmetic on the comparables the caller chose and the adjustments the caller supplied. It is a step of the calculation, not FactLot's view of the subject's value.";
+
 const NEXT_STEP =
   "To file, use the appraisal district's own protest process, yourself or through a property tax consultant registered " +
   "with the Texas Department of Licensing and Regulation, or an attorney.";
@@ -591,30 +595,10 @@ export function txDoc(k: KindInput): ReportDoc {
         value: v.subject_value,
         fmt: "usd",
       },
-      { label: "Comparables", value: v.comparables_count, fmt: "int" },
       {
-        label: "Median adjusted value of the comparables",
-        value: v.median_adjusted_value,
-        fmt: "usd",
-      },
-      ...(v.median_pair
-        ? [
-            {
-              label: "Two middle values (even count; the median is their mean)",
-              value: `${usd(v.median_pair[0])} and ${usd(v.median_pair[1])}`,
-              fmt: "text" as const,
-            },
-          ]
-        : []),
-      {
-        label: "Subject value minus median",
-        value: v.subject_minus_median,
-        fmt: "usd",
-      },
-      {
-        label: "Subject value minus median, share of the median",
-        value: v.subject_minus_median_pct,
-        fmt: "pct",
+        label: "Comparables chosen by the caller",
+        value: v.comparables_count,
+        fmt: "int",
       },
       { label: "Normalized by", value: areaWord(v.normalize_by), fmt: "text" },
       ...(subjArea !== undefined
@@ -732,8 +716,9 @@ export function txDoc(k: KindInput): ReportDoc {
 
   blocks.push({
     t: "heading",
-    text: "Adjusted values in ascending order and the median",
+    text: "Arithmetic on the chosen comparables: adjusted values in ascending order and the median",
   });
+  blocks.push({ t: "para", grey: true, text: MEDIAN_NOTE });
   const order = [...v.comparables].sort(
     (a, b) => a.adjusted_value - b.adjusted_value || a.index - b.index,
   );
@@ -760,10 +745,10 @@ export function txDoc(k: KindInput): ReportDoc {
     t: "kv",
     rows: [
       {
-        label: "Median adjusted value",
+        label: "Median adjusted value of the chosen comparables",
         value: v.median_adjusted_value,
         fmt: "usd",
-        note: "the comparison figure in Tax Code §41.43(b)(3) and §42.26(a)(3)",
+        note: "arithmetic on the chosen comparables, not an opinion of value; the comparison figure in Tax Code §41.43(b)(3) and §42.26(a)(3)",
       },
       { label: "Subject value", value: v.subject_value, fmt: "usd" },
       {
@@ -857,20 +842,12 @@ export function txDoc(k: KindInput): ReportDoc {
       ],
       [
         {
-          figure: bigUsd(v.median_adjusted_value),
-          label: "Median adjusted value of the comparables",
-        },
-        {
           figure: bigUsd(v.subject_value),
-          label: `Subject value (${v.subject_value_basis})`,
+          label: `Subject roll value (${v.subject_value_basis})`,
         },
         {
-          figure: bigUsd(v.subject_minus_median),
-          label: "Subject value minus median",
-        },
-        {
-          figure: pct(v.subject_minus_median_pct),
-          label: "Subject minus median, share of the median",
+          figure: String(v.comparables_count),
+          label: "Comparables chosen by the caller",
         },
       ],
     ),
@@ -1210,7 +1187,7 @@ function gridSheet(
   sh.put(
     row,
     3,
-    "the comparison figure in Tax Code §41.43(b)(3) and §42.26(a)(3)",
+    "arithmetic on the chosen comparables, not an opinion of value; the comparison figure in Tax Code §41.43(b)(3) and §42.26(a)(3)",
     "note",
   );
   sh.put(row + 1, 1, "Subject value minus median", "bold");
@@ -1292,7 +1269,7 @@ function userReadme(
   row++;
   sh.put(row, 1, "Sheets", "bold");
   row = putLines(sh, row + 1, [
-    "Grid: the subject (id, tax year, value), each comparable's value, adjustments and adjusted value, then the " +
+    "Grid: the subject (id, tax year, roll value), each comparable you chose with its value, adjustments and adjusted value, then, as arithmetic on those comparables, the " +
       "median and the subject's value minus the median. Blue on yellow cells are your inputs; the rest are live Excel " +
       "formulas. The last columns carry each comparable's source (document ID, locator, as-of date, fact ID) as you " +
       "supplied it; a blank means the input gave none. The adjustments and their reasons are listed below the grid.",

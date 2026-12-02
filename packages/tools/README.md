@@ -1,6 +1,6 @@
 # @factlot/tools
 
-The FactLot tool catalog: 45 core tools (26 calculators, 1 rules pack, 6 FactLot ID tools, 3 fact tools, 7 document tools and 2 lease comp tools), plus 8 registry tools that answer from a registry database or from the hosted registry service. Every tool has
+The FactLot tool catalog: 46 core tools (26 calculators, 1 batch calculation tool, 1 rules pack, 6 FactLot ID tools, 3 fact tools, 7 document tools and 2 lease comp tools), plus 8 registry tools that answer from a registry database or from the hosted registry service. Every tool has
 native definitions for every major AI platform, and one dispatcher, `runTool`, runs them all.
 
 ```ts

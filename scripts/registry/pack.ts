@@ -87,7 +87,7 @@ import {
   mergeCoverage,
   RECORDED_PREDICATES,
   registryRecordedLists,
-  runTool,
+  runToolPlain as runTool,
   situsZip5,
   type CountyFields,
   type RegistryCoverage,

@@ -4,7 +4,7 @@ The same code as packages/tools/src/estoppel.ts (spec/differential runs both on 
 statement from the lease carries the quote, page and document fingerprint it rests on; a statement only
 the tenant can know is marked tenant to confirm and has no lease source; gaps and conflicts are listed
 and the statement is withheld from the items to send. Deterministic: no model, no clock (as_of is an
-input). Facts and arithmetic, not legal advice: the tenant's signature is what makes an estoppel.
+input). Facts and arithmetic, not legal advice, prepared for the tenant to answer; FactLot never signs for the tenant.
 """
 from __future__ import annotations
 
@@ -879,7 +879,7 @@ def prepare_estoppel(inp: dict[str, Any]) -> dict[str, Any]:
         "warnings": warnings,
         "notes": [
             "These statements are facts and arithmetic, not legal advice. A statement marked from the lease shows the quote and page it rests on; a statement marked tenant to confirm has no lease source because only the tenant can know it.",
-            "The tenant's signature, not FactLot, is what makes this certificate an estoppel. FactLot prepares the statements and records who confirmed or disputed each; nothing here binds the tenant until the tenant answers.",
+            "FactLot prepares the statements for the tenant to answer and records who confirmed or disputed each; FactLot never signs or answers for the tenant, and a statement shows no answer of the tenant's until the tenant gives one.",
             "A statement with a gap or a conflict is withheld from the items to send until a person resolves it.",
         ],
     }

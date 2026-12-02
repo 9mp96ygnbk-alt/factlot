@@ -38,7 +38,13 @@ import {
 } from "./plans.ts";
 import { renderPropertyPage } from "./property-pages.ts";
 import { lookupForSheet, type SheetLookupOutcome } from "./property-sheet.ts";
-import { REPORT_TTL_SECONDS, runReport } from "./reports.ts";
+import {
+  REPORT_BATCH_MAX_ITEMS,
+  REPORT_TTL_SECONDS,
+  answerReportCall,
+  reportsRest,
+  runReport,
+} from "./reports.ts";
 import { handle } from "./router.ts";
 import type { Env, KV, RateLimit } from "./types.ts";
 
@@ -1843,6 +1849,7 @@ describe("expense_audit report: the plan rule", () => {
       opts,
     );
     assert.ok(paid.ok, JSON.stringify(!paid.ok && paid.body));
+    assert.ok(!("batch" in paid));
     assert.equal(paid.file.content_type, "application/pdf");
   });
 });
@@ -1904,5 +1911,289 @@ describe("expense_audit_portfolio report: the plan rule and the units", () => {
     assert.equal(refused.body.remaining, 5);
     assert.ok(Number(refused.body.units_needed) > 5);
     assert.equal(await used(t, "sub:p-full"), 45);
+  });
+});
+
+describe("batch Texas protest packets: report_create with properties", () => {
+  const opts = { apiBase: "https://api.factlot.com", now: () => T0 };
+  const caller = (subject: string) => ({
+    tier: "pro" as const,
+    subject: async () => subject,
+  });
+  const used = async (t: ReturnType<typeof env>, subject: string) =>
+    (await t.e.METER.quota(subject, "month", 50, "reports")).used;
+  /** One property's arguments: the comparables and adjustments the person chose for it. */
+  function property(n: number) {
+    const v = 1_000_000 + n * 10_000;
+    return {
+      tax_year: 2027,
+      subject: {
+        id: `S-${n}`,
+        label: `Subject ${n} (synthetic)`,
+        value: v,
+        value_basis: "appraised",
+        improvement_area_sf: 10_000,
+      },
+      normalize_by: "improvement_area_sf",
+      comparables: [
+        {
+          id: `A${n}`,
+          value: v - 90_000,
+          value_basis: "appraised",
+          improvement_area_sf: 9_000,
+        },
+        {
+          id: `B${n}`,
+          value: v - 40_000,
+          value_basis: "appraised",
+          improvement_area_sf: 11_000,
+        },
+        {
+          id: `C${n}`,
+          value: v + 30_000,
+          value_basis: "appraised",
+          improvement_area_sf: 10_500,
+        },
+      ],
+    };
+  }
+  const batch = (n: number, extra: Record<string, unknown> = {}) => ({
+    kind: "tx_unequal_appraisal",
+    format: "xlsx",
+    properties: Array.from({ length: n }, (_, i) => ({
+      ref: `row-${i}`,
+      arguments: property(i),
+    })),
+    ...extra,
+  });
+  const burn = (t: ReturnType<typeof env>, subject: string, n: number) =>
+    t.e.METER.consume(subject, {
+      kind: "month",
+      limit: 50,
+      n,
+      counter: "reports",
+    });
+  const items = (out: { body: Record<string, unknown> }) =>
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    out.body.items as Record<string, any>[];
+
+  it("each valid property is one packet and one report; an invalid one is its own error and is not counted", async () => {
+    const t = env();
+    const req = batch(4) as { properties: Record<string, unknown>[] };
+    req.properties[2] = { ref: "bad", arguments: { tax_year: 2027 } };
+    req.properties.push({
+      ref: "typed",
+      arguments: property(9),
+      kind: "debt_sizing",
+    });
+    const out = await runReport(t.e, caller("sub:b1"), req, opts);
+    assert.ok(out.ok, JSON.stringify(!out.ok && out.body));
+    assert.equal(out.body.reports_counted, 3);
+    assert.equal(out.body.built, 3);
+    assert.equal(out.body.input_errors, 2);
+    assert.equal(await used(t, "sub:b1"), 3);
+    assert.deepEqual(
+      items(out).map((i) => i.status),
+      ["created", "created", "input_error", "created", "input_error"],
+    );
+    assert.deepEqual(
+      items(out).map((i) => i.ref),
+      ["row-0", "row-1", "bad", "row-3", "typed"],
+    );
+    assert.equal(items(out)[4]!.error.issues[0].path, "kind");
+    assert.equal((out.body.reports as { used: number }).used, 3);
+    const urls = new Set(
+      items(out)
+        .filter((i) => i.download_url)
+        .map((i) => i.download_url),
+    );
+    assert.equal(urls.size, 3);
+    assert.match(String(out.body.notice), /selects no comparables/);
+  });
+
+  it("dry_run says how many reports the batch will count and builds and counts nothing", async () => {
+    const t = env();
+    await burn(t, "sub:b2", 45);
+    const req = batch(4, { dry_run: true }) as {
+      properties: Record<string, unknown>[];
+    };
+    req.properties[1] = { arguments: {} };
+    const out = await runReport(t.e, caller("sub:b2"), req, opts);
+    assert.ok(out.ok);
+    assert.equal(out.body.dry_run, true);
+    assert.equal(out.body.will_count, 3);
+    assert.equal(out.body.input_errors, 1);
+    assert.equal(out.body.fits_the_month, true);
+    assert.equal(out.body.remaining_after, 2);
+    assert.equal(out.body.billed, false);
+    assert.deepEqual(
+      items(out).map((i) => i.status),
+      ["would_build", "input_error", "would_build", "would_build"],
+    );
+    assert.equal(await used(t, "sub:b2"), 45);
+    // Nothing was stored for download.
+    assert.ok(![...t.kv.data.keys()].some((k) => k.startsWith("report:")));
+    // Over what remains: the dry run says so; the real call is refused whole.
+    await burn(t, "sub:b2", 3);
+    const dry = await runReport(
+      t.e,
+      caller("sub:b2"),
+      batch(3, { dry_run: true }),
+      opts,
+    );
+    assert.ok(dry.ok);
+    assert.equal(dry.body.fits_the_month, false);
+    assert.equal(dry.body.will_count, 3);
+  });
+
+  it("a batch that does not fit the month is refused whole, 429 with units_needed, nothing counted", async () => {
+    const t = env();
+    await burn(t, "sub:b3", 48);
+    const out = await runReport(t.e, caller("sub:b3"), batch(3), opts);
+    assert.ok(!out.ok);
+    assert.equal(out.status, 429);
+    assert.equal(out.body.units_needed, 3);
+    assert.equal(out.body.remaining, 2);
+    assert.equal(await used(t, "sub:b3"), 48);
+    assert.ok(![...t.kv.data.keys()].some((k) => k.startsWith("report:")));
+  });
+
+  it("a packet that cannot be stored is given back: the month counts the packets built", async () => {
+    const t = env();
+    const put = t.kv.put.bind(t.kv);
+    let calls = 0;
+    (t.kv as unknown as { put: unknown }).put = async (...a: unknown[]) => {
+      if (String(a[0]).startsWith("report:") && ++calls === 2)
+        throw new Error("store down");
+      return (put as (...x: unknown[]) => Promise<void>)(...a);
+    };
+    const out = await runReport(t.e, caller("sub:b4"), batch(3), opts);
+    assert.ok(out.ok);
+    assert.equal(out.body.reports_counted, 2);
+    assert.equal(out.body.built, 2);
+    assert.deepEqual(
+      items(out).map((i) => i.status),
+      ["created", "not_built", "created"],
+    );
+    assert.equal(items(out)[1]!.counted, false);
+    assert.equal(await used(t, "sub:b4"), 2);
+    assert.equal((out.body.reports as { used: number }).used, 2);
+  });
+
+  it("G6: every store fails and the refund fails too: the answer says billed and the units the month kept", async () => {
+    const t = env();
+    (t.kv as unknown as { put: unknown }).put = async (k: unknown) => {
+      if (String(k).startsWith("report:")) throw new Error("store down");
+    };
+    const refund = t.e.METER.refund.bind(t.e.METER);
+    (t.e.METER as unknown as { refund: unknown }).refund = async () => {
+      throw new Error("meter down");
+    };
+    const out = await runReport(t.e, caller("sub:g6"), batch(3), opts);
+    (t.e.METER as unknown as { refund: unknown }).refund = refund;
+    assert.ok(out.ok);
+    assert.equal(out.body.built, 0);
+    assert.equal(await used(t, "sub:g6"), 3, "the meter kept every unit");
+    assert.equal(out.body.billed, true, "the answer says what the meter kept");
+    assert.equal(out.body.units_kept_after_failed_refund, 3);
+    assert.equal((out.body.reports as { used: number }).used, 3);
+    for (const i of items(out)) {
+      assert.equal(i.status, "not_built");
+      assert.equal(i.counted, true);
+      assert.doesNotMatch(JSON.stringify(i), /It was not counted/);
+    }
+  });
+
+  it("G6: a packet that is not stored and whose refund works is not billed", async () => {
+    const t = env();
+    (t.kv as unknown as { put: unknown }).put = async (k: unknown) => {
+      if (String(k).startsWith("report:")) throw new Error("store down");
+    };
+    const out = await runReport(t.e, caller("sub:g6b"), batch(2), opts);
+    assert.ok(out.ok);
+    assert.equal(out.body.billed, false);
+    assert.equal(out.body.units_kept_after_failed_refund, undefined);
+    assert.equal(await used(t, "sub:g6b"), 0);
+  });
+
+  it("every property with an input error: 200, nothing built, nothing counted, even in a used-up month", async () => {
+    const t = env();
+    await burn(t, "sub:b5", 50);
+    const req = {
+      kind: "tx_unequal_appraisal",
+      format: "pdf",
+      properties: [{ arguments: {} }, "x"],
+    };
+    const out = await runReport(t.e, caller("sub:b5"), req, opts);
+    assert.ok(out.ok && "batch" in out);
+    assert.equal(out.body.reports_counted, 0);
+    assert.equal(out.status, 200);
+    assert.equal(await used(t, "sub:b5"), 50);
+  });
+
+  it("the envelope: at most the cap, the kind, the format, no stray fields", async () => {
+    const t = env();
+    for (const bad of [
+      batch(REPORT_BATCH_MAX_ITEMS + 1),
+      batch(0),
+      { ...batch(1), kind: "debt_sizing" },
+      { ...batch(1), format: "ics" },
+      { ...batch(1), arguments: property(0) },
+      { ...batch(1), dry_run: "yes" },
+    ]) {
+      const out = await runReport(t.e, caller("sub:b6"), bad, opts);
+      assert.ok(!out.ok, JSON.stringify(bad).slice(0, 80));
+      assert.equal(out.status, 400);
+    }
+    assert.equal(await used(t, "sub:b6"), 0);
+    const full = await runReport(
+      t.e,
+      { ...caller("sub:b6"), tier: "team" as const },
+      batch(REPORT_BATCH_MAX_ITEMS),
+      opts,
+    );
+    assert.ok(full.ok);
+    assert.equal(full.body.reports_counted, REPORT_BATCH_MAX_ITEMS);
+  });
+
+  it("a request without properties is a single report, as before", async () => {
+    const t = env();
+    const out = await runReport(
+      t.e,
+      caller("sub:b7"),
+      { kind: "tx_unequal_appraisal", format: "xlsx", arguments: property(0) },
+      opts,
+    );
+    assert.ok(out.ok && !("batch" in out));
+    assert.equal(out.body.billed, true);
+    assert.equal(await used(t, "sub:b7"), 1);
+  });
+
+  it("REST answers 201 with the items; over MCP the answer is the same object", async () => {
+    const t = env();
+    const res = await reportsRest(
+      new Request("https://api.factlot.com/v1/reports", {
+        method: "POST",
+        body: JSON.stringify(batch(2)),
+      }),
+      t.e,
+      caller("sub:b8"),
+      { ...opts, maxBodyBytes: 1_000_000 },
+    );
+    assert.equal(res.status, 201);
+    const body = (await res.json()) as {
+      reports_counted: number;
+      items: unknown[];
+    };
+    assert.equal(body.reports_counted, 2);
+    assert.equal(body.items.length, 2);
+    assert.equal(res.headers.get("x-factlot-reports-quota-remaining"), "48");
+    const mcp = (await answerReportCall(
+      t.e,
+      caller("sub:b9"),
+      { id: 1, params: { arguments: batch(2, { dry_run: true }) } },
+      { ...opts },
+    )) as { result: { structuredContent: Record<string, unknown> } };
+    assert.equal(mcp.result.structuredContent.will_count, 2);
   });
 });

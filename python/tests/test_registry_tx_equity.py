@@ -368,8 +368,9 @@ class TxEquity(unittest.TestCase):
             "Not an appraisal or an opinion of value (Tex. Occ. Code §1103.003(1)); not legal or tax advice and not a "
             "substitute for the advice of an attorney.", NOTICE)
         self.assertTrue(NOTICE.endswith(
-            "FactLot is software, not a property tax consultant under Texas Occupations Code chapter 1152; it does "
-            "not prepare, file or advise on protests."))
+            "FactLot is software: it computes dates from statute text, lists records with their sources and does "
+            "arithmetic on the comparables the user chooses; it does not choose comparables, give opinions of value, "
+            "prepare or file protests, or act for anyone."))
 
     def test_hosted_withheld_counties(self):
         # Owner decision of 2026-11-07: Tarrant is withheld from every hosted tool, with the candidate tool's reason.
@@ -388,7 +389,9 @@ class TxEquity(unittest.TestCase):
         expected = {k: v for k, v in single.items() if k != "notice"}
         expected["selection"] = {k: v for k, v in single["selection"].items() if k != "rule"}
         self.assertEqual(out["results"][0], {"id": "A", **expected})
-        self.assertEqual(out["results"][1], {"id": "T", "error": tarrant})
+        # A batch entry carries the error as the check made it, without the single call's fields and fix (as in TypeScript).
+        plain = {k: v for k, v in tarrant.items() if k not in ("fields", "fix")}
+        self.assertEqual(out["results"][1], {"id": "T", "error": plain})
         self.assertEqual(out["results"][2]["error"]["error"], "NotFound")
         self.assertEqual((out["notice"], out["rule"]), (NOTICE, single["selection"]["rule"]))
         # Answered subjects are what the hosted API meters, one lookup each.

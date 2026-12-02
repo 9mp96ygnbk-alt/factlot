@@ -1,0 +1,160 @@
+{
+  "note": "Invented portfolio for scripts/e2e/portfolio.ts: synthetic accounts in the synthetic district 997 of spec/registry/build_fixture.py. Every value is made up; the comparables are 'stated' by the account, as a consultant's own would be.",
+  "accounts": [
+    {
+      "id": "acct-001",
+      "label": "Harbor Point Holdings (synthetic)",
+      "county_fips": "997",
+      "apn": "1000001",
+      "tax_year": 2027,
+      "notice_delivered_date": "2027-04-28",
+      "subject": {
+        "value": 10500000,
+        "value_basis": "appraised",
+        "improvement_area_sf": 50000
+      },
+      "normalize_by": "improvement_area_sf",
+      "comparables": [
+        {
+          "id": "c-1",
+          "value": 9500000,
+          "value_basis": "appraised",
+          "improvement_area_sf": 48000
+        },
+        {
+          "id": "c-2",
+          "value": 7000000,
+          "value_basis": "appraised",
+          "improvement_area_sf": 40000
+        },
+        {
+          "id": "c-3",
+          "value": 12000000,
+          "value_basis": "appraised",
+          "improvement_area_sf": 60000
+        }
+      ]
+    },
+    {
+      "id": "acct-002",
+      "label": "Bayou Row Partners (synthetic)",
+      "county_fips": "997",
+      "apn": "1000002",
+      "tax_year": 2027,
+      "subject": {
+        "value": 9500000,
+        "value_basis": "appraised",
+        "improvement_area_sf": 48000
+      },
+      "normalize_by": "improvement_area_sf",
+      "comparables": [
+        {
+          "id": "c-1",
+          "value": 10500000,
+          "value_basis": "appraised",
+          "improvement_area_sf": 50000,
+          "adjustments": [
+            {
+              "kind": "percent",
+              "value": -0.03,
+              "label": "Age",
+              "reason": "Invented reason for the fixture: built later."
+            }
+          ]
+        },
+        {
+          "id": "c-2",
+          "value": 7000000,
+          "value_basis": "appraised",
+          "improvement_area_sf": 40000
+        },
+        {
+          "id": "c-3",
+          "value": 12000000,
+          "value_basis": "appraised",
+          "improvement_area_sf": 60000
+        },
+        {
+          "id": "c-4",
+          "value": 8800000,
+          "value_basis": "appraised",
+          "improvement_area_sf": 45000
+        }
+      ]
+    },
+    {
+      "id": "acct-003",
+      "label": "Not In The Registry LLC (synthetic)",
+      "county_fips": "997",
+      "apn": "9999999",
+      "tax_year": 2027,
+      "subject": {
+        "value": 5000000,
+        "value_basis": "market",
+        "improvement_area_sf": 25000
+      },
+      "normalize_by": "improvement_area_sf",
+      "comparables": [
+        {
+          "id": "c-1",
+          "value": 4800000,
+          "value_basis": "market",
+          "improvement_area_sf": 24000
+        },
+        {
+          "id": "c-2",
+          "value": 5200000,
+          "value_basis": "market",
+          "improvement_area_sf": 26000
+        },
+        {
+          "id": "c-3",
+          "value": 4500000,
+          "value_basis": "market",
+          "improvement_area_sf": 25000
+        }
+      ]
+    },
+    {
+      "id": "acct-004",
+      "label": "Two Comparables Only Inc (synthetic)",
+      "county_fips": "997",
+      "apn": "1000003",
+      "tax_year": 2027,
+      "subject": {
+        "value": 12000000,
+        "value_basis": "market",
+        "improvement_area_sf": 70000
+      },
+      "normalize_by": "improvement_area_sf",
+      "comparables": [
+        {
+          "id": "c-1",
+          "value": 9500000,
+          "value_basis": "appraised",
+          "improvement_area_sf": 48000
+        },
+        {
+          "id": "c-2",
+          "value": 7000000,
+          "value_basis": "appraised",
+          "improvement_area_sf": 40000
+        }
+      ]
+    },
+    {
+      "id": "acct-005",
+      "label": "Plain Values Corp (synthetic)",
+      "county_fips": "997",
+      "apn": "1000004",
+      "tax_year": 2027,
+      "subject": { "value": 7500000, "value_basis": "appraised" },
+      "normalize_by": "none",
+      "comparables": [
+        { "id": "c-1", "value": 7100000, "value_basis": "appraised" },
+        { "id": "c-2", "value": 7300000, "value_basis": "appraised" },
+        { "id": "c-3", "value": 6900000, "value_basis": "appraised" }
+      ]
+    }
+  ]
+}

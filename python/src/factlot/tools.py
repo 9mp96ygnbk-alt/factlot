@@ -27,6 +27,7 @@ from importlib import resources
 from typing import Any
 
 from . import __version__
+from .actionable import actionable_outcome, redact_secrets, shown_name
 from ._core import CalcInputError, input_shape_issue, num_str
 from .calc import CALCULATORS
 from .rules import RULES
@@ -446,6 +447,7 @@ _DOC_TOOLS = {
     "estoppel_prepare": lambda a: estoppel.estoppel_prepare(a),
     "rent_roll_certify": lambda a: rentroll.rent_roll_certify(a),
     "fact_package_send": lambda a: exchange.send_fact_package(a),
+    "fact_package_respond": lambda a: exchange.respond_fact_package(a),
     "fact_package_status": lambda a: exchange.fact_package_status(a),
 }
 
@@ -1005,6 +1007,9 @@ _lookup_answered: list[bool] = [False]
 
 def _lookup_call(tool: str, args: dict[str, Any]) -> dict[str, Any]:
     out = run_tool(tool, args)
+    # Item errors of registry_lookup_batch carry no fields/fix in TypeScript (lookupBatchSync): the plain outcome here.
+    if _is_error(out):
+        out = {k: v for k, v in out.items() if k not in ("fields", "fix")}
     if _is_error(out) and out["error"] == "RegistryUnavailable":
         raise _LookupUnavailable(out)
     _lookup_answered[0] = True
@@ -1182,6 +1187,81 @@ _REGISTRY_TOOLS = {
     "registry_lookup_batch": _lookup_batch,
 }
 
+# calculate_batch (catalog.ts calculateBatchTool): each item is answered by the single calculator it names.
+CALC_BATCH_MAX_ITEMS = 100
+CALC_BATCH_NOTICE = (
+    "Each entry is the answer of the single calculator named in its tool, on the arguments given for it: "
+    "results[i].result is exactly that tool's result (formula, steps, warnings, provenance), and results[i].error is "
+    "exactly its error. An entry with an error does not stop the others. Results come back in the order sent. Input "
+    "errors are never counted against any allowance.")
+_CALC_BATCH_ITEM_KEYS = ("tool", "arguments", "id")
+
+
+def _short_key(k: str) -> str:
+    """A caller's own key as echoed back: at most 64 characters, never key- or token-shaped (actionable.py)."""
+    return shown_name(k)
+
+
+def _batch_item_fix(path: str, message: str) -> str:
+    if "unknown field" in message:
+        return f"remove {_short_key(path)}; an item has only tool, arguments and id"
+    if path == "tool":
+        return "send tool as the name of a calc_ calculator, for example calc_net_effective_rent"
+    if path == "arguments":
+        return "send arguments as an object holding that calculator's arguments"
+    if path == "id":
+        return "send id as a text of 1 to 200 characters, or leave it out"
+    return "send each item as an object { tool, arguments, id? }"
+
+
+def _calculate_batch_item(item: Any, index: int) -> dict[str, Any]:
+    def bad(path: str, message: str, id_: str | None = None, tool: str | None = None) -> dict[str, Any]:
+        return {"index": index, "id": id_, "tool": None if tool is None else _short_key(tool), "ok": False,
+                "error": {"error": "CalcInputError", "message": f"invalid input: {_short_key(path) or '(root)'}: {message}",
+                          "issues": [{"path": redact_secrets(path), "message": message}],
+                          "fields": [_short_key(path) or "tool"], "fix": _batch_item_fix(path, message)}}
+
+    if not isinstance(item, dict):
+        return bad("", "expected object")
+    id_ = item.get("id") if isinstance(item.get("id"), str) else None
+    tool = item.get("tool") if isinstance(item.get("tool"), str) else None
+    for k in item:
+        if k not in _CALC_BATCH_ITEM_KEYS:
+            return bad(k, f"unknown field; known fields here: {', '.join(_CALC_BATCH_ITEM_KEYS)}", id_, tool)
+    if "id" in item and (not isinstance(item["id"], str) or len(item["id"]) < 1 or len(item["id"]) > 200):
+        return bad("id", "expected a text of 1 to 200 characters", None, tool)
+    if tool is None:
+        return bad("tool", "expected a calculator name such as calc_net_effective_rent", id_)
+    if not tool.startswith("calc_") or tool[5:] not in CALCULATORS:
+        return {"index": index, "id": id_, "tool": _short_key(tool), "ok": False,
+                "error": {"error": "UnknownTool",
+                          "message": f'no FactLot calculator named "{_short_key(tool)}" (a calc_ tool)',
+                          "issues": [], "fields": ["tool"],
+                          "fix": "send tool as the name of a calc_ calculator from tools/list, for example calc_net_effective_rent"}}
+    args = item["arguments"] if "arguments" in item else {}
+    if not isinstance(args, dict):
+        return bad("arguments", "expected object", id_, tool)
+    out = run_tool(tool, args)
+    if "error" in out and "issues" in out:
+        return {"index": index, "id": id_, "tool": tool, "ok": False, "error": out}
+    return {"index": index, "id": id_, "tool": tool, "ok": True, "result": out}
+
+
+def _calculate_batch(args: dict[str, Any]) -> dict[str, Any]:
+    # The envelope only: an item of any shape passes here and is answered or refused on its own below.
+    envelope = copy.deepcopy(_input_schemas()["calculate_batch"])
+    envelope["properties"]["calculations"]["items"] = {}
+    invalid = input_schema_issues(envelope, args)[:20]
+    if invalid:
+        raise _MultiInputError(invalid)
+    results = [_calculate_batch_item(item, k) for k, item in enumerate(args["calculations"])]
+    failed = [r["index"] for r in results if not r["ok"]]
+    return {"results": results,
+            "summary": {"items": len(results), "ok": len(results) - len(failed), "failed": len(failed),
+                        "failed_indexes": failed},
+            "notice": CALC_BATCH_NOTICE}
+
+
 _OTHER_TOOLS = {
     "id_parcel": lambda a: parcel_id(_str(a, "state_fips"), _str(a, "county_fips"), _str(a, "apn")).as_dict(),
     "id_entity": lambda a: entity_id(_str(a, "jurisdiction"), _str(a, "registry_number")).as_dict(),
@@ -1191,6 +1271,7 @@ _OTHER_TOOLS = {
     "id_document": _id_document,
     "id_parse": _id_parse,
     "fact_validate": _fact_validate,
+    "calculate_batch": _calculate_batch,
 }
 
 
@@ -1199,14 +1280,21 @@ def run_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
 
     Returns the tool result. Calculator results include ``provenance`` for a FactLot
     ``computed`` fact. Invalid input returns ``{"error", "message", "issues"}`` instead of
-    raising, so the model can read the problem and retry.
+    raising, so the model can read the problem and retry. An input error also names its ``fields`` and the ``fix``.
     """
+    out = _run_tool(name, arguments)
+    if isinstance(name, str) and out.get("error") in ("CalcInputError", "InputError", "FactLotIdError"):
+        out = actionable_outcome(out, {} if arguments is None else arguments, _input_schemas().get(name))
+    return out
+
+
+def _run_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
     if not isinstance(name, str):
         return {"error": "UnknownTool", "message": f"no FactLot tool named {name!r}", "issues": []}
     known = ((name.startswith("calc_") and name[5:] in CALCULATORS) or (name.startswith("rules_") and name[6:] in RULES)
              or name in _OTHER_TOOLS or name in _DOC_TOOLS or name in _REGISTRY_TOOLS)
     if not known:
-        return {"error": "UnknownTool", "message": f'no FactLot tool named "{name}"', "issues": []}
+        return {"error": "UnknownTool", "message": f'no FactLot tool named "{shown_name(name)}"', "issues": []}
     kind = "CalcInputError" if name.startswith(("calc_", "rules_")) else "InputError"
     args: Any = {} if arguments is None else arguments
     # Structural caps first, as in TypeScript: agents can send any JSON.
@@ -1288,4 +1376,4 @@ def run_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         if e.coverage is not None:
             out["coverage"] = e.coverage
         return out
-    return {"error": "UnknownTool", "message": f'no FactLot tool named "{name}"', "issues": []}
+    return {"error": "UnknownTool", "message": f'no FactLot tool named "{shown_name(name)}"', "issues": []}

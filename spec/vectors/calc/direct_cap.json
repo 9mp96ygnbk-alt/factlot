@@ -32,7 +32,9 @@
         "value.implied_cap_rate_before_reserves": 0.066667,
         "value.implied_cap_rate_all_in": 0.063518,
         "value.price_per_sf": 150,
-        "warnings": []
+        "warnings": [
+          "Arithmetic on the rates and inputs you supplied. It is not an appraisal or an opinion of value, and FactLot did not choose the rate."
+        ]
       }
     },
     {

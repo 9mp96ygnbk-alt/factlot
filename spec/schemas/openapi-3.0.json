@@ -3,7 +3,7 @@
   "info": {
     "title": "FactLot",
     "version": "0.5.0",
-    "description": "An open fact layer for commercial real estate AI agents: deterministic CRE calculators with audit trails, canonical FactLot IDs, and cited-fact validation. Call these operations instead of doing lease, CAM, rent, loan, or return math yourself. On the hosted API the registry operations answer for the places listed, with sources and rights, at https://factlot.com/coverage.json. This document is the curated Custom GPT Actions subset: 26 of the 52 operations (Actions accept at most 30). Every tool is in the OpenAPI 3.1 document (/openapi.json) and over MCP (/mcp); /openapi-3.0.json?operations=all is the complete OpenAPI 3.0 document."
+    "description": "An open fact layer for commercial real estate AI agents: deterministic CRE calculators with audit trails, canonical FactLot IDs, and cited-fact validation. Call these operations instead of doing lease, CAM, rent, loan, or return math yourself. On the hosted API the registry operations answer for the places listed, with sources and rights, at https://factlot.com/coverage.json. This document is the curated Custom GPT Actions subset: 26 of the 54 operations (Actions accept at most 30). Every tool is in the OpenAPI 3.1 document (/openapi.json) and over MCP (/mcp); /openapi-3.0.json?operations=all is the complete OpenAPI 3.0 document."
   },
   "servers": [
     {
@@ -4346,7 +4346,7 @@
       "post": {
         "operationId": "id_space",
         "summary": "FactLot space (suite) ID",
-        "description": "FactLot ID for a suite or unit within a building, given the building's FactLot URN (from id_building). Suite designators are normalized: \"Suite 100\", \"Ste 100\" and \"#100\" agree, while \"1-20\" and \"120\" stay distinct.",
+        "description": "FactLot ID for a suite or unit within a building, given the building's FactLot URN (from id_building). Suite designators are normalized: \"Suite 100\", \"Ste 100\" and \"#100\" agree, while \"1-20\" and \"120\" stay distinct.\n\n Needs: building_urn, suite (every other field is optional).",
         "x-openai-isConsequential": false,
         "requestBody": {
           "required": true,
@@ -4424,7 +4424,7 @@
       "post": {
         "operationId": "id_document",
         "summary": "FactLot document ID",
-        "description": "Content-addressed FactLot ID (SHA-256) for a document such as a lease, amendment, or estoppel.",
+        "description": "Content-addressed FactLot ID (SHA-256) for a document such as a lease, amendment, or estoppel.\n\n Needs: no required field (every field is optional). Example: id_document {\"content_base64\":\"SGVsbG8=\"}. Cost: free, not counted as a registry lookup or a report; an input error is never counted.",
         "x-openai-isConsequential": false,
         "requestBody": {
           "required": true,

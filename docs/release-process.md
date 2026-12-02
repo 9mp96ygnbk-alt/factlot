@@ -27,6 +27,21 @@ only to attach release assets; `packages: write` only to push the image; `pages:
 > image. The MCP Registry workflow publishes the `.mcpb` package alone while the GHCR package is
 > still private, and adds the OCI package once it is public.
 
+## Before any deploy: the contract test with the record
+
+Before deploying the hosted FactLot API (`deploy/cloudflare`) or the registry Worker (`deploy/registry`), and
+before the record deploys its `exchange` or `registry` edge function or a database file they depend on, the
+contract test must pass:
+
+```sh
+RECORD_KIT_DIR=/path/to/record-rebuild-kit DENO=/path/to/deno CONTRACT_REQUIRED=1 npm run test:contract
+```
+
+It runs FactLot's real exchange tools, record-backed registry source and the ten stakeholder jobs against the
+record's real functions served locally on a scratch database (no fake in between). `npm test` cannot show that the
+two sides agree: it uses fakes of the record. `CONTRACT_REQUIRED=1` turns a skip (no Postgres, no Deno, no record kit)
+into a failure. What it covers and how to read a failure: [`scripts/e2e/contract/README.md`](../scripts/e2e/contract/README.md).
+
 ## Cutting a release
 
 1. **Add a changelog section and tag.**

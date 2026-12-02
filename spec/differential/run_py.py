@@ -12,7 +12,7 @@ for c in json.load(open(sys.argv[1])):
     if "tool" in c:
         r = run_tool(c["tool"], c["arguments"])
         out.append({"error": r["error"], "issues": [i["path"] for i in r["issues"]]}
-                   if set(r) == {"error", "message", "issues"} else {"result": r})
+                   if set(r) - {"fields", "fix"} == {"error", "message", "issues"} else {"result": r})
         continue
     try:
         if "draft" in c:

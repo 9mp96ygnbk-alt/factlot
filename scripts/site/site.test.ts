@@ -342,10 +342,20 @@ describe("texas hub", () => {
   });
   it("keeps the legal disclaimers word for word", () => {
     for (const sentence of [
-      "FactLot is software. It is not a property tax consultant under Texas Occupations Code chapter 1152",
+      "FactLot is software. It computes dates from the text of the statutes, lists appraisal roll records with their sources, and does arithmetic on the comparables and adjustments the user chooses",
       "not an appraisal or an opinion of value (Occupations Code §1103.003(1)), not legal or tax advice, and not a substitute for the advice of an attorney.",
     ])
       assert.ok(html.includes(sentence) && deadline.includes(sentence));
+  });
+  it("says on the protest deadline page, wherever it offers season dates, that they are computed from statute text and are a draft pending review", () => {
+    const sentence =
+      "Season dates are computed from statute text and are a draft pending review.";
+    assert.ok(
+      deadline.split(sentence).length - 1 >= 2,
+      "after the table and after the next_season description",
+    );
+    // The statement describes the software; it does not conclude anything about a deadline in law.
+    assert.ok(!/\byou (must|have to|will lose)\b/i.test(deadline));
   });
   it("names the tools and the connection URLs", () => {
     for (const t of [
@@ -402,7 +412,7 @@ const examples = (
   JSON.parse(read("site/_data/texas-examples.json")) as { examples: Example[] }
 ).examples;
 const SENTENCES = [
-  "FactLot is software. It is not a property tax consultant under Texas Occupations Code chapter 1152",
+  "FactLot is software. It computes dates from the text of the statutes, lists appraisal roll records with their sources, and does arithmetic on the comparables and adjustments the user chooses",
   "not an appraisal or an opinion of value (Occupations Code §1103.003(1)), not legal or tax advice, and not a substitute for the advice of an attorney.",
 ];
 const group = (n: number) => n.toLocaleString("en-US");
@@ -1200,6 +1210,8 @@ describe("plan facts (site/_data/plans.json and the documents that state them)",
         "recorded sales, deeds and mortgages are limited to the newest sale or deed, and the recorded-facts lookup is not included",
       portfolio: "an owner's parcels are limited to the first three",
       batch: "the registry batch lookups",
+      documents:
+        "The expense audit (one statement or a portfolio), estoppel preparation and rent roll certification tools return a summary without a Pro or Team key",
       model_tools: "the model-backed tools",
       account_tools: "the account tools are not included",
     };

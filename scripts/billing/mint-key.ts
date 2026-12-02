@@ -3,6 +3,8 @@
 //   node --experimental-strip-types scripts/billing/mint-key.ts show <sub_...>
 //   node --experimental-strip-types scripts/billing/mint-key.ts mint <sub_...> [--keep] [--guest] [--out <file>]
 //   node --experimental-strip-types scripts/billing/mint-key.ts guest <sub_...> <key-id>
+//   node --experimental-strip-types scripts/billing/mint-key.ts acting <sub_...> <key-id> "<organisation>" <role>
+//   node --experimental-strip-types scripts/billing/mint-key.ts acting-clear <sub_...> <key-id>
 //   node --experimental-strip-types scripts/billing/mint-key.ts clear-hold <sub_...>
 //
 // mint     issues a new key for the subscription and prints it once on stdout, or with --out
@@ -18,6 +20,11 @@
 //          powers (billing portal, key changes, connected apps, /account). It implies --keep.
 // guest    turns an existing key of the subscription (its 16-hex id, from show) into a guest
 //          key. Its use so far stays on the subscription's meter; from now on it counts alone.
+// acting   marks an existing key (16-hex id, from show) as acting for a named party: an organisation
+//          name and a role (property_manager, asset_manager, broker, attorney, accountant,
+//          lender_representative or authorized_agent). A fact package that key sends records who the
+//          agent acts for, and fact_package_status shows it. Organisation and role only: never a
+//          private individual's home details. acting-clear removes the mark.
 // clear-hold  removes a "refunded" or "disputed" hold (for example after a dispute is won), so
 //          the keys follow the subscription's Stripe status again.
 // show     prints the subscription's key ids, status and hold. Never prints a key.
@@ -35,12 +42,14 @@ import {
   subscriptionState,
 } from "../../deploy/cloudflare/src/billing.ts";
 import {
+  ACTING_ROLES,
   addSubscriptionKey,
   generateKey,
   hashKey,
   keyId,
   liveKeys,
   settleSubscription,
+  validActingFor,
   writeKey,
   type KeyRecord,
 } from "../../deploy/cloudflare/src/keys.ts";
@@ -53,7 +62,7 @@ const workerDir = fileURLToPath(
 
 function usage(message: string): never {
   console.error(
-    `${message}\nusage: mint-key.ts show|mint|guest|clear-hold <sub_...> [key-id] [--keep] [--guest] [--out file] [--plan pro|team --customer cus_...] [--local [--persist-to dir]]`,
+    `${message}\nusage: mint-key.ts show|mint|guest|acting|acting-clear|clear-hold <sub_...> [key-id] [--keep] [--guest] [--out file] [--plan pro|team --customer cus_...] [--local [--persist-to dir]]`,
   );
   process.exit(2);
 }
@@ -65,7 +74,12 @@ const option = (name: string) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const [command, subscription] = args;
-if (!command || !["show", "mint", "guest", "clear-hold"].includes(command))
+if (
+  !command ||
+  !["show", "mint", "guest", "acting", "acting-clear", "clear-hold"].includes(
+    command,
+  )
+)
   usage("unknown command");
 if (!subscription || !/^sub_[A-Za-z0-9]+$/.test(subscription))
   usage("give a Stripe subscription id (sub_...)");
@@ -153,6 +167,32 @@ if (command === "show") {
     console.log(
       `${keyId(hash)}  ${record.plan}  ${record.status}  stripe=${record.stripe_status}${record.hold ? `  hold=${record.hold}` : ""}${record.paused ? "  paused" : ""}${record.guest ? "  guest" : ""}  created ${record.created}`,
     );
+  process.exit(0);
+}
+
+if (command === "acting" || command === "acting-clear") {
+  const id = args[2];
+  if (!id || !/^[0-9a-f]{16}$/.test(id))
+    usage("give the key's 16-hex id (from show)");
+  const target = keys.find((k) => keyId(k.hash) === id);
+  if (!target) usage(`no live key ${id} on ${subscription}`);
+  const next = { ...target.record };
+  if (command === "acting-clear") {
+    delete next.acting_for;
+  } else {
+    const mark = validActingFor({ organisation: args[3], role: args[4] });
+    if (!mark)
+      usage(
+        `give an organisation name (one line, 2 to 120 characters, no email address) and a role: ${ACTING_ROLES.join(", ")}`,
+      );
+    next.acting_for = mark;
+  }
+  await writeKey(kv, target.hash, next);
+  console.log(
+    command === "acting-clear"
+      ? `${id} no longer acts for a named party.`
+      : `${id} now acts for ${next.acting_for!.organisation} (${next.acting_for!.role}). It can take a minute everywhere.`,
+  );
   process.exit(0);
 }
 
@@ -251,6 +291,7 @@ delete fresh.replaced_by;
 delete fresh.revoked_at;
 delete fresh.inactive_since;
 delete fresh.guest;
+delete fresh.acting_for;
 if (guest) fresh.guest = true;
 await writeKey(kv, hash, fresh, now);
 await addSubscriptionKey(kv, subscription, hash);

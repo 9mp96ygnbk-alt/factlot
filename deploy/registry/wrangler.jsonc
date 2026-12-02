@@ -22,4 +22,16 @@
   // `npm run sync:registry -- <pack dir>`. To stage it, uncomment and name a bucket:
   // "r2_buckets": [{ "binding": "PACK_BUCKET", "bucket_name": "<pack bucket>" }],
   // "vars": { "PACK_BACKEND": "r2", "PACK_POINTER": "packs/current.json", "PACK_POINTER_TTL_SECONDS": "30" },
+  // One store (deploy/registry/src/record.ts, docs/ONE-STORE-MAPPING.md): the counties named in RECORD_COUNTIES are
+  // answered from the record through its bridge (the record's edge function `registry`,
+  // deploy/record-bridge/README.md), every other county from the pack. Enabled 2026-11-29 for the Texas counties
+  // the record serves that the pack does not hold (114 then; 116 since 2026-12-02, with Eastland and Jones;
+  // Tarrant is withheld and never listed); the 18 Texas counties in the pack stay on the pack until the
+  // replay comparison (scripts/registry/replay.ts) has been run for them. The token is a secret and MUST be set before
+  // a deploy with these vars (`wrangler secret put RECORD_BRIDGE_TOKEN`): the Worker refuses to start its record
+  // source without it. To switch the record source off, remove RECORD_COUNTIES and deploy.
+  "vars": {
+    "RECORD_BRIDGE_URL": "https://czmyqwkauymguoznzpzr.supabase.co/functions/v1/registry",
+    "RECORD_COUNTIES": "48005,48007,48009,48011,48013,48019,48033,48039,48043,48045,48049,48055,48057,48063,48065,48071,48075,48077,48081,48087,48099,48101,48103,48105,48109,48115,48123,48125,48127,48129,48133,48141,48151,48155,48159,48161,48163,48165,48169,48171,48173,48175,48177,48179,48183,48191,48195,48197,48207,48211,48217,48219,48221,48225,48227,48233,48235,48237,48243,48247,48253,48255,48261,48263,48267,48269,48271,48277,48285,48289,48291,48297,48301,48305,48307,48315,48317,48319,48321,48325,48327,48335,48339,48343,48349,48353,48357,48361,48365,48371,48383,48391,48401,48405,48407,48409,48411,48415,48417,48419,48421,48431,48433,48441,48447,48449,48461,48471,48475,48477,48483,48485,48487,48493,48495,48499",
+  },
 }

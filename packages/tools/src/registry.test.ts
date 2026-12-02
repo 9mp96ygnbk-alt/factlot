@@ -102,7 +102,7 @@ test("hosted withheld counties and the equity notice match Python", () => {
   );
   assert.ok(
     TX_EQUITY_NOTICE.endsWith(
-      "FactLot is software, not a property tax consultant under Texas Occupations Code chapter 1152; it does not prepare, file or advise on protests.",
+      "FactLot is software: it computes dates from statute text, lists records with their sources and does arithmetic on the comparables the user chooses; it does not choose comparables, give opinions of value, prepare or file protests, or act for anyone.",
     ),
   );
   const python = JSON.parse(
@@ -551,7 +551,12 @@ test("registry tools: TypeScript matches Python on the shared fixture", () => {
     assert.ok(!tarrant.ok);
     assert.deepEqual(b.results[1], {
       id: "T",
-      error: tarrant.ok ? null : tarrant.error,
+      // A batch entry carries the error as the check made it, without the single call's fields and fix.
+      error: tarrant.ok
+        ? null
+        : (({ fields: _f, fix: _x, ...e }) => (void _f, void _x, e))(
+            tarrant.error,
+          ),
     });
     assert.equal((b.results[2]?.error as { error: string }).error, "NotFound");
     // Answered subjects are what the hosted API meters, one lookup each.

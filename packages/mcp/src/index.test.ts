@@ -372,18 +372,23 @@ test("tools/list input schemas carry no numeric exclusive bounds (Copilot Studio
   await client.close();
 });
 
-test("annotations: fact_package_send is the one write tool; every other tool is read-only", async () => {
+test("annotations: fact_package_send and fact_package_respond are the write tools; every other tool is read-only", async () => {
   const client = await connect();
   const { tools } = await client.listTools();
   const send = tools.find((t) => t.name === "fact_package_send");
   assert.equal(send?.annotations?.readOnlyHint, false);
   assert.equal(send?.annotations?.destructiveHint, false);
   assert.equal(send?.annotations?.openWorldHint, true);
+  const respond = tools.find((t) => t.name === "fact_package_respond");
+  assert.equal(respond?.annotations?.readOnlyHint, false);
+  assert.equal(respond?.annotations?.destructiveHint, false);
+  assert.equal(respond?.annotations?.openWorldHint, true);
   const status = tools.find((t) => t.name === "fact_package_status");
   assert.equal(status?.annotations?.readOnlyHint, true);
   assert.equal(status?.annotations?.openWorldHint, true);
   for (const t of tools) {
-    if (t.name === "fact_package_send") continue;
+    if (t.name === "fact_package_send" || t.name === "fact_package_respond")
+      continue;
     assert.equal(t.annotations?.readOnlyHint, true, t.name);
     assert.equal(t.annotations?.destructiveHint, false, t.name);
   }
@@ -402,4 +407,19 @@ test("tool descriptions state what a tool does and never instruct the model", as
       assert.doesNotMatch(text, instructing, `${t.name} instructs the model`);
   }
   await client.close();
+});
+
+test("every tool the server lists, the local ones too, says what it needs, one call, its cost and what it never does", async () => {
+  const [ct, st] = InMemoryTransport.createLinkedPair();
+  await createServer({ registry: true, localFiles: true }).connect(st);
+  const client = new Client({ name: "test", version: "0.0.0" });
+  await client.connect(ct);
+  const { tools: listed, nextCursor } = await client.listTools();
+  assert.equal(nextCursor, undefined);
+  assert.ok(listed.length >= 60, `${listed.length} tools`);
+  for (const t of listed) {
+    for (const marker of ["Needs: ", "Example: ", "Cost: ", "Never: "])
+      assert.ok(t.description?.includes(marker), `${t.name}: no "${marker}"`);
+    assert.ok(t.title && t.annotations, `${t.name}: title and annotations`);
+  }
 });

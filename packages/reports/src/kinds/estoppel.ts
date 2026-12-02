@@ -1,7 +1,7 @@
 /**
  * estoppel_certificate: the tenant estoppel statements estoppel_prepare produced, laid out in the
  * institutional style (institutional.ts), with the tenant's answers beside each statement once
- * the caller sends them. PDF only. The tenant's signature, not FactLot, makes it an estoppel.
+ * the caller sends them. PDF only. FactLot never signs or answers for the tenant.
  */
 import { usd } from "../format.ts";
 import { InstitutionalWriter, type Cell } from "../institutional.ts";
@@ -12,7 +12,7 @@ import { attestationParagraph, type KindInput } from "./common.ts";
 type Json = Record<string, unknown>;
 
 export const ESTOPPEL_NOTICE =
-  "These statements are facts and arithmetic worked from the lease documents supplied, each with the quotation and page it rests on. They are not legal advice. The tenant's signature, not FactLot, is what makes this an estoppel certificate: until the tenant answers each statement and signs, nothing here binds the tenant.";
+  "These statements are facts and arithmetic worked from the lease documents supplied, each with the quotation and page it rests on. They are not legal advice. The tenant answers each statement and signs, not FactLot: until the tenant does, this document holds no answer of the tenant's.";
 
 const arr = (v: unknown): Json[] => (Array.isArray(v) ? (v as Json[]) : []);
 const str = (v: unknown): string =>
@@ -253,7 +253,7 @@ export async function estoppelPdf(k: KindInput): Promise<Uint8Array> {
   if (signed && sig) {
     const when = longDate(str(sig.signed_at).slice(0, 10));
     w.para(
-      `The tenant's signer confirmed, in the consent wording printed in the electronic signature record below, that the signer is authorised to sign for ${tenant}, intends the typed name as the signature, agrees to sign electronically, and that the statements as answered here are true as of the date of signing. The tenant's signature, not FactLot, makes this an estoppel certificate.`,
+      `The tenant's signer confirmed, in the consent wording printed in the electronic signature record below, that the signer is authorised to sign for ${tenant}, intends the typed name as the signature, agrees to sign electronically, and that the statements as answered here are true as of the date of signing. FactLot does not sign or answer for the tenant.`,
       { size: 8.75, leading: 12.5 },
     );
     w.space(4);
@@ -275,7 +275,7 @@ export async function estoppelPdf(k: KindInput): Promise<Uint8Array> {
     );
   } else {
     w.para(
-      `By signing, ${tenant} states that, as of ${asOf}, the statements above that it has confirmed are true and that the statements it has answered with its own version are as it has written them. The tenant's signature, not FactLot, makes this an estoppel certificate; FactLot has not seen the tenant sign, and the signature lines below are for the parties' own use.`,
+      `By signing, ${tenant} states that, as of ${asOf}, the statements above that it has confirmed are true and that the statements it has answered with its own version are as it has written them. FactLot prepared the statements and has not seen the tenant sign; the signature lines below are for the parties' own use.`,
       { size: 8.75, leading: 12.5 },
     );
     w.space(4);

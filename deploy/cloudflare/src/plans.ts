@@ -1,6 +1,8 @@
 /**
- * Hosted plans. The calculators, IDs, document and rules tools are free on the hosted API (rate
- * limited per address) and open source to run locally. Registry lookups are metered: a daily
+ * Hosted plans. The calculators, IDs, fact, rules and document-checking (doc_*) tools are free on the
+ * hosted API (rate limited per address) and open source to run locally. While GATING_ENABLED is on,
+ * the expense audit, estoppel and rent roll tools give a free caller a summary only, apart from one
+ * whole document for an email-verified free account (free-document.ts); see PAID_ONLY. Registry lookups are metered: a daily
  * allowance per address without a key, a monthly allowance per subscription with one. Caps are
  * hard: nothing is billed beyond the monthly price.
  */
@@ -282,6 +284,17 @@ export const PAID_ONLY: readonly PaidOnlyFeature[] = [
     tools: ["registry_lookup_batch", "registry_tx_equity_candidates_batch"],
   },
   {
+    id: "documents",
+    what: "the whole answer of the expense audit, estoppel and rent roll tools audit_expense_statement, audit_expense_portfolio, estoppel_prepare and rent_roll_certify (each finding, statement or line with its quotes, the items to send and the full report)",
+    free: "a summary (counts, totals and flags; for the audit also the deadlines and the checks not run), and one whole document in total for an email-verified free key across audit_expense_statement, estoppel_prepare and rent_roll_certify",
+    tools: [
+      "audit_expense_statement",
+      "audit_expense_portfolio",
+      "estoppel_prepare",
+      "rent_roll_certify",
+    ],
+  },
+  {
     id: "model_tools",
     what: `the model-backed tools ${MODEL_TOOLS.join(" and ")}`,
     free: "not included",
@@ -398,7 +411,7 @@ export function reportLimits() {
       pro: REPORTS_PER_MONTH.pro,
       team: REPORTS_PER_MONTH.team,
     },
-    counted: `One report is one document built and stored (report_create or POST /v1/reports). Without a key, per IP address (stored only as a hash) per calendar month (UTC); with a key, per subscription per calendar month (UTC). Input errors are free. Download links work for ${REPORT_DOWNLOAD_HOURS} hours.`,
+    counted: `One report is one document built and stored (report_create or POST /v1/reports). Without a key, per IP address (stored only as a hash) per calendar month (UTC); with a key, per subscription per calendar month (UTC). A Texas batch (report_create with properties) counts one report for each packet built and stored; dry_run says the count first. Input errors are free. Download links work for ${REPORT_DOWNLOAD_HOURS} hours.`,
   };
 }
 

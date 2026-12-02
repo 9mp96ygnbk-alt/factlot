@@ -9,13 +9,20 @@
  * ```
  */
 export * from "./catalog.ts";
+export { COST_TEXT, TOOL_GUIDE, withGuide } from "./guide.ts";
+export type { CostClass, ToolGuide } from "./guide.ts";
 export {
   ExchangeUnavailableError,
   configureExchange,
   runWithExchangeCaller,
   currentExchangeCaller,
   type ExchangeCaller,
+  type ActingFor,
+  cleanActingFor,
   EXCHANGE_URL,
+  relyOnFactSheet,
+  relyRequestBody,
+  notCheckedItemKeys,
   EXCHANGE_SITE_URL,
   type ExchangeConfig,
 } from "./exchange.ts";

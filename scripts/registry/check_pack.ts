@@ -41,7 +41,7 @@ import {
   getTool,
   RECORDED_FACTS_LIMIT,
   RECORDED_PREDICATES,
-  runTool,
+  runToolPlain as runTool,
   type RegistryCoverage,
 } from "../../packages/tools/src/index.ts";
 import { fileAssets } from "../../deploy/registry/src/file_assets.ts";

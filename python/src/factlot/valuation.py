@@ -13,6 +13,7 @@ from typing import Any
 from ._core import (
     CalcInputError,
     Trace,
+    VALUE_ARITHMETIC_NOTICE,
     array,
     boolean,
     enum,
@@ -262,6 +263,7 @@ def direct_cap(raw: Any) -> Result:
         t.step("Value versus price", round_(as_is - price, 2), f"{fmt_money(as_is)} as-is value − {fmt_money(price)} price",
                "USD")
 
+    t.warn(VALUE_ARITHMETIC_NOTICE)
     return t.result("calc.direct_cap", 1, {
         "noi": noi,
         "capitalized_income": income,
@@ -629,6 +631,8 @@ def dcf_pro_forma(raw: Any) -> Result:
            "rounded); TI and LC paid when the rollover lease "
            "starts; free rent abates base rent only; general vacancy and credit loss on gross revenue. ARGUS and other "
            "tools differ in some of these.")
+
+    t.warn(VALUE_ARITHMETIC_NOTICE)
 
     return t.result("calc.dcf_pro_forma", 2, {
         "hold_years": H,

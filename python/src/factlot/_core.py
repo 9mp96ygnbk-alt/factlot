@@ -149,6 +149,14 @@ def js_number_str(x: float) -> str:
     return f"{sign}{digits[0]}{'.' + digits[1:] if k > 1 else ''}e{'+' if e >= 0 else '-'}{abs(e)}"
 
 
+# Carried in the warnings of every calculator that returns a value computed from the caller's own rate
+# (calc_direct_cap, calc_dcf_pro_forma): the number is arithmetic on the caller's inputs. Same text as TypeScript.
+VALUE_ARITHMETIC_NOTICE = (
+    "Arithmetic on the rates and inputs you supplied. It is not an appraisal or an opinion of value, "
+    "and FactLot did not choose the rate."
+)
+
+
 class Trace:
     def __init__(self) -> None:
         self.steps: list[dict[str, Any]] = []

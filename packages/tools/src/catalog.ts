@@ -2,6 +2,8 @@
  * The FactLot tool catalog: one list of tools, with identical names, inputs, and
  * outputs on every surface (MCP, REST, OpenAPI, and each AI provider's function calling).
  */
+import { actionableOutcome, redactSecrets, shownName } from "./actionable.ts";
+import { withGuide } from "./guide.ts";
 import { ATTESTED_TOOLS, attestResult } from "./attestation.ts";
 import { CalcInputError, IsoDate, calculators, rulePacks } from "@factlot/calc";
 import {
@@ -89,9 +91,11 @@ import {
 } from "./registry.ts";
 import {
   ExchangeUnavailableError,
+  FactPackageRespondInput,
   FactPackageSendInput,
   FactPackageStatusInput,
   factPackageStatus,
+  respondFactPackage,
   sendFactPackage,
 } from "./exchange.ts";
 import {
@@ -140,6 +144,10 @@ export interface ToolError {
     | "ExchangeUnavailable";
   message: string;
   issues: { path: string; message: string }[];
+  /** For an input error: the fields it is about (issues[].path where the check named one). */
+  fields?: string[];
+  /** For an input error: what to change, in a sentence. */
+  fix?: string;
   /** On a registry NotFound: whether the region or registry asked about is loaded in this file. */
   coverage?: unknown;
 }
@@ -172,6 +180,139 @@ const calcTools: ToolSpec[] = Object.entries(calculators).map(([name, c]) => ({
     };
   },
 }));
+
+/** Most calculations in one calculate_batch call. */
+export const CALC_BATCH_MAX_ITEMS = 100;
+
+/** The notice calculate_batch carries: what each entry is and what a failed one costs. */
+export const CALC_BATCH_NOTICE =
+  "Each entry is the answer of the single calculator named in its tool, on the arguments given for it: results[i].result is exactly that tool's result (formula, steps, warnings, provenance), and results[i].error is exactly its error. An entry with an error does not stop the others. Results come back in the order sent. Input errors are never counted against any allowance.";
+
+const CALC_BATCH_ITEM_KEYS = ["tool", "arguments", "id"] as const;
+
+function calcBatchEntryError(
+  index: number,
+  id: string | null,
+  tool: string | null,
+  error: ToolError,
+) {
+  // An unknown tool name is the caller's own text: echoed cut, never key- or token-shaped.
+  return {
+    index,
+    id,
+    tool: tool === null ? null : shownName(tool),
+    ok: false as const,
+    error,
+  };
+}
+
+/** The fix for a batch item whose own shape is wrong. */
+/** A caller's own key as echoed back: at most 64 characters, never a key- or token-shaped name (actionable.ts). */
+const shortKey = shownName;
+
+function batchItemFix(path: string, message: string): string {
+  if (/unknown field/.test(message))
+    return `remove ${shortKey(path)}; an item has only tool, arguments and id`;
+  if (path === "tool")
+    return "send tool as the name of a calc_ calculator, for example calc_net_effective_rent";
+  if (path === "arguments")
+    return "send arguments as an object holding that calculator's arguments";
+  if (path === "id")
+    return "send id as a text of 1 to 200 characters, or leave it out";
+  return "send each item as an object { tool, arguments, id? }";
+}
+
+function calcBatchItem(item: unknown, index: number) {
+  const bad = (
+    path: string,
+    message: string,
+    id: string | null = null,
+    tool: string | null = null,
+  ) =>
+    calcBatchEntryError(index, id, tool, {
+      error: "CalcInputError",
+      message: `invalid input: ${shortKey(path) || "(root)"}: ${message}`,
+      issues: [{ path: redactSecrets(path), message }],
+      // Fields are named within the item, as { tool, arguments, id }.
+      fields: [shortKey(path) || "tool"],
+      fix: batchItemFix(path, message),
+    });
+  if (item === null || typeof item !== "object" || Array.isArray(item))
+    return bad("", "expected object");
+  const o = item as Record<string, unknown>;
+  const id = typeof o.id === "string" ? o.id : null;
+  const tool = typeof o.tool === "string" ? o.tool : null;
+  for (const k of Object.keys(o))
+    if (!(CALC_BATCH_ITEM_KEYS as readonly string[]).includes(k))
+      return bad(
+        k,
+        `unknown field; known fields here: ${CALC_BATCH_ITEM_KEYS.join(", ")}`,
+        id,
+        tool,
+      );
+  if (
+    o.id !== undefined &&
+    (typeof o.id !== "string" || o.id.length < 1 || o.id.length > 200)
+  )
+    return bad("id", "expected a text of 1 to 200 characters", null, tool);
+  if (tool === null)
+    return bad(
+      "tool",
+      "expected a calculator name such as calc_net_effective_rent",
+      id,
+    );
+  if (!tool.startsWith("calc_") || !calcTools.some((t) => t.name === tool))
+    return calcBatchEntryError(index, id, tool, {
+      error: "UnknownTool",
+      message: `no FactLot calculator named "${shortKey(tool)}" (a calc_ tool)`,
+      issues: [],
+      fields: ["tool"],
+      fix: "send tool as the name of a calc_ calculator from tools/list, for example calc_net_effective_rent",
+    });
+  const args = o.arguments === undefined ? {} : o.arguments;
+  if (args === null || typeof args !== "object" || Array.isArray(args))
+    return bad("arguments", "expected object", id, tool);
+  const out = runTool(tool, args);
+  return out.ok
+    ? { index, id, tool, ok: true as const, result: out.result }
+    : calcBatchEntryError(index, id, tool, out.error);
+}
+
+const calculateBatchTool: ToolSpec = {
+  name: "calculate_batch",
+  title: "Run many calculations in one call (batch)",
+  description: `Up to ${CALC_BATCH_MAX_ITEMS} calculations in one call (a pipeline's, a portfolio's, a model's checks): each item names one calculator in tool (a calc_ tool such as calc_net_effective_rent) and gives its arguments exactly as that tool takes them, with an optional id of your own echoed back. Each item is answered or refused on its own, by the single calculator: results has one entry per item in the order sent (index, id, tool, ok), with result (exactly the single tool's result: formula, steps, warnings, provenance) when ok is true, and error (exactly the single tool's error: error, message, issues) when it is false; a wrong or missing field, an unknown tool or a misspelled item field is that item's error and does not stop the others. summary counts items, ok, failed and failed_indexes. Only a call that is not a list of 1 to ${CALC_BATCH_MAX_ITEMS} items fails whole. Input errors are free and never metered. Deterministic arithmetic on what you supply; not an appraisal, a valuation opinion or advice.`,
+  input: z.strictObject({
+    calculations: z
+      .array(
+        z.unknown().meta({
+          type: "object",
+          description:
+            "One calculation: { tool: a calc_ tool name, arguments: that tool's arguments, id?: your own label }. Checked on its own: invalid input is an error for this item only.",
+        }),
+      )
+      .min(1)
+      .max(CALC_BATCH_MAX_ITEMS)
+      .describe(
+        `The calculations to run (1 to ${CALC_BATCH_MAX_ITEMS}), each { tool, arguments, id? }. Results come back in this order.`,
+      ),
+  }),
+  path: "/v1/calc/batch",
+  run: (input: { calculations: unknown[] }) => {
+    const results = input.calculations.map(calcBatchItem);
+    const failed = results.flatMap((r) => (r.ok ? [] : [r.index]));
+    return {
+      results,
+      summary: {
+        items: results.length,
+        ok: results.length - failed.length,
+        failed: failed.length,
+        failed_indexes: failed,
+      },
+      notice: CALC_BATCH_NOTICE,
+    };
+  },
+};
 
 const ruleTools: ToolSpec[] = Object.entries(rulePacks).map(([name, r]) => ({
   name: `rules_${name}`,
@@ -492,7 +633,7 @@ const packageTools: ToolSpec[] = [
     name: "audit_expense_statement",
     title: "Audit a landlord's expense statement against the lease",
     description:
-      "Audit a landlord's operating-expense (CAM) statement for a tenant, from verified facts only. Give the lease's facts (doc_abstract_lease or doc_verify_facts: pro-rata share, cap, base year or stop, admin fee, gross-up, excluded categories, capital-item treatment, audit right) and the statement's facts (each billed line, share applied, fee, gross-up, cap applied, totals, estimates, the date the tenant received it), each with its quote and page and passing fact_validate; optionally the prior year's lines. Returns findings, each with a stable code, the landlord's figure, the figure the lease yields, the dollar difference, the lease and statement fact ids with the quotes and pages, the calculation steps, a confidence class (follows_from_terms: the arithmetic follows from a quoted term and the statement's own numbers; depends_on_reading: it depends on how the lease sentence is read; question_to_ask: a question, never an overcharge) and what a person must confirm; totals; the last day to dispute or invoke the audit right with the notice form the lease requires; whether the difference crosses the lease's cost-shifting threshold; package_items ready for fact_package_send (state_ours with the landlord's figure as their_value for each finding, accept_theirs for lines with no finding); and checks_not_run with the reason (a missing lease term is never guessed). Twelve checks: management fee, cap, capital items, gross-up, pro-rata share, excluded categories, duplicates, base year or stop, arithmetic, year over year, deadlines, cost-shifting. Deterministic and no model: a finding without a verified lease fact behind it is never produced; same inputs, same findings; as_of is an input. Findings are differences against quoted terms, not legal conclusions: each finding carries its quote, for a person to review before anything is sent. On the hosted API the whole answer also carries attestation, the service's signature over the items, grades and figures that fact_package_send carries, so the FactLot record can show them as computed by FactLot and unchanged since; a service without a signing key returns none and says so. On the hosted API, callers without a Pro or Team key get the summary only (finding count, total difference, deadlines, checks not run) and the answer says what is withheld. Each free, email-verified account (an fl_free_ key) gets one whole document in total across audit_expense_statement, estoppel_prepare and rent_roll_certify: that answer says so, and the report built from the same arguments is included for 24 hours; Pro and Team include every document with the monthly allowance.",
+      "Audit a landlord's operating-expense (CAM) statement for a tenant, from verified facts only. Give the lease's facts (doc_abstract_lease or doc_verify_facts: pro-rata share, cap, base year or stop, admin fee, gross-up, excluded categories, capital-item treatment, audit right) and the statement's facts (each billed line, share applied, fee, gross-up, cap applied, totals, estimates, the date the tenant received it), each with its quote and page and passing fact_validate; optionally the prior year's lines. Enter each statement amount at the level its predicate states: lines, the printed total and base-year totals are building-level (the whole building); the fee says its own level (statement.admin_fee level: building when printed on the building's expenses, tenant when on the tenant's share); the cap reference, deductions, separate bills, tenant charge, estimates and balance are tenant-level. A building-level fee is converted by the tenant's share before anything is totalled, a printed total that includes the fee is not counted as an arithmetic gap (statement.total includes_fee), and every difference returned is tenant-level. The answer's levels says how each amount was read and warnings says when a level was inferred or when the differences add to more than the tenant's whole charge (totals.exceeds_tenant_charge), which cannot be right and must be checked before the total is used. Returns findings, each with a stable code, the landlord's figure, the figure the lease yields, the dollar difference, the lease and statement fact ids with the quotes and pages, the calculation steps, a confidence class (follows_from_terms: the arithmetic follows from a quoted term and the statement's own numbers; depends_on_reading: it depends on how the lease sentence is read; question_to_ask: a question, never an overcharge) and what a person must confirm; totals; the last day to dispute or invoke the audit right with the notice form the lease requires; whether the difference crosses the lease's cost-shifting threshold; package_items ready for fact_package_send (state_ours with the landlord's figure as their_value for each finding, accept_theirs for lines with no finding); and checks_not_run with the reason (a missing lease term is never guessed). Twelve checks: management fee, cap, capital items, gross-up, pro-rata share, excluded categories, duplicates, base year or stop, arithmetic, year over year, deadlines, cost-shifting. Deterministic and no model: a finding without a verified lease fact behind it is never produced; same inputs, same findings; as_of is an input. Findings are differences against quoted terms, not legal conclusions: each finding carries its quote, for a person to review before anything is sent. On the hosted API the whole answer also carries attestation, the service's signature over the items, grades and figures that fact_package_send carries, so the FactLot record can show them as computed by FactLot and unchanged since; a service without a signing key returns none and says so. On the hosted API, callers without a Pro or Team key get the summary only (finding count, total difference, deadlines, checks not run) and the answer says what is withheld. Each free, email-verified account (an fl_free_ key) gets one whole document in total across audit_expense_statement, estoppel_prepare and rent_roll_certify: that answer says so, and the report built from the same arguments is included for 24 hours; Pro and Team include every document with the monthly allowance.",
     input: AuditExpenseStatementInput,
     path: "/v1/audit/expense-statement",
     run: (i: never) =>
@@ -512,7 +653,7 @@ const packageTools: ToolSpec[] = [
     name: "estoppel_prepare",
     title: "Prepare the statements of a tenant estoppel certificate",
     description:
-      "Prepare the standard statements of a tenant estoppel certificate from verified lease facts, for a lender or buyer who wants the tenant to confirm the lease. Give the lease's facts (doc_abstract_lease or doc_verify_facts, each with its quote and page and passing fact_validate: parties, commencement and expiration, rentable area, base rent schedule, security deposit, free rent, TI allowance, renewal, expansion, termination and purchase options and their notice deadlines), the lease and amendment documents, the premises and as_of, and optionally what the landlord's own records say (rent paid through, deposit held). Returns numbered statements: the lease and amendment list with document fingerprints, commencement, expiration, premises, current base rent and the next step (annual and monthly, worked and shown), security deposit, free rent, TI allowance, each option, each carrying the source quote and page, with a superseded sentence shown as superseded when an amendment changed it; and statements only the tenant can know (no other agreements, deposit paid, rent paid through, no rent paid more than one month ahead, landlord obligations outstanding, no other options, no landlord default, no tenant default, no assignment or sublease), marked tenant to confirm with no lease source. Flags every gap (a term the facts do not supply) and every conflict between the lease and an amendment, and withholds that statement rather than guess. Also returns key figures, totals, package_facts and package_items ready for fact_package_send kind estoppel. Deterministic and no model: same facts, same statements; as_of is an input. These are facts and arithmetic, not legal advice, and the tenant's signature, not FactLot, is what makes a certificate an estoppel. Each statement carries its quote, for a person to review before anything is sent. On the hosted API the whole answer also carries attestation, the service's signature over the items, grades and figures that fact_package_send carries, so the FactLot record can show them as computed by FactLot and unchanged since; a service without a signing key returns none and says so. On the hosted API, callers without a Pro or Team key get the summary only (counts, statement titles and status, gaps and conflicts) and the answer says what is withheld. Each free, email-verified account (an fl_free_ key) gets one whole document in total across audit_expense_statement, estoppel_prepare and rent_roll_certify: that answer says so, and the report built from the same arguments is included for 24 hours; Pro and Team include every document with the monthly allowance.",
+      "Prepare the standard statements of a tenant estoppel certificate from verified lease facts, for a lender or buyer who wants the tenant to confirm the lease. Give the lease's facts (doc_abstract_lease or doc_verify_facts, each with its quote and page and passing fact_validate: parties, commencement and expiration, rentable area, base rent schedule, security deposit, free rent, TI allowance, renewal, expansion, termination and purchase options and their notice deadlines), the lease and amendment documents, the premises and as_of, and optionally what the landlord's own records say (rent paid through, deposit held). Returns numbered statements: the lease and amendment list with document fingerprints, commencement, expiration, premises, current base rent and the next step (annual and monthly, worked and shown), security deposit, free rent, TI allowance, each option, each carrying the source quote and page, with a superseded sentence shown as superseded when an amendment changed it; and statements only the tenant can know (no other agreements, deposit paid, rent paid through, no rent paid more than one month ahead, landlord obligations outstanding, no other options, no landlord default, no tenant default, no assignment or sublease), marked tenant to confirm with no lease source. Flags every gap (a term the facts do not supply) and every conflict between the lease and an amendment, and withholds that statement rather than guess. Also returns key figures, totals, package_facts and package_items ready for fact_package_send kind estoppel. Deterministic and no model: same facts, same statements; as_of is an input. These are facts and arithmetic, not legal advice; FactLot prepares the statements for the tenant to confirm or answer, and never signs or answers for the tenant. Each statement carries its quote, for a person to review before anything is sent. On the hosted API the whole answer also carries attestation, the service's signature over the items, grades and figures that fact_package_send carries, so the FactLot record can show them as computed by FactLot and unchanged since; a service without a signing key returns none and says so. On the hosted API, callers without a Pro or Team key get the summary only (counts, statement titles and status, gaps and conflicts) and the answer says what is withheld. Each free, email-verified account (an fl_free_ key) gets one whole document in total across audit_expense_statement, estoppel_prepare and rent_roll_certify: that answer says so, and the report built from the same arguments is included for 24 hours; Pro and Team include every document with the monthly allowance.",
     input: EstoppelPrepareInput,
     path: "/v1/estoppel/prepare",
     run: (i: never) =>
@@ -532,7 +673,7 @@ const packageTools: ToolSpec[] = [
     name: "fact_package_send",
     title: "Send a fact package to a counterparty for confirmation",
     description:
-      "Send a fact package to another firm for confirmation through the FactLot record, and get back a link for them. For an expense (CAM) reconciliation: the tenant's facts (lease terms and the landlord's statement figures, each with its quote and page, from doc_verify_facts or doc_abstract_lease) go in a package from fact_package_create, the arithmetic is calc_cam_reconciliation's output as calculation, and each line is an item: accept_theirs where the sender accepts the counterparty's figure, state_ours where the lease gives a different figure and the counterparty is asked to agree or dispute it. The counterparty opens the link on a plain web page (no account needed), sees every item with both figures, the quote, page and document fingerprint, and agrees or disputes each. Every accepted or agreed item is recorded as a reliance, citing the package digest. The FactLot record keeps each fact, its quote, the page and each document's SHA-256, never the documents. A send goes to an outside party and cannot be recalled. Refuses without approved_by, the full name of the person who reviewed every item, and approval_confirmed: true. Refuses a package that fails fact_package_verify's integrity checks, and an item whose fact_ids are not in the package. Real or test: a package is sent for real only through the hosted FactLot API with the subscription's own FactLot key (paid, or an email-confirmed free key) or a connection signed in with one; a real send records reliances between the named organisations at once. Every other call is a test (no key, a free connection without a key, a guest key, or a local or self-hosted FactLot): the counterparty can still open the link and answer, but nothing is recorded as a reliance or counted in the FactLot record's measure. The answer says which happened (recorded_as, test_mode, and message with the reason). Returns the package id, digest, link_for_counterparty, status_link_for_sender (private to the sender) and what was recorded. For a tenant estoppel (kind estoppel) the items are the statements from estoppel_prepare package_items, every one state_ours: the tenant confirms each, or states its own version, on the same page; the tenant gives the signer's full name and title and signs electronically on the same page (a consent statement ticked and the name typed): the FactLot record keeps the signer, the time in UTC, the consent wording's version and a SHA-256 over the answered statements, and no IP address. relying_parties gives a lender or buyer its own view link (links_for_relying_parties), which shows the statements, the tenant's answers, the signature and the document fingerprints and lets that firm record its own reliance, one per confirmed statement and never on a disputed one, and only after the tenant has signed; where any statement is disputed, the page lists each with the tenant's own version and the firm must acknowledge them first, and the reliance stores which statements were confirmed and which disputed at that moment. The relying firm must differ from the sender and the tenant. With attestation (from audit_expense_statement, estoppel_prepare or rent_roll_certify on the hosted API) the FactLot record checks the service's signature and that the items, grades, figures and facts are the ones the service computed, and records the package as attested; a package with none is recorded as unattested, and a package with an attestation that does not verify is refused. Where the FactLot record requires it, a real package of kind expense_reconciliation, estoppel or rent_roll must be attested; test packages need not be. The answer says which (attestation.status and its line). fact_package_status reads the answers and the reliers later.",
+      "Send a fact package to another firm for confirmation through the FactLot record, and get back a link for them. For an expense (CAM) reconciliation: the tenant's facts (lease terms and the landlord's statement figures, each with its quote and page, from doc_verify_facts or doc_abstract_lease) go in a package from fact_package_create, the arithmetic is calc_cam_reconciliation's output as calculation, and each line is an item: accept_theirs where the sender accepts the counterparty's figure, state_ours where the lease gives a different figure and the counterparty is asked to agree or dispute it. The counterparty opens the link on a plain web page (no account needed), sees every item with both figures, the quote, page and document fingerprint, and agrees or disputes each. Every item the counterparty agrees is recorded as a reliance, citing the package digest (nothing is recorded at sending, and an item the sender accepts is not a reliance). The FactLot record keeps each fact, its quote, the page and each document's SHA-256, never the documents. A send goes to an outside party and cannot be recalled. Refuses without approved_by, the full name of the person who reviewed every item, and approval_confirmed: true. Refuses a package that fails fact_package_verify's integrity checks, and an item whose fact_ids are not in the package. Real or test: a package is sent for real only through the hosted FactLot API with the subscription's own FactLot key (paid, or an email-confirmed free key) or a connection signed in with one; a real send's reliances, once the counterparty answers, are between the named organisations. Every other call is a test (no key, a free connection without a key, a guest key, or a local or self-hosted FactLot): the counterparty can still open the link and answer, but nothing is recorded as a reliance or counted in the FactLot record's measure. The answer says which happened (recorded_as, test_mode, and message with the reason). Returns the package id, digest, link_for_counterparty, status_link_for_sender (private to the sender) and what was recorded. For a tenant estoppel (kind estoppel) the items are the statements from estoppel_prepare package_items, every one state_ours: the tenant confirms each, or states its own version, on the same page; the tenant gives the signer's full name and title and signs electronically on the same page (a consent statement ticked and the name typed): the FactLot record keeps the signer, the time in UTC, the consent wording's version and a SHA-256 over the answered statements, and no IP address. relying_parties gives a lender or buyer its own view link (links_for_relying_parties), which shows the statements, the tenant's answers, the signature and the document fingerprints and lets that firm record its own reliance, one per confirmed statement and never on a disputed one, and only after the tenant has signed; where any statement is disputed, the page lists each with the tenant's own version and the firm must acknowledge them first, and the reliance stores which statements were confirmed and which disputed at that moment. The relying firm must differ from the sender and the tenant. For a one-way fact sheet (kind fact_sheet) the sender states the items, each state_ours and resting on facts in the package (each with its source quote, page and document fingerprint, or, for a public-record fact from registry_get, its row in the captured file and the capture's fingerprint), and nobody answers: the firm named in to and each firm in relying_parties get their own link and may record reliance on each item, one per item and never by the sender; fact_package_status shows who has relied on which item. With attestation (from audit_expense_statement, estoppel_prepare or rent_roll_certify on the hosted API) the FactLot record checks the service's signature and that the items, grades, figures and facts are the ones the service computed, and records the package as attested; a package with none is recorded as unattested, and a package with an attestation that does not verify is refused. Where the FactLot record requires it, a real package of kind expense_reconciliation, estoppel or rent_roll must be attested; test packages need not be. The answer says which (attestation.status and its line). fact_package_status reads the answers and the reliers later. The receiving firm answers with fact_package_respond.",
     input: FactPackageSendInput,
     path: "/v1/facts/package/send",
     async: true,
@@ -540,10 +681,21 @@ const packageTools: ToolSpec[] = [
       sendFactPackage(i as z.output<typeof FactPackageSendInput>),
   },
   {
+    name: "fact_package_respond",
+    title: "Answer a fact package you were sent, item by item",
+    description:
+      "Answer a fact package that another firm sent you with fact_package_send: for each item the sender states, agree, or dispute with your own figure and a note. Give the link you were sent (link_for_counterparty; or package_id with token), a decision for every item the sender states (nothing is filled in for you: an item without a decision is refused and listed), the full name of the person who reviewed them (responded_by_name), your firm (responded_by_org) and approval_confirmed: true. The package is read first, so unknown or missing decisions are refused before anything is sent. Each agreed item is recorded as a reliance when the package was sent for real, citing the package digest; a disputed item never is. When the record asks you to confirm an email address first (real packages), call with email to be sent a one-time code (nothing is answered on that call), then again with the same decisions and code. An estoppel is not answered here: the tenant's signer answers and signs it on the package's web page. A rent roll or a fact sheet has no answer step. A package sent in test mode is answered in test mode (test_mode true, no real reliance); a package sent for real is answered only with a full FactLot key on the hosted API (the rule fact_package_send uses). The answer goes to an outside party and cannot be changed. Facts and arithmetic as the sender stated them and you decided: not legal advice.",
+    input: FactPackageRespondInput,
+    path: "/v1/facts/package/respond",
+    async: true,
+    run: (i: never) =>
+      respondFactPackage(i as z.output<typeof FactPackageRespondInput>),
+  },
+  {
     name: "fact_package_status",
     title: "Read a sent fact package's status and answers",
     description:
-      "Read the status of a package sent with fact_package_send: for each item, whether the counterparty agreed or disputed it (with their reason and who answered), which items the sender accepted, the reliances recorded, and the package's integrity. For an estoppel it also gives the statement number and text, the tenant's own version where it gave one, the signer's name and title with the electronic signature record (time in UTC, consent wording version and text, SHA-256 of the signed statements, and whether they are unchanged), reliers (each lender or buyer that recorded reliance, its role, the statements and when), and for each relying-party link the first and last time it was opened and how many times, with the name, firm and role given once reliance is recorded and the statements confirmed and disputed at that moment. Give the sender's private status_link (or package_id with token). Needs no account and costs nothing; it reads only your own package, and the counterparty's link cannot read it. The answer also gives attestation (attested or unattested, with the line the pages show: computed by FactLot and unchanged since, or not verified) and package_signature (the outcome of checking the signature fact_package_create's holder made, when there is one). The answer says whether the package was sent in test mode (test_mode true: it does not count in the FactLot record's measure) or for real.",
+      "Read the status of a package sent with fact_package_send: for each item, whether the counterparty agreed or disputed it (with their reason and who answered), which items the sender accepted, the reliances recorded, and the package's integrity. For a fact sheet it gives, per item, relied_by: each firm that has relied on it (with the name and role given, and when). For an estoppel it also gives the statement number and text, the tenant's own version where it gave one, the signer's name and title with the electronic signature record (time in UTC, consent wording version and text, SHA-256 of the signed statements, and whether they are unchanged), reliers (each lender or buyer that recorded reliance, its role, the statements and when), and for each relying-party link the first and last time it was opened and how many times, with the name, firm and role given once reliance is recorded and the statements confirmed and disputed at that moment. Give the sender's private status_link (or package_id with token). Needs no account and costs nothing; it reads only your own package, and the counterparty's link cannot read it. The answer also gives attestation (attested or unattested, with the line the pages show: computed by FactLot and unchanged since, or not verified) and package_signature (the outcome of checking the signature fact_package_create's holder made, when there is one). The answer says whether the package was sent in test mode (test_mode true: it does not count in the FactLot record's measure) or for real.",
     input: FactPackageStatusInput,
     path: "/v1/facts/package/status",
     async: true,
@@ -1243,7 +1395,7 @@ const registryTools: ToolSpec[] = [
     run: (i: never) => {
       const outcome = lookupBatchSync(
         (i as { items: LookupItem[] }).items,
-        (tool, input) => runTool(tool, input),
+        (tool, input) => runToolPlain(tool, input),
       );
       if (outcome.ok) return outcome.result;
       // No registry is no answer for any item: the whole call fails, as the single tools do.
@@ -1255,13 +1407,18 @@ const registryTools: ToolSpec[] = [
 /** Every FactLot tool, in a stable order. */
 export const tools: readonly ToolSpec[] = [
   ...calcTools,
+  calculateBatchTool,
   ...ruleTools,
   ...idTools,
   ...docTools,
   ...packageTools,
   ...compTools,
   ...registryTools,
-];
+].map((t) => ({
+  ...t,
+  // Needs, one worked call, cost and what the tool never does (guide.ts).
+  description: withGuide(t.name, t.description, requiredFields(t)),
+}));
 
 export function getTool(name: string): ToolSpec | undefined {
   return tools.find((t) => t.name === name);
@@ -1288,7 +1445,7 @@ function checkInput(name: string, args: unknown): Checked {
         ok: false,
         error: {
           error: "UnknownTool",
-          message: `no FactLot tool named "${name}"`,
+          message: `no FactLot tool named "${shownName(name)}"`,
           issues: [],
         },
       },
@@ -1454,6 +1611,14 @@ function errorOutcome(err: unknown): ToolOutcome {
  * need runToolAsync; every other tool runs here.
  */
 export function runTool(name: string, args: unknown): ToolOutcome {
+  return actionable(name, args, runToolPlain(name, args));
+}
+
+/**
+ * runTool without the `fields` and `fix` an input error gets: the answer a registry service, and the
+ * batch entries, give (each batch entry carries its error as the check made it).
+ */
+export function runToolPlain(name: string, args: unknown): ToolOutcome {
   const c = checkInput(name, args);
   if ("error" in c) return c.error;
   if (c.tool.async)
@@ -1529,6 +1694,24 @@ export async function runToolAsync(
   name: string,
   args: unknown,
 ): Promise<ToolOutcome> {
+  return actionable(name, args, await runToolAsyncPlain(name, args));
+}
+
+/** An input error with its field named and a fix (actionable.ts); any other outcome as it is. */
+function actionable<T extends ToolOutcome>(
+  name: string,
+  args: unknown,
+  o: T,
+): T {
+  if (o.ok) return o;
+  const tool = getTool(name);
+  return actionableOutcome(o, args, tool ? schemaOf(tool) : undefined);
+}
+
+async function runToolAsyncPlain(
+  name: string,
+  args: unknown,
+): Promise<ToolOutcome> {
   const c = checkInput(name, args);
   if ("error" in c) return c.error;
   if (c.tool.requires === "registry" && registryRunner) {
@@ -1572,6 +1755,12 @@ function schemaOf(tool: ToolSpec): Record<string, unknown> {
   let s = schemaCache.get(tool);
   if (!s) schemaCache.set(tool, (s = inputJsonSchema(tool)));
   return s;
+}
+
+/** The names of a tool's required input fields (none for an input that is not an object). */
+function requiredFields(tool: ToolSpec): string[] {
+  const r = (inputJsonSchema(tool) as { required?: unknown }).required;
+  return Array.isArray(r) ? (r as string[]) : [];
 }
 
 /** JSON Schema (draft 2020-12) of a tool's input, without the `$schema` key. */

@@ -577,12 +577,14 @@ describe("the brand images", () => {
 });
 
 // The legal text as it stood when the pages took the shared shell. A change to the words of either
-// page changes its hash: update it in the same commit as the change, on purpose.
+// page changes its hash: update it in the same commit as the change, on purpose. terms.html: 28
+// November 2026 (the Free plan's description in section 4) with the 26 November change (what the
+// software does for Texas property tax work).
 const LEGAL_TEXT = {
   "privacy.html":
     "50805affaf8470bb9f9830ac02dd97991c56d203bddaa2c4effb652bc4831e33",
   "terms.html":
-    "827a2e13661cbb76f52050b80f098fadf1c87327fa4f218d345f354235aa8f92",
+    "2db70a8a73dcc994c70627692aa8615ae587b8216b48dd7bed01cc818673794f",
 };
 // The same pages' <main>, byte for byte: every tag, attribute and link target as well as the
 // words. Only the chrome outside <main> was meant to change when the pages took the shell.
@@ -590,7 +592,7 @@ const LEGAL_MAIN = {
   "privacy.html":
     "8d062f00bd646a278f4e1cd876937b2ed8b58d98494052478eaade7e75a6c64d",
   "terms.html":
-    "91e6c61d2632a142bfe5420f1191d2738251aeed55371fbdfce65e5c0ace24fe",
+    "072444c9bb747653f2c90274d50f20bf11c645ffccc3025f44cdd1170ce7776e",
 };
 const mainOf = (html: string) =>
   /<main\b[^>]*>([\s\S]*?)<\/main>/.exec(html)![1]!;
@@ -715,13 +717,13 @@ describe("the hand-written sources", () => {
     const texas = texasSoftwareSentence(read("site/_content/texas.html"));
     assert.ok(
       about.includes(
-        "FactLot is software: it is not a property tax consultant and does not prepare, file or advise on protests.",
+        "FactLot is software: for Texas property tax work it computes dates from statute text, lists records with their sources and does arithmetic on the comparables the user chooses; it does not choose comparables, give opinions of value, prepare or file protests, advise whether to protest, or act for anyone.",
       ),
     );
     for (const part of [
       "FactLot is software",
-      "is not a property tax consultant",
-      "does not prepare, file or advise on protests",
+      "does arithmetic on the comparables",
+      "does not choose comparables, give opinions of value, prepare or file protests, advise whether to protest, or act for anyone",
     ])
       assert.ok(texas.includes(part), part);
     // Old addresses: some redirect to the sister site, as the sentence says, each to a page
@@ -792,7 +794,7 @@ describe("the hand-written sources", () => {
     const sentence = texasSoftwareSentence(texasPage);
     assert.equal(
       sentence,
-      "FactLot is software. It is not a property tax consultant under Texas Occupations Code chapter 1152, does not prepare, file or advise on protests, and does not represent owners before an appraisal review board.",
+      "FactLot is software. It computes dates from the text of the statutes, lists appraisal roll records with their sources, and does arithmetic on the comparables and adjustments the user chooses; it does not choose comparables, give opinions of value, prepare or file protests, advise whether to protest, or act for anyone, including before an appraisal review board.",
     );
     assert.ok(words(texasPage).includes(sentence));
     const homeSource = read("site/index.html");

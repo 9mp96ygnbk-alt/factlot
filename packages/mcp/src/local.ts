@@ -14,7 +14,7 @@ import { readFile, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { signFactPackage } from "@factlot/tools";
+import { signFactPackage, withGuide } from "@factlot/tools";
 import { z } from "zod";
 
 export const PDF_MAX_BYTES = 100 * 1024 * 1024;
@@ -247,16 +247,20 @@ export const LOCAL_TOOL_SPECS: readonly LocalToolSpec[] = [
   {
     name: "doc_read_pdf",
     title: "Read a PDF's page text",
-    description:
+    description: withGuide(
+      "doc_read_pdf",
       "Local server only. Read a PDF on this machine (a path, or its bytes as base64) into the document input of the doc_* tools: the text layer of each page, OCR through a backend you name (e.g. tesseract) for pages without one, the file's sha256 so document_id is fl:document:sha256-<sha256> (the same ID id_document gives the file), and ocr_pages, the pages whose text came from OCR (facts cited to them carry ocr: true). Needs the FactLot Python SDK with pypdf (pip install 'factlot[pdf]'). Nothing leaves the machine.",
+    ),
     input: ReadPdfInput,
     run: readPdf as (input: never) => Promise<CallToolResult>,
   },
   {
     name: "fact_package_sign",
     title: "Sign a fact package",
-    description:
+    description: withGuide(
+      "fact_package_sign",
       "Local server only. Sign a package from fact_package_create with your own Ed25519 private key, read from the file named by the FACTLOT_SIGNING_KEY_FILE environment variable (PKCS#8 PEM); the key never passes through the conversation and nothing leaves the machine. Returns the package with signature {algorithm, public_key, value} and the public key to share for fact_package_verify.",
+    ),
     input: SignInput,
     run: signPackage as (input: never) => Promise<CallToolResult>,
   },

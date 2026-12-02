@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { describe, it } from "node:test";
 
 import {
@@ -32,9 +34,18 @@ import {
   type ListableKV,
 } from "./oauth.ts";
 import { unzip } from "@factlot/reports";
+import { createHandler } from "@factlot/server";
+import {
+  COST_TEXT,
+  configureRegistryRunner,
+  currentExchangeCaller,
+  inputJsonSchema,
+  tools as catalog,
+} from "@factlot/tools";
 
+import { registryRunner } from "./registry.ts";
 import { handle } from "./router.ts";
-import type { Env, Fetcher, RateLimit } from "./types.ts";
+import type { Env, Fetcher, QuotaSpec, RateLimit } from "./types.ts";
 
 // --- Fakes ---------------------------------------------------------------------------------------
 
@@ -1992,6 +2003,15 @@ describe("every PAID_ONLY entry applies to a free connection", () => {
         results: parcels(5).map((urn) => ({ urn })),
         coverage: { loaded: true },
       };
+    if (
+      [
+        "audit_expense_statement",
+        "audit_expense_portfolio",
+        "estoppel_prepare",
+        "rent_roll_certify",
+      ].includes(name)
+    )
+      return { fullAudit: currentExchangeCaller()?.fullAudit };
     if (name !== "registry_get") return { coverage: { county_loaded: true } };
     if (args.urn === ENTITY)
       return {
@@ -2161,6 +2181,23 @@ describe("every PAID_ONLY entry applies to a free connection", () => {
         subjects: [{ id: "a", urn: "x" }],
       });
     },
+    documents: async () => {
+      // The Worker tells the tools, per call, whether the caller gets the whole document; the tools
+      // turn fullAudit false into the summary (packages/tools: the hosted summary tests). Here the
+      // inner API is a stub, so it answers with what the Worker told it.
+      const { e, free, paid } = await tokens();
+      for (const name of [
+        "audit_expense_statement",
+        "audit_expense_portfolio",
+        "estoppel_prepare",
+        "rent_roll_certify",
+      ]) {
+        const f = await tool(e, free, name, {});
+        assert.equal(f.structuredContent?.fullAudit, false, `${name} free`);
+        const p = await tool(e, paid, name, {});
+        assert.equal(p.structuredContent?.fullAudit, true, `${name} paid`);
+      }
+    },
     model_tools: async () => {
       const { e, free, paid } = await tokens();
       for (const name of ["doc_extract_lease", "report_narrative"]) {
@@ -2272,5 +2309,378 @@ describe("answers that find nothing, through OAuth: the hourly guard's meter", (
     await search(e, key);
     assert.equal(await tally(e, "sub:sub_1", 600), 2);
     assert.equal((await e.METER.quota("sub:sub_1", "month", 5000)).used, 0);
+  });
+});
+
+describe("tools/list on the hosted /mcp (the real inner server)", () => {
+  async function realInner() {
+    const handler = createHandler({
+      maxBodyBytes: 1024 * 1024,
+      trustProxy: true,
+      hosted: true,
+      logSink: () => {},
+    });
+    const server = createServer((req, res) => void handler(req, res));
+    await new Promise<void>((res) => server.listen(0, "127.0.0.1", res));
+    const { port } = server.address() as AddressInfo;
+    const api: Fetcher = {
+      fetch: async (r: Request) => {
+        const u = new URL(r.url);
+        const headers = new Headers(r.headers);
+        headers.delete("host");
+        headers.delete("content-length");
+        return fetch(`http://127.0.0.1:${port}${u.pathname}${u.search}`, {
+          method: r.method,
+          headers,
+          body: r.method === "GET" ? undefined : await r.text(),
+        });
+      },
+    };
+    return { api, close: () => server.close() };
+  }
+  type Listed = {
+    name: string;
+    title?: string;
+    description?: string;
+    inputSchema?: { type?: string };
+    annotations?: Record<string, unknown>;
+  };
+
+  async function lists() {
+    const inner2 = await realInner();
+    configureRegistryRunner(
+      registryRunner({
+        fetch: async () =>
+          new Response(JSON.stringify({ ok: true, result: {} })),
+      }),
+    );
+    try {
+      const e = env({ GATING_ENABLED: "true", ANTHROPIC_API_KEY: "x" });
+      const free = (await connect(e, { decision: "free" })).tokens.access_token;
+      const { key } = await issue(e);
+      const paid = (await connect(e, { decision: "key", key })).tokens
+        .access_token;
+      const get = async (bearer: string) => {
+        const res = await handle(
+          new Request(`${API}/mcp`, {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              accept: "application/json, text/event-stream",
+              "cf-connecting-ip": IP,
+              ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
+            },
+            body: JSON.stringify(LIST),
+          }),
+          e,
+          inner2.api,
+        );
+        assert.equal(res.status, 200);
+        const raw = await res.text();
+        const j = JSON.parse(raw) as {
+          result: { tools: Listed[]; nextCursor?: string };
+        };
+        return { tools: j.result.tools, nextCursor: j.result.nextCursor, raw };
+      };
+      return {
+        keyless: await get(""),
+        freeConnection: await get(free),
+        paidKey: await get(key),
+        paidConnection: await get(paid),
+      };
+    } finally {
+      configureRegistryRunner(undefined);
+      inner2.close();
+    }
+  }
+
+  it("lists every catalog tool on every path, and only the documented paid-only tools differ", async () => {
+    const { PAID_ONLY } = await import("./plans.ts");
+    const paidOnly = new Set(
+      PAID_ONLY.filter(
+        (f) => f.id === "model_tools" || f.id === "account_tools",
+      ).flatMap((f) => f.tools),
+    );
+    // What the hosted server adds to the catalog for every caller: the knowledge tools and the
+    // report tool (answered by the router).
+    const everyone = [
+      ...catalog.map((t) => t.name),
+      "search",
+      "fetch",
+      "schema_get",
+      "report_create",
+    ].sort();
+    const all = await lists();
+    for (const [who, l] of Object.entries(all)) {
+      const names = l.tools.map((t) => t.name);
+      assert.equal(new Set(names).size, names.length, `${who}: no duplicates`);
+      assert.equal(l.nextCursor, undefined, `${who}: one page, no nextCursor`);
+      const paid = who.startsWith("paid");
+      assert.deepEqual(
+        [...names].sort(),
+        paid ? [...everyone, ...paidOnly].sort() : everyone,
+        who,
+      );
+      // The catalog is whole, whatever the plan.
+      for (const t of catalog)
+        assert.ok(names.includes(t.name), `${who} ${t.name}`);
+      for (const t of l.tools) {
+        assert.ok(t.title && t.title !== t.name, `${who} ${t.name}: a title`);
+        assert.ok(t.description, `${who} ${t.name}: a description`);
+        assert.equal(t.inputSchema?.type, "object", `${who} ${t.name}`);
+        // Self-describing: what it needs, a worked call, its cost, what it never does.
+        for (const marker of ["Needs: ", "Example: ", "Cost: ", "Never: "])
+          assert.ok(
+            t.description!.includes(marker),
+            `${who} ${t.name}: no "${marker}"`,
+          );
+        assert.ok(
+          Object.values(COST_TEXT).some((c) =>
+            t.description!.includes(`Cost: ${c}`),
+          ),
+          `${who} ${t.name}: a cost the guide names`,
+        );
+        assert.equal(
+          typeof t.annotations?.readOnlyHint,
+          "boolean",
+          `${who} ${t.name}: annotations`,
+        );
+      }
+    }
+    // The paid-only tools are the only difference between a free and a paid caller.
+    for (const t of paidOnly)
+      assert.ok(!all.freeConnection.tools.some((x) => x.name === t), t);
+    // Both ways of being paid, and both ways of being free, list the same.
+    const sorted = (l: { tools: Listed[] }) =>
+      l.tools.map((t) => t.name).sort();
+    assert.deepEqual(sorted(all.paidKey), sorted(all.paidConnection));
+    assert.deepEqual(sorted(all.keyless), sorted(all.freeConnection));
+  });
+
+  it("the list stays one page of a size a client can load (a budget, so growth is noticed)", async () => {
+    const { paidConnection } = await lists();
+    // About 0.38 MB of JSON (about 95,000 tokens) today, for 71 tools, the worked examples included. A client that defers or
+    // hides tools by the size of the list (Claude Code's tool search does, above a share of the
+    // context) decides on this number: raise the budget only on purpose.
+    const minified = JSON.stringify(
+      (JSON.parse(paidConnection.raw) as { result: unknown }).result,
+    ).length;
+    assert.ok(minified < 400_000, `tools/list is ${minified} bytes`);
+  });
+
+  it("an invalid input to any tool names the field, the rule and the fix, and is never counted", async () => {
+    const inner3 = await realInner();
+    // A registry that would answer anything: only an input check stops these calls.
+    configureRegistryRunner(
+      registryRunner({
+        fetch: async () =>
+          new Response(JSON.stringify({ ok: true, result: {} })),
+      }),
+    );
+    try {
+      const e = env({
+        GATING_ENABLED: "true",
+        ANTHROPIC_API_KEY: "x",
+        RL_ANON: new CountingLimit(1_000_000),
+      });
+      const { key } = await issue(e);
+      const free = (await connect(e, { decision: "free" })).tokens.access_token;
+      const used = async () => ({
+        sub: (await e.METER.quota("sub:sub_1", "month", 5000)).used,
+        address: (
+          await e.METER.quota(await addressSubject(IP, clock), "day", 5000)
+        ).used,
+      });
+      // Probing is not a request rate: the minute limit is lifted for this meter; the quota meters stay.
+      const meter = e.METER;
+      e.METER = Object.create(meter, {
+        hit: {
+          value: (s: string, _m: number, q?: QuotaSpec) =>
+            meter.hit(s, 1_000_000, q),
+        },
+      }) as typeof meter;
+      const clock = Date.now();
+      let id = 100;
+      const call = async (bearer: string, name: string, args: unknown) => {
+        const res = await handle(
+          new Request(`${API}/mcp`, {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              accept: "application/json, text/event-stream",
+              "cf-connecting-ip": IP,
+              ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
+            },
+            body: JSON.stringify({
+              jsonrpc: "2.0",
+              id: ++id,
+              method: "tools/call",
+              params: { name, arguments: args },
+            }),
+          }),
+          e,
+          inner3.api,
+          { now: () => clock },
+        );
+        const j = (await res.json()) as {
+          result?: { isError?: boolean; content?: { text: string }[] };
+        };
+        return j.result ?? (j as never);
+      };
+      const before = await used();
+      let checked = 0;
+      for (const t of catalog) {
+        const schema = inputJsonSchema(t) as { required?: string[] };
+        const bad: unknown[] = [{ zzz_not_a_field: 1 }];
+        if (schema.required?.length) bad.push({});
+        for (const bearer of ["", free, key]) {
+          for (const args of bad) {
+            const r = await call(bearer, t.name, args);
+            const who = `${t.name} ${JSON.stringify(args)}`;
+            assert.equal(
+              r?.isError,
+              true,
+              `${who}: an error ${JSON.stringify(r).slice(0, 200)}`,
+            );
+            const err = JSON.parse(r!.content![0]!.text) as {
+              error: string;
+              message: string;
+              fix?: string;
+              counted?: boolean;
+              fields?: string[];
+              issues: { path: string; message: string }[];
+            };
+            // A tool of the paid plans is refused a free caller before its input is read.
+            if (err.error === "PlanRequired" && bearer !== key) {
+              assert.notEqual(err.counted, true, `${who}: not counted`);
+              continue;
+            }
+            assert.ok(
+              /InputError$/.test(err.error),
+              `${who}: ${err.error} ${err.message.slice(0, 120)}`,
+            );
+            assert.ok((err.fields ?? []).length > 0, `${who}: names a field`);
+            assert.ok(
+              err.message.includes(err.fields![0]!),
+              `${who}: the message names the field`,
+            );
+            assert.ok((err.fix ?? "").length > 10, `${who}: a fix`);
+            assert.notEqual(err.counted, true, `${who}: not counted`);
+            checked++;
+          }
+        }
+      }
+      assert.ok(checked >= catalog.length * 3, `${checked} calls`);
+      assert.deepEqual(await used(), before, "no input error was counted");
+    } finally {
+      configureRegistryRunner(undefined);
+      inner3.close();
+    }
+  });
+});
+
+describe("acting_for over OAuth: only the marked key's own grant carries its mark", () => {
+  const MARK = {
+    organisation: "Invented Agency LLC",
+    role: "authorized_agent",
+  };
+  /** What a tool sees as the caller's acting_for, for one tools/call through the connection. */
+  const seen = async (e: Env, bearer: string) => {
+    const marks: unknown[] = [];
+    const spy: Fetcher = {
+      fetch: async (r: Request) => {
+        marks.push(currentExchangeCaller()?.actingFor ?? null);
+        return inner.fetch(r);
+      },
+    };
+    const res = await handle(
+      new Request(`${API}/mcp`, {
+        method: "POST",
+        headers: {
+          "cf-connecting-ip": IP,
+          "content-type": "application/json",
+          accept: "application/json, text/event-stream",
+          authorization: `Bearer ${bearer}`,
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 7,
+          method: "tools/call",
+          params: { name: "calc_noi", arguments: {} },
+        }),
+      }),
+      e,
+      spy,
+    );
+    assert.equal(res.status, 200, await res.clone().text());
+    await res.body?.cancel();
+    assert.equal(marks.length, 1);
+    return marks[0];
+  };
+
+  it("a sign-in with the unmarked owner key never carries a newer key's mark", async () => {
+    const e = env({ RL_ANON: new CountingLimit(1000) });
+    const owner = await issue(e, { created: "2026-11-01T00:00:00Z" });
+    await issue(e, { created: "2026-11-05T00:00:00Z", acting_for: MARK });
+    const { tokens } = await connect(e, { decision: "key", key: owner.key });
+    assert.equal(await seen(e, tokens.access_token), null);
+    // The same key used directly carries none either.
+    assert.equal(await seen(e, owner.key), null);
+  });
+
+  it("a sign-in with the marked key carries its mark, even when a newer unmarked key exists", async () => {
+    const e = env({ RL_ANON: new CountingLimit(1000) });
+    await issue(e, { created: "2026-11-01T00:00:00Z" });
+    const marked = await issue(e, {
+      created: "2026-11-05T00:00:00Z",
+      acting_for: MARK,
+    });
+    const { tokens } = await connect(e, { decision: "key", key: marked.key });
+    assert.deepEqual(await seen(e, tokens.access_token), MARK);
+    await issue(e, { created: "2026-11-09T00:00:00Z" });
+    assert.deepEqual(await seen(e, tokens.access_token), MARK);
+  });
+
+  it("the mark ends when the marked key is rotated, even to a key with the same mark", async () => {
+    const e = env({ RL_ANON: new CountingLimit(1000) });
+    await issue(e, { created: "2026-11-01T00:00:00Z" });
+    const marked = await issue(e, {
+      created: "2026-11-05T00:00:00Z",
+      acting_for: MARK,
+    });
+    const { tokens } = await connect(e, { decision: "key", key: marked.key });
+    assert.deepEqual(await seen(e, tokens.access_token), MARK);
+    await writeKey(e.KEYS, marked.hash, {
+      ...(await readKey(e.KEYS, marked.hash))!,
+      replaced_by: "abc",
+    });
+    await issue(e, { created: "2026-11-09T00:00:00Z", acting_for: MARK });
+    assert.equal(await seen(e, tokens.access_token), null);
+  });
+
+  it("the mark ends when the marked key loses its mark", async () => {
+    const e = env({ RL_ANON: new CountingLimit(1000) });
+    const marked = await issue(e, { acting_for: MARK });
+    const { tokens } = await connect(e, { decision: "key", key: marked.key });
+    assert.deepEqual(await seen(e, tokens.access_token), MARK);
+    const rec = (await readKey(e.KEYS, marked.hash))!;
+    delete rec.acting_for;
+    await writeKey(e.KEYS, marked.hash, rec);
+    assert.equal(await seen(e, tokens.access_token), null);
+  });
+
+  it("the mark ends when the marked key is revoked; the connection stays on the subscription", async () => {
+    const e = env({ RL_ANON: new CountingLimit(1000) });
+    await issue(e, { created: "2026-11-01T00:00:00Z", acting_for: MARK });
+    const marked = await issue(e, {
+      created: "2026-11-05T00:00:00Z",
+      acting_for: MARK,
+    });
+    const { tokens } = await connect(e, { decision: "key", key: marked.key });
+    await writeKey(e.KEYS, marked.hash, {
+      ...(await readKey(e.KEYS, marked.hash))!,
+      revoked_at: "2026-11-10T00:00:00Z",
+    });
+    assert.equal(await seen(e, tokens.access_token), null);
   });
 });

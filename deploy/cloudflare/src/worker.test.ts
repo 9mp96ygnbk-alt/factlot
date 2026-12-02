@@ -19,6 +19,7 @@ import {
   getTool,
   rentRollCase,
   runTool,
+  runToolPlain,
   runToolAsync,
 } from "@factlot/tools";
 
@@ -3444,7 +3445,7 @@ describe("registry runner: the candidate batch, one service call per subject", (
           await new Promise((res) => setTimeout(res, opts.delay?.(k) ?? 0));
           const a = opts.answer
             ? opts.answer(tool, input)
-            : runTool(tool, input);
+            : runToolPlain(tool, input);
           return a instanceof Response ? a : new Response(JSON.stringify(a));
         } finally {
           stats.inFlight--;
@@ -3558,7 +3559,7 @@ describe("registry runner: the candidate batch, one service call per subject", (
     try {
       for (const [k, s] of subjects.entries()) {
         const { id, ...subject } = s;
-        const single = runTool(SINGLE, { ...subject, tax_year: 2026 });
+        const single = runToolPlain(SINGLE, { ...subject, tax_year: 2026 });
         if (!single.ok) {
           // The subject's own error object, coverage and all.
           assert.deepEqual(r.results[k], { id, error: single.error }, id);
@@ -3609,7 +3610,7 @@ describe("registry runner: the candidate batch, one service call per subject", (
       answer: (tool, input) =>
         (input as { urn?: string }).urn === subjects[1]!.urn
           ? unavailable
-          : runTool(tool, input),
+          : runToolPlain(tool, input),
     });
     const out = await withRunner(one.binding, () =>
       runToolAsync(BATCH, { subjects }),
@@ -8918,6 +8919,7 @@ describe("paid gating (GATING_ENABLED)", () => {
         "recorded",
         "portfolio",
         "batch",
+        "documents",
         "model_tools",
         "account_tools",
       ],
@@ -13412,6 +13414,12 @@ describe("registry_lookup_batch: single calls fanned out, metered per item", () 
 });
 
 describe("every PAID_ONLY entry is what the router enforces", () => {
+  const DOCUMENT_PATHS = [
+    "/v1/audit/expense-statement",
+    "/v1/audit/expense-portfolio",
+    "/v1/estoppel/prepare",
+    "/v1/rent-roll/certify",
+  ];
   const parcels = (n: number) =>
     Array.from({ length: n }, (_, i) => `fl:parcel:us-11001:${i}`);
   const ENTITY = "fl:entity:us-dc:e1";
@@ -13466,6 +13474,13 @@ describe("every PAID_ONLY entry is what the router enforces", () => {
       results: parcels(5).map((urn) => ({ urn })),
       coverage: { loaded: true },
     }),
+    // The document tools: the stub answers with what the router told the tools about the caller.
+    ...Object.fromEntries(
+      DOCUMENT_PATHS.map((path) => [
+        path,
+        () => ({ fullAudit: currentExchangeCaller()?.fullAudit }),
+      ]),
+    ),
   };
   const api = {
     fetch: async (r: Request) => {
@@ -13551,6 +13566,16 @@ describe("every PAID_ONLY entry is what the router enforces", () => {
   }
 
   const scenarios: Record<string, () => Promise<void>> = {
+    documents: async () => {
+      // A free caller's document tools run with fullAudit false, which the tools turn into the
+      // summary (packages/tools: the hosted summary tests); a Pro key's with fullAudit true.
+      for (const path of DOCUMENT_PATHS) {
+        const r = await both(path, {});
+        for (const [who, a] of Object.entries(r.free))
+          assert.equal(a.body.fullAudit, false, `${path} ${who}`);
+        assert.equal(r.pro.body.fullAudit, true, `${path} pro`);
+      }
+    },
     history: async () => {
       const r = await both("/v1/registry/get", {
         urn: "hist",
@@ -13728,6 +13753,108 @@ describe("fact_package_send: which account is calling", () => {
     assert.match(r.caller!.testReason!, /guest key/);
     assert.equal(r.sawAuthorization, false);
     assert.ok(!JSON.stringify(r).includes(guest.key));
+  });
+
+  describe("a key marked as acting for a named party", () => {
+    const actingProbe = () => ({
+      fetch: async (r: Request) => {
+        const c = currentExchangeCaller();
+        // What the inner tool would do: keep the mark beside a package, and read it back.
+        await c?.actingForStore?.put(
+          "11111111-2222-3333-4444-555555555555",
+          c.actingFor ?? { organisation: "none", role: "none" },
+        );
+        return new Response(
+          JSON.stringify({
+            acting: c?.actingFor ?? null,
+            hasStore: c?.actingForStore !== undefined,
+            body: await r.text(),
+            back:
+              (await c?.actingForStore?.get(
+                "11111111-2222-3333-4444-555555555555",
+              )) ?? null,
+          }),
+          { headers: { "content-type": "application/json" } },
+        );
+      },
+    });
+    const run = async (
+      e: ReturnType<typeof env>,
+      key: string | undefined,
+      body?: unknown,
+    ) =>
+      (await (
+        await call(e, actingProbe(), "/v1/facts/package/send", { key, body })
+      ).json()) as {
+        acting: { organisation: string; role: string } | null;
+        hasStore: boolean;
+        body: string;
+        back: unknown;
+      };
+    const MARK = {
+      organisation: "Agent Services Co",
+      role: "property_manager",
+    };
+
+    it("the marked key's organisation and role reach the tool; the key does not", async () => {
+      const e = env();
+      e.RL_ANON = new CountingLimit(1000);
+      const k = await issue(e, { acting_for: MARK });
+      const r = await run(e, k.key);
+      assert.deepEqual(r.acting, MARK);
+      assert.equal(r.hasStore, true);
+      assert.deepEqual(r.back, MARK);
+      assert.ok(!JSON.stringify(r).includes(k.key));
+    });
+
+    it("a key of the same subscription without the mark, and a keyless call, carry none", async () => {
+      const e = env();
+      e.RL_ANON = new CountingLimit(1000);
+      await issue(e, { acting_for: MARK });
+      const plain = await issue(e);
+      assert.equal((await run(e, plain.key)).acting, null);
+      assert.equal((await run(e, undefined)).acting, null);
+    });
+
+    it("typing it in the request body does not mark the call", async () => {
+      const e = env();
+      e.RL_ANON = new CountingLimit(1000);
+      const plain = await issue(e);
+      const typed = { acting_for: MARK, actingFor: MARK };
+      assert.equal((await run(e, plain.key, typed)).acting, null);
+      assert.equal((await run(e, undefined, typed)).acting, null);
+      // A marked key is not changed by a different claim in the body either.
+      const marked = await issue(e, { acting_for: MARK });
+      const other = { organisation: "Someone Else LLC", role: "attorney" };
+      assert.deepEqual(
+        (await run(e, marked.key, { acting_for: other })).acting,
+        MARK,
+      );
+    });
+
+    it("a malformed mark on a record (a free-text role) is not used", async () => {
+      const e = env();
+      e.RL_ANON = new CountingLimit(1000);
+      const bad = await issue(e, {
+        acting_for: {
+          organisation: "Agent Services Co",
+          role: "lives at 1 Main St",
+        },
+      });
+      assert.equal((await run(e, bad.key)).acting, null);
+    });
+
+    it("a mark the FactLot record would refuse (an email address, one character) is not used", async () => {
+      // The record refuses a whole send whose mark names an email address or is shorter than 2 characters.
+      for (const organisation of ["agent@example.invalid", "A"]) {
+        const e = env();
+        e.RL_ANON = new CountingLimit(1000);
+        const bad = await issue(e, {
+          acting_for: { organisation, role: "property_manager" },
+        });
+        assert.equal((await run(e, bad.key)).acting, null, organisation);
+      }
+    });
   });
 
   it("an inactive paid key is refused before any tool runs, so it is never an account", async () => {
