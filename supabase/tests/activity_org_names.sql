@@ -337,12 +337,13 @@ INSERT INTO landed.row (state_fips, load_id, row_num, data) VALUES
 INSERT INTO search.parcel_search (state_fips, county_fips, parcel_id, address_key, city, zip, retired) VALUES
   ('40', '109', 101, '1 PRESERVE ST', 'Edmond', NULL, false),
   ('40', '109', 202, '10 ACADEMY LN', 'Edmond', NULL, false),
+  ('40', '109', 203, '10 ACADEMY LN EDMOND', 'Edmond', NULL, false),
   ('40', '109', 303, '500 FACTLOT AVE', 'Edmond', NULL, false);
 
 INSERT INTO core.activity_record (
   state_fips, county_fips, kind, load_id, row_num, source_id, individual, parcel_id, match_method, match_confidence
 ) VALUES
-  ('40', '109', 'business_location', 41, 1, 41, true, 101, 'address_exact', 0.80),
+  ('40', NULL, 'business_location', 41, 1, 41, true, 101, 'address_exact', 0.80),
   ('40', '109', 'business_location', 41, 2, 41, true, 202, 'address_exact', 0.90),
   ('40', '109', 'business_location', 41, 5, 41, true, 202, 'address_exact', 0.90),
   ('40', '109', 'business_location', 41, 6, 41, true, 101, 'address_exact', 0.80);
@@ -355,18 +356,23 @@ DECLARE
   indiv boolean;
   parcel bigint;
   ename text;
+  county text;
+  method text;
 BEGIN
-  SELECT individual, parcel_id INTO indiv, parcel FROM core.activity_record WHERE load_id = 41 AND row_num = 1;
+  SELECT individual, parcel_id, county_fips INTO indiv, parcel, county FROM core.activity_record WHERE load_id = 41 AND row_num = 1;
   SELECT e.name INTO ename
     FROM core.activity_record a JOIN core.entity e ON e.id = a.entity_id
    WHERE a.load_id = 41 AND a.row_num = 1;
   IF indiv IS NOT FALSE OR parcel IS DISTINCT FROM 101 OR ename IS DISTINCT FROM 'XYZ COMPRESSOR STATION' THEN
     RAISE EXCEPTION 'station reclassify: expected org on parcel 101, got individual % parcel % name %', indiv, parcel, ename;
   END IF;
+  IF btrim(county) IS DISTINCT FROM '109' THEN
+    RAISE EXCEPTION 're-run must set county_fips from the load, got %', county;
+  END IF;
 
-  SELECT individual, parcel_id INTO indiv, parcel FROM core.activity_record WHERE load_id = 41 AND row_num = 2;
-  IF indiv IS NOT FALSE OR parcel IS DISTINCT FROM 202 THEN
-    RAISE EXCEPTION 'academy reclassify: expected org on parcel 202, got individual % parcel %', indiv, parcel;
+  SELECT individual, parcel_id, match_method INTO indiv, parcel, method FROM core.activity_record WHERE load_id = 41 AND row_num = 2;
+  IF indiv IS NOT FALSE OR parcel IS DISTINCT FROM 202 OR method IS DISTINCT FROM 'address_exact' THEN
+    RAISE EXCEPTION 'academy reclassify: plain key must stay on parcel 202, got individual % parcel % method %', indiv, parcel, method;
   END IF;
 
   SELECT count(*) INTO n FROM core.activity_record
@@ -500,5 +506,86 @@ BEGIN
   END IF;
   IF exists (SELECT 1 FROM landed.row WHERE load_id = 41 AND data::text ~* 'JOHN SMITH|MARY A JONES') THEN
     RAISE EXCEPTION 're-standardize put a personal name back on landed.row';
+  END IF;
+END $$;
+
+-- A null county on this pass must not wipe a county already stored. A county on the row must be written.
+INSERT INTO ops.load (id, status, source_id, state_fips, county_fips) VALUES (42, 'landed', 41, '40', NULL);
+INSERT INTO ops.field_map (id, source_id, status, vocab_field, transform, source_column) VALUES
+  (5, 41, 'approved', 'county_fips', 'copy', 'county'),
+  (6, 41, 'approved', 'loc_latitude', 'copy', 'lat'),
+  (7, 41, 'approved', 'loc_longitude', 'copy', 'lon'),
+  (8, 41, 'approved', 'loc_zip', 'copy', 'zip');
+INSERT INTO landed.row (state_fips, load_id, row_num, data) VALUES
+  ('40', 42, 1, '{"name":"EXAMPLE TERMINAL","address":"1 Nowhere Rd","city":"Edmond","rec":"REC-KEEP"}'),
+  ('40', 42, 2, '{"name":"EXAMPLE HOSPITAL","address":"2 Nowhere Rd","city":"Edmond","county":"143","rec":"REC-SET"}');
+INSERT INTO core.activity_record (
+  state_fips, county_fips, kind, load_id, row_num, source_id, individual, parcel_id, match_method, match_confidence
+) VALUES
+  ('40', '201', 'business_location', 42, 1, 41, true, 101, 'address_exact', 0.80),
+  ('40', NULL, 'business_location', 42, 2, 41, true, NULL, NULL, NULL);
+SELECT ops.standardize_activity(42);
+
+-- City appended to the street links the one live parcel. A null county links only when one parcel
+-- in the state matches. A coordinate link is not replaced by a city-suffix key.
+INSERT INTO ops.load (id, status, source_id, state_fips, county_fips) VALUES
+  (44, 'landed', 41, '40', '109'),
+  (45, 'landed', 41, '40', NULL),
+  (46, 'landed', 41, '40', NULL),
+  (47, 'landed', 41, '48', '113');
+INSERT INTO ref.state (state_fips, usps) VALUES ('48', 'TX');
+INSERT INTO landed.row (state_fips, load_id, row_num, data) VALUES
+  ('40', 44, 1, '{"name":"EXAMPLE TERMINAL","address":"600 Suffix Ave","city":"Edmond","zip":"73034","rec":"REC-SUFFIX"}'),
+  ('40', 45, 1, '{"name":"EXAMPLE TERMINAL","address":"10 Example Rd","city":"Tulsa","rec":"REC-STATE"}'),
+  ('40', 46, 1, '{"name":"EXAMPLE TERMINAL","address":"20 Shared Rd","city":"Edmond","rec":"REC-AMBIG"}'),
+  ('48', 47, 1, '{"name":"EXAMPLE TERMINAL","address":"9 Coord Ave","city":"Austin","lat":"35.5","lon":"-97.5","rec":"REC-COORD"}');
+INSERT INTO search.parcel_search (state_fips, county_fips, parcel_id, address_key, city, zip, retired) VALUES
+  ('40', '109', 501, '600 SUFFIX AVE EDMOND', 'Edmond', '73034', false),
+  ('40', '109', 502, '600 SUFFIX AVE EDMOND', 'Edmond', '73034', true),
+  ('40', '143', 601, '10 EXAMPLE RD', 'Tulsa', NULL, false),
+  ('40', '109', 701, '20 SHARED RD', NULL, NULL, false),
+  ('40', '143', 702, '20 SHARED RD', NULL, NULL, false),
+  ('48', '113', 801, '1 OTHER ST', 'Austin', NULL, false),
+  ('48', '113', 802, '9 COORD AVE AUSTIN', 'Austin', NULL, false);
+INSERT INTO core.parcel_point (state_fips, county_fips, parcel_id, lat, lon, cell_lat, cell_lon)
+VALUES ('48', '113', 801, 35.5, -97.5, floor(35.5 * 500)::int, floor(-97.5 * 500)::int);
+SELECT ops.standardize_activity(44);
+SELECT ops.standardize_activity(45);
+SELECT ops.standardize_activity(46);
+SELECT ops.standardize_activity(47);
+
+DO $$
+DECLARE
+  county text;
+  parcel bigint;
+  method text;
+BEGIN
+  SELECT county_fips INTO county FROM core.activity_record WHERE load_id = 42 AND row_num = 1;
+  IF btrim(county) IS DISTINCT FROM '201' THEN
+    RAISE EXCEPTION 'null county on the re-run must keep the stored county, got %', county;
+  END IF;
+  SELECT county_fips INTO county FROM core.activity_record WHERE load_id = 42 AND row_num = 2;
+  IF btrim(county) IS DISTINCT FROM '143' THEN
+    RAISE EXCEPTION 're-run must write the row county, got %', county;
+  END IF;
+
+  SELECT parcel_id, match_method INTO parcel, method FROM core.activity_record WHERE load_id = 44;
+  IF parcel IS DISTINCT FROM 501 OR method IS DISTINCT FROM 'address_variant' THEN
+    RAISE EXCEPTION 'city suffix: expected 501 address_variant, got % %', parcel, method;
+  END IF;
+
+  SELECT parcel_id, match_method INTO parcel, method FROM core.activity_record WHERE load_id = 45;
+  IF parcel IS DISTINCT FROM 601 OR method IS DISTINCT FROM 'address_exact' THEN
+    RAISE EXCEPTION 'null county: expected 601 address_exact, got % %', parcel, method;
+  END IF;
+
+  SELECT parcel_id, match_method INTO parcel, method FROM core.activity_record WHERE load_id = 46;
+  IF parcel IS NOT NULL OR method IS DISTINCT FROM 'ambiguous_address' THEN
+    RAISE EXCEPTION 'null county ambiguous: expected no parcel, got % %', parcel, method;
+  END IF;
+
+  SELECT parcel_id, match_method INTO parcel, method FROM core.activity_record WHERE load_id = 47;
+  IF parcel IS DISTINCT FROM 801 OR method IS DISTINCT FROM 'coordinates' THEN
+    RAISE EXCEPTION 'coordinate link must not be replaced by a city suffix, got % %', parcel, method;
   END IF;
 END $$;

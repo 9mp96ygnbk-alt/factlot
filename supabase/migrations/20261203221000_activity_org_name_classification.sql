@@ -8,12 +8,12 @@
 -- ('XYZ COMPRESSOR STATION'), school names, and airport names. A name that ends in FARMS,
 -- ESTATES, RANCH, or a similar word is a business.
 --
--- This replaces ops.is_organization_strict and ops.standardize_activity as they are in the
--- registry database on 2026-12-03 (Supabase project czmyqwkauymguoznzpzr). It does not change
--- tables or dataset_kind. It does not include the city-suffix matcher in the open pull
--- request that edits this same function. Applying that file and this file both replaces
--- ops.standardize_activity; the one applied later is the one that runs. Merge the two bodies
--- before applying both.
+-- This replaces ops.is_organization_strict and ops.standardize_activity. The activity function
+-- is the live one as of 2026-12-03 (Supabase project czmyqwkauymguoznzpzr), plus the null-county
+-- search and the city-suffix pass from the other open pull request that edits this function,
+-- plus the organisation-name changes below. Applying this file after that migration keeps both:
+-- this body already contains that matcher's county rule and city-suffix pass. It does not change
+-- tables or dataset_kind.
 --
 -- A plain two-token name ('JOHN SMITH') and a three-token name with a middle initial
 -- ('MARY A JONES') stay individuals. A natural person is not written onto an entity.
@@ -317,8 +317,9 @@ $function$;
 REVOKE ALL ON FUNCTION ops.restore_activity_names(bigint, jsonb, text) FROM PUBLIC;
 
 -- activity_org_names_20261203: reclassify from the name when it is still present, and keep a
--- parcel already stored when this pass does not find one. The matcher is otherwise the live
--- function. Marker so a later edit of this function can find these two changes.
+-- parcel already stored when this pass does not find one. The address matcher includes the
+-- null-county search and the city-suffix pass. A re-run writes county_fips, and keeps the
+-- stored county when this pass has none.
 CREATE OR REPLACE FUNCTION ops.standardize_activity(p_load bigint)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -391,7 +392,7 @@ begin
     from _akey k
     join _arow a on a.row_num = k.row_num
     join search.parcel_search ps on ps.state_fips = l.state_fips and ps.address_key = k.k
-   where ps.county_fips = a.county and not ps.retired
+   where (a.county is null or ps.county_fips = a.county) and not ps.retired
      and (a.zip5 is null or ps.zip is null or left(regexp_replace(ps.zip, '[^0-9]', '', 'g'), 5) = a.zip5)
      and (a.zip5 is not null or a.city_key is null or ps.city is null or ops.norm_key(ps.city) = a.city_key)
    group by a.row_num, ps.parcel_id;
@@ -421,6 +422,45 @@ begin
      where q.d <= 50
      group by q.row_num;
   end if;
+
+  -- City suffix is a second pass. A row that already has a plain-key candidate, including an
+  -- ambiguous one, keeps that result, and a coordinate link is left in place. The other form of
+  -- the key (city appended, or a trailing city removed) is tried only when both of those missed.
+  insert into _amatch (row_num, n, parcel_id, method, conf)
+  select g.row_num, g.n,
+         case when g.n = 1 then g.parcel_id end,
+         case when g.n = 1 then 'address_variant' else 'ambiguous_address' end,
+         case when g.n = 1 then g.conf end
+    from (
+      select s.row_num, count(*)::int as n, min(s.parcel_id) as parcel_id,
+             round((case when bool_or(s.zip_known) then 0.95 when bool_or(s.city_known) then 0.90 else 0.80 end) - 0.05, 2) as conf
+        from (
+          select a.row_num, ps.parcel_id,
+                 bool_or(a.zip5 is not null and ps.zip is not null) as zip_known,
+                 bool_or(a.zip5 is null and a.city_key is not null and ps.city is not null) as city_known
+            from _akey k
+            join _arow a on a.row_num = k.row_num
+            join lateral (
+              select case
+                       when a.city_key is not null
+                        and length(k.k) > length(a.city_key) + 1
+                        and right(k.k, length(a.city_key) + 1) = ' ' || a.city_key
+                         then left(k.k, length(k.k) - length(a.city_key) - 1)
+                       when a.city_key is not null
+                         then k.k || ' ' || a.city_key
+                     end as alt
+            ) alt on alt.alt is not null and alt.alt <> k.k
+            join search.parcel_search ps
+              on ps.state_fips = l.state_fips and ps.address_key = alt.alt
+           where (a.county is null or ps.county_fips = a.county) and not ps.retired
+             and (a.zip5 is null or ps.zip is null or left(regexp_replace(ps.zip, '[^0-9]', '', 'g'), 5) = a.zip5)
+             and (a.zip5 is not null or a.city_key is null or ps.city is null or ops.norm_key(ps.city) = a.city_key)
+             and not exists (select 1 from _cand c where c.row_num = a.row_num)
+             and not exists (select 1 from _cmatch c where c.row_num = a.row_num and c.parcel_id is not null)
+           group by a.row_num, ps.parcel_id
+        ) s
+       group by s.row_num
+    ) g;
 
   -- activity_org_names_20261203: a parcel already on the activity row is kept when this pass
   -- finds none. A new unique match still replaces it.
@@ -464,7 +504,8 @@ begin
          f.parcel_id, f.method, f.conf
     from _arow a join _final f on f.row_num = a.row_num left join _ent en on en.row_num = a.row_num
   on conflict (state_fips, load_id, row_num) do update
-     set entity_id = case when excluded.individual then null else coalesce(excluded.entity_id, core.activity_record.entity_id) end,
+     set county_fips = coalesce(excluded.county_fips, core.activity_record.county_fips),
+         entity_id = case when excluded.individual then null else coalesce(excluded.entity_id, core.activity_record.entity_id) end,
          individual = excluded.individual,
          publisher_record_id = case when excluded.individual then null else coalesce(excluded.publisher_record_id, core.activity_record.publisher_record_id) end,
          work_description = case when excluded.individual then null else coalesce(excluded.work_description, core.activity_record.work_description) end,
