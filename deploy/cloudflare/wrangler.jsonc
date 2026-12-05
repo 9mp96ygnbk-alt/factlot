@@ -87,7 +87,8 @@
     "USAGE_COUNTERS_ENABLED": "true",
     "GATING_ENABLED": "true",
     "FREE_KEY_ENABLED": "true",
-    "PROPERTY_PAGES_ENABLED": "true",
+    // Temporarily paused so Google focuses crawl budget on core brand + Houston/Texas CRE pages first.
+    "PROPERTY_PAGES_ENABLED": "false",
     "PROPERTY_PAGES_EXTRA_SOURCES": "tx-harris-cad,tx-harris-cad-buildings,tx-dallas-cad,tx-travis-cad,tx-collin-cad,tx-denton-cad,tx-williamson-cad,tx-cameron-cad,tx-grayson-cad,tx-midland-cad",
   },
   // KEYS also holds the OAuth server's records (clients, grants, hashed tokens) under the `oauth:`
