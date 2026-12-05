@@ -304,6 +304,23 @@ npm install
 npm run check   # lint, format check, typecheck, tests, build
 ```
 
+## Coming soon: the FactLot Platform
+
+This open-source repository is the canonical fact, calculation, ID, and verification backbone
+powering the unified **FactLot Platform** (rolling out in Greater Houston):
+
+- **Custom-Domain Brokerage Sites & Deal OS (Houston Preview):** Institutional brokerage websites
+  on custom domains backed by physically isolated public views, Kanban deal pipelines, annual
+  commission cap waterfalls, and human-approved AI drafts.
+- **Commercial Owner Asset OS & Rent Ledger (Houston Preview):** Live county appraisal roll sync,
+  certified integer-cent rent rolls, deterministic WALT and CAM reconciliation, Texas Tax Code
+  §41.44 protest control, and one-click broker mandate handoff.
+- **Wave 2 Roadmap (Coming Soon):** Living Property & Portfolio Brain, Voice-First Mobile Field
+  Intake, Instant Lender & Title Reliance APIs, National 50-State AI-Cleared Coverage, and
+  Permissioned Off-Market AI Matching.
+
+For Houston early access or brokerage onboarding, email `contact@factlot.com`.
+
 ## License
 
 FactLot is open source and fully self-hostable, which matters when leases are confidential.
