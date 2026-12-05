@@ -811,7 +811,7 @@ ${rows
 const geoRel = "site/_content/coverage-geometry.json";
 const geo = readJson(geoRel);
 
-// --- /texas/ hub ------------------------------------------------------------------------------------
+// --- /houston/ & /texas/ hubs -----------------------------------------------------------------------
 
 {
   const hubCounties = readJson("site/_data/texas-counties.json").counties;
@@ -819,16 +819,90 @@ const geo = readJson(geoRel);
     (e) => e.county,
   );
   const hubTotal = hubCounties.reduce((a, c) => a + c.hosted_parcels, 0);
+  const harrisCounty = hubCounties.find((c) => c.slug === "harris");
+  const galvestonCounty = hubCounties.find((c) => c.slug === "galveston");
+  const harrisCount = (harrisCounty?.hosted_parcels ?? 87717).toLocaleString(
+    "en-US",
+  );
+  const galvestonCount = (
+    galvestonCounty?.hosted_parcels ?? 10088
+  ).toLocaleString("en-US");
+
+  addPage(
+    {
+      urlPath: "/houston/",
+      title:
+        "Houston Commercial Real Estate (CRE) Data, Brokers & Owners | FactLot",
+      description: `Greater Houston commercial real estate (CRE) intelligence on FactLot: ${harrisCount} Harris County (HCAD) commercial parcels, ${galvestonCount} Galveston parcels, 5-year tax rolls, submarket coverage, deterministic CRE calculators, and AI-native brokerage & owner tools.`,
+      h1: "Houston Commercial Real Estate (CRE): cited HCAD data, calculators & AI platform",
+      crumbs: [
+        ["/texas/", "Texas"],
+        ["/houston/", "Houston CRE"],
+      ],
+      figure: texasMap(geo, hubCounties, "harris"),
+      jsonld: [
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "What Houston commercial real estate data does FactLot host?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: `FactLot hosts ${harrisCount} Harris County (HCAD) commercial parcels and ${galvestonCount} Galveston County commercial parcels with 2022–2026 annual roll values, building and land area, entity ownership resolution, and exact public-record citations.`,
+              },
+            },
+            {
+              "@type": "Question",
+              name: "When is the Houston (Harris County) commercial property tax protest deadline?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Under Texas Tax Code §41.44(a)(1), the general protest deadline is May 15 or the 30th day after the appraisal district delivers the notice of appraised value, whichever is later, rolled past weekends and legal holidays under §1.06.",
+              },
+            },
+          ],
+        },
+      ],
+      body: fill(read("site/_content/houston.html"), {
+        HARRIS_PARCELS: harrisCount,
+        GALVESTON_PARCELS: galvestonCount,
+        TX_TOTAL_PARCELS: hubTotal.toLocaleString("en-US"),
+      }),
+    },
+    [
+      "site/_content/houston.html",
+      "site/_data/texas-counties.json",
+      "scripts/site/texas-pages.mjs",
+    ],
+  );
+
   addPage(
     {
       urlPath: "/texas/",
       title:
-        "Texas commercial property tax evidence: values by year, candidates, workbook | FactLot",
-      description: `Roll values by year, candidate comparables under a stated rule, the unequal-appraisal arithmetic and the deadline rule for Texas commercial accounts: ${hubTotal.toLocaleString("en-US")} parcels in ${countWord(hubCounties.length)} counties, from $49 a month. Software, not advice.`,
-      h1: "Unequal-appraisal evidence for commercial accounts, cited to the appraisal roll",
+        "Texas Commercial Real Estate (CRE) Data, Appraisal Rolls & Tax Evidence | FactLot",
+      description: `Texas commercial real estate (CRE) data and property tax evidence on FactLot: ${hubTotal.toLocaleString("en-US")} commercial parcels across ${countWord(hubCounties.length)} Texas counties including Houston (Harris), Dallas, Austin (Travis) and Collin, with multi-year appraisal rolls, unequal-appraisal arithmetic, and statutory deadlines. Software, not advice.`,
+      h1: "Texas commercial real estate (CRE) data and unequal-appraisal evidence, cited to the roll",
       crumbs: [["/texas/", "Texas"]],
       lead: hubReadouts(hubCounties),
       figure: texasMap(geo, hubCounties),
+      jsonld: [
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "Which Texas commercial real estate counties does FactLot cover?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: `FactLot hosts ${hubTotal.toLocaleString("en-US")} commercial parcels across ${countWord(hubCounties.length)} Texas counties including Harris (Houston), Dallas, Travis (Austin), Collin, Denton, Williamson, Galveston, Cameron, Bell, Nueces, and more.`,
+              },
+            },
+          ],
+        },
+      ],
       body: fill(read("site/_content/texas.html"), {
         COUNTY_COUNT: countWord(hubCounties.length),
         VALUE_COUNTY_COUNT: valueCountyCount(hubCounties),

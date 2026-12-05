@@ -3922,6 +3922,17 @@ table.keys form {
   color: var(--muted);
 }
 
+.faq-list dt {
+  margin: 1.15rem 0 0.3rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.faq-list dd {
+  margin: 0 0 0.75rem;
+  color: var(--ink-2);
+}
+
 /* ---------- Motion and print ---------- */
 
 @media (prefers-reduced-motion: reduce) {

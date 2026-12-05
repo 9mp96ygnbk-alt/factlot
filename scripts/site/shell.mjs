@@ -40,6 +40,7 @@ export const TRUST = [
 
 /** The places with a page of their own, as the footer lists them. */
 export const PLACES = [
+  ["/houston/", "Houston CRE"],
   ["/texas/", "Texas"],
   ["/new-york-city/", "New York City"],
   ["/los-angeles/", "Los Angeles"],

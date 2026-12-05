@@ -58,7 +58,10 @@ ${rows
 </table>`;
 
 export function countyTitle(c) {
-  return `${c.name} County, Texas: commercial property data | FactLot`;
+  if (c.slug === "harris") {
+    return "Houston & Harris County, Texas Commercial Real Estate (CRE) Data (HCAD) | FactLot";
+  }
+  return `${c.name} County, Texas: commercial real estate & property data | FactLot`;
 }
 
 const latestRoll = (c) => c.rolls[c.rolls.length - 1];
