@@ -57,8 +57,18 @@
         "@context": "https://schema.org",
         "@type": "WebSite",
         "name": "FactLot",
-        "alternateName": ["FactLot.com", "FactLot CRE", "FactLot Platform"],
-        "url": "https://factlot.com/"
+        "alternateName": [
+          "FactLot.com",
+          "FactLot CRE",
+          "FactLot Platform",
+          "FactLot OS"
+        ],
+        "url": "https://factlot.com/",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://factlot.com/coverage/?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
       }
     </script>
     <script type="application/ld+json">
@@ -73,7 +83,42 @@
         "areaServed": ["Houston, TX", "Texas", "United States"],
         "sameAs": [
           "https://github.com/9mp96ygnbk-alt/factlot",
+          "https://github.com/9mp96ygnbk-alt/factlot-core",
+          "https://github.com/9mp96ygnbk-alt/factlot-os",
           "https://record.factlot.com"
+        ]
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "name": "FactLot Cited Commercial Real Estate Parcel & County Appraisal Registry",
+        "description": "Public-record commercial real estate parcel registry covering 1,099,275+ commercial parcels across 87 hosted U.S. counties — including 323,785 Texas commercial parcels across 18 Texas counties and 5-year (2022–2026) Harris County (Houston / HCAD) appraisal rolls with canonical fl:parcel:* IDs and source-level provenance.",
+        "url": "https://factlot.com/coverage/",
+        "isAccessibleForFree": true,
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "creator": {
+          "@type": "Organization",
+          "name": "FactLot",
+          "url": "https://factlot.com/"
+        },
+        "spatialCoverage": [
+          { "@type": "Place", "name": "Houston, Texas" },
+          { "@type": "Place", "name": "Texas, United States" },
+          { "@type": "Place", "name": "United States" }
+        ],
+        "distribution": [
+          {
+            "@type": "DataDownload",
+            "encodingFormat": "application/json",
+            "contentUrl": "https://api.factlot.com/openapi.json"
+          },
+          {
+            "@type": "DataDownload",
+            "encodingFormat": "text/markdown",
+            "contentUrl": "https://factlot.com/llms.txt"
+          }
         ]
       }
     </script>
@@ -103,7 +148,23 @@
             "name": "How do commercial real estate brokers and owners use FactLot?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "CRE brokers and owners connect FactLot via MCP, REST API, or the upcoming Houston FactLot Platform to run deterministic NER, CAM reconciliation, WALT, and debt-sizing calculations, launch custom-domain brokerage sites backed by verified public records, and certify rent rolls and tenant confirmations."
+              "text": "CRE brokers and owners connect FactLot via MCP, REST API, or the live Houston FactLot OS to run deterministic NER, CAM reconciliation, WALT, and debt-sizing calculations, launch custom-domain brokerage sites backed by verified public records, and certify rent rolls and tenant confirmations."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do AI agents connect to FactLot via MCP or Google A2A?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "AI agents including Claude, ChatGPT, Cursor, Gemini, and custom MCP clients connect directly to https://api.factlot.com/mcp with zero API key required on the free tier, or run the Apache 2.0 local server via npx -y @factlot/mcp. Machine-readable discovery manifests are published at /llms.txt, /.well-known/agent.json, /.well-known/mcp.json, and /openapi.json."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is FactLot open source?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. FactLot follows a three-layer open-core architecture: Layer 1 (factlot-core, Apache 2.0) contains canonical IDs, deterministic underwriting calculators, RFC 6962 custody proofs, and @factlot/mcp; Layer 2 (factlot-os, FSL 1.1) provides the self-hostable multi-tenant PostgreSQL 17 RLS CRE operating system; Layer 3 is FactLot Cloud."
             }
           }
         ]
@@ -214,10 +275,25 @@
               <a class="button primary" href="/connect/"
                 >Connect Claude or ChatGPT</a
               >
+              <a
+                class="button"
+                href="https://project-39e3b00e-feed-47f5-8b5.web.app/"
+                rel="noopener"
+                >Launch FactLot OS &rarr;</a
+              >
               <a class="button" href="/houston/">Houston CRE</a>
               <a class="button" href="/texas/">Texas CRE</a>
-              <a class="button" href="#coming-soon">Coming soon</a>
             </p>
+            <div class="agent-bar" aria-label="AI agent machine endpoints">
+              <span class="agent-bar-label">AI Agents</span>
+              <code>https://api.factlot.com/mcp</code>
+              <span class="agent-sep" aria-hidden="true">&middot;</span>
+              <code>npx -y @factlot/mcp</code>
+              <span class="agent-sep" aria-hidden="true">&middot;</span>
+              <a href="/llms.txt">llms.txt</a>
+              <a href="/.well-known/agent.json">agent.json</a>
+              <a href="/.well-known/mcp.json">mcp.json</a>
+            </div>
           </div>
           <div class="hero-art">{{PLAT}} {{FACT_CARD}}</div>
         </div>
@@ -245,6 +321,80 @@
               <dd>{{CALC_COUNT}}</dd>
             </div>
           </dl>
+        </div>
+      </section>
+
+      <section class="arch-gallery" aria-labelledby="arch-gallery-title">
+        <div class="wrap">
+          <div class="arch-head">
+            <div>
+              <p class="kicker">Institutional infrastructure</p>
+              <h2 id="arch-gallery-title">
+                Built for physical assets, verified to the source document
+              </h2>
+            </div>
+            <p class="arch-lede">
+              Every appraisal roll value, lease term, CAM gross-up, and closing
+              certificate travels with a canonical identifier and verifiable
+              audit trail — engineered simultaneously for human principals and
+              autonomous AI agents.
+            </p>
+          </div>
+          <div class="arch-diptych">
+            <figure class="arch-frame">
+              <div class="arch-media">
+                <img
+                  src="/images/factlot-architecture.jpg"
+                  alt="Minimalist limestone and bronze institutional commercial architecture in morning light"
+                  width="1440"
+                  height="803"
+                  loading="eager"
+                  fetchpriority="high"
+                  decoding="async"
+                />
+              </div>
+              <figcaption>
+                <span class="arch-tag">Layer 1 &middot; Apache 2.0</span>
+                <strong>Open CRE Standard &amp; MCP Server</strong>
+                <span>
+                  Canonical <code>fl:*</code> IDs, 26 deterministic calculators,
+                  RFC 6962 Merkle proofs, and <code>@factlot/mcp</code>.
+                  <a
+                    href="https://github.com/9mp96ygnbk-alt/factlot-core"
+                    rel="noopener"
+                    >Explore factlot-core &rarr;</a
+                  >
+                </span>
+              </figcaption>
+            </figure>
+            <figure class="arch-frame">
+              <div class="arch-media">
+                <img
+                  src="/images/factlot-houston-twilight.jpg"
+                  alt="Greater Houston institutional commercial office towers and modern logistics campus at twilight"
+                  width="1440"
+                  height="803"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <figcaption>
+                <span class="arch-tag cited"
+                  >Layer 2 &amp; Cloud &middot; Live</span
+                >
+                <strong>10-Stakeholder AI-Native CRE OS</strong>
+                <span>
+                  Custom-domain brokerage sites, Owner Executive Hub, Tenant
+                  portal, and Postgres 17 RLS.
+                  <a
+                    href="https://github.com/9mp96ygnbk-alt/factlot-os"
+                    rel="noopener"
+                    >Explore factlot-os &rarr;</a
+                  >
+                </span>
+              </figcaption>
+            </figure>
+          </div>
         </div>
       </section>
 
@@ -1068,11 +1218,15 @@
       >
         <div class="wrap">
           <div class="sec-head">
-            <h2 id="coming-soon-title">Coming soon: the FactLot Platform</h2>
+            <p class="kicker">FactLot Operating System</p>
+            <h2 id="coming-soon-title">
+              Live in Houston: the FactLot CRE Platform
+            </h2>
             <p>
               Built directly on this open fact layer — unifying custom-domain
-              brokerage websites, isolated CRM deal rooms, owner rent ledgers,
-              and cryptographic closing custody starting in Greater Houston.
+              brokerage websites, isolated CRM deal rooms, Owner Executive Hubs,
+              and cryptographic closing custody across Greater Houston and
+              beyond.
             </p>
           </div>
           <div class="roadmap-grid">

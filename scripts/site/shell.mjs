@@ -62,9 +62,11 @@ export const MARK =
 /** A site path under `base` ("" on the site itself, the site's origin on another host). */
 const at = (base, href) => (href.startsWith("/") ? `${base}${href}` : href);
 
-/** What a page's head adds before the stylesheet: the text face, preloaded, and the browser chrome colours. */
+/** What a page's head adds before the stylesheet: the text face, preloaded, AI-agent discovery links, and the browser chrome colours. */
 export function headLinks(base = "") {
   return `<link rel="preload" href="${at(base, FONT_SANS)}" as="font" type="font/woff2" crossorigin />
+<link rel="alternate" type="text/markdown" href="${at(base, "/llms.txt")}" title="FactLot LLMs.txt Agent Guide" />
+<link rel="describedby" type="application/json" href="${at(base, "/.well-known/agent.json")}" title="FactLot A2A Agent Card" />
 <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0d1114" media="(prefers-color-scheme: dark)" />`;
 }

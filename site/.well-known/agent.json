@@ -1,0 +1,58 @@
+{
+  "name": "FactLot — Commercial Real Estate Fact Layer & AI-Native CRE OS",
+  "description": "Open-core Commercial Real Estate (CRE) fact layer, deterministic underwriting calculators, canonical fl:* parcel IDs, cited county appraisal rolls (1,099,275+ hosted commercial parcels including Houston/Harris County HCAD and 18 Texas counties), RFC 6962 cryptographic closing custody, and 10-stakeholder CRE OS.",
+  "url": "https://factlot.com",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "FactLot",
+    "url": "https://factlot.com"
+  },
+  "documentationUrl": "https://factlot.com/llms.txt",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": true,
+    "mcp": true,
+    "rest": true,
+    "openapi": true
+  },
+  "endpoints": {
+    "mcp_hosted": "https://api.factlot.com/mcp",
+    "mcp_npm_local": "npx -y @factlot/mcp",
+    "rest_api": "https://api.factlot.com/v1",
+    "openapi": "https://api.factlot.com/openapi.json",
+    "llms_txt": "https://factlot.com/llms.txt",
+    "connect_json": "https://factlot.com/connect.json",
+    "coverage_json": "https://factlot.com/coverage.json",
+    "platform_os_live": "https://project-39e3b00e-feed-47f5-8b5.web.app"
+  },
+  "repositories": {
+    "core_apache_2": "https://github.com/9mp96ygnbk-alt/factlot-core",
+    "os_fsl_1_1": "https://github.com/9mp96ygnbk-alt/factlot-os",
+    "reference": "https://github.com/9mp96ygnbk-alt/factlot"
+  },
+  "defaultInputModes": ["application/json", "text/plain"],
+  "defaultOutputModes": ["application/json", "text/plain", "application/pdf"],
+  "skills": [
+    {
+      "id": "cre-underwriting-calculators",
+      "name": "Deterministic CRE Underwriting Calculators",
+      "description": "LTV/DSCR debt sizing, Net Effective Rent (NER), 95% gross-up CAM reconciliation, WALT, direct capitalization, DCF, equity waterfalls, and Texas Tax Code §41.43/§42.26 unequal-appraisal arithmetic with versioned formula audit trails."
+    },
+    {
+      "id": "public-record-parcel-registry",
+      "name": "Cited Commercial Parcel & Appraisal Registry",
+      "description": "Lookup canonical fl:parcel:* IDs, 5-year appraisal roll history (2022–2026 in Harris County / Houston and across Texas), same-county equity comparables, and organizational ownership records."
+    },
+    {
+      "id": "merkle-closing-custody",
+      "name": "RFC 6962 Cryptographic Closing Custody",
+      "description": "Create and verify Merkle-rooted rent rolls, tenant estoppel certificates, and CAM packages with tamper-evident reliance records."
+    },
+    {
+      "id": "zero-llm-client-reports",
+      "name": "Deterministic PDF, XLSX & ICS Report Engine",
+      "description": "Generate audit-grade client deliverables and Excel reconciliation workbooks deterministically with SHA-256 verification receipts."
+    }
+  ]
+}

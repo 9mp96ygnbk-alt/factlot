@@ -9,6 +9,20 @@ Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /billing/
 
+# Live search & citation-grounded AI assistants (explicitly welcomed for search & real-time answers).
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /billing/
+
 # Crawlers that collect for model training only.
 User-agent: GPTBot
 User-agent: ClaudeBot

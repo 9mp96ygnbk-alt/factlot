@@ -1,0 +1,27 @@
+{
+  "schema_version": "2025-12-11",
+  "name": "FactLot CRE MCP Server",
+  "identifier": "@factlot/mcp",
+  "description": "Official FactLot Commercial Real Estate MCP Server: deterministic CRE calculators with audit trails, canonical fl:* parcel IDs, cited county appraisal rolls (1,099,275+ commercial parcels), Texas tax protest math, RFC 6962 Merkle custody proofs, and zero-LLM PDF/XLSX reports.",
+  "homepage": "https://factlot.com",
+  "documentation": "https://factlot.com/llms.txt",
+  "connect_guide": "https://factlot.com/connect/",
+  "transports": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.factlot.com/mcp",
+      "auth": {
+        "anonymous_free_tier": true,
+        "oauth_protected_resource": "https://api.factlot.com/.well-known/oauth-protected-resource/mcp",
+        "bearer_header": "Authorization: Bearer fl_live_..."
+      }
+    },
+    {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@factlot/mcp"],
+      "license": "Apache-2.0",
+      "repository": "https://github.com/9mp96ygnbk-alt/factlot-core"
+    }
+  ]
+}
