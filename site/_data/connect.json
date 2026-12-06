@@ -415,7 +415,9 @@
           ],
           "snippet": {
             "format": "url",
-            "lines": ["https://api.factlot.com/openapi-3.0.json?operations=all"]
+            "lines": [
+              "https://api.factlot.com/openapi-3.0.json?profile=bedrock"
+            ]
           },
           "guide": "connectors/amazon/README.md",
           "verification": {

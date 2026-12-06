@@ -1291,6 +1291,18 @@ async function route(
   if (!isApiHost(host) && !isApiPath(path) && env.ASSETS)
     return env.ASSETS.fetch(request);
 
+  // Serve agent & MCP discovery cards on api.factlot.com as well as factlot.com (with CORS).
+  if (
+    (path === "/.well-known/agent.json" || path === "/.well-known/mcp.json") &&
+    (request.method === "GET" || request.method === "HEAD") &&
+    env.ASSETS
+  ) {
+    const asset = await env.ASSETS.fetch(
+      new Request(new URL(path, `${site}/`), { method: request.method }),
+    );
+    if (asset.ok) return withHeaders(asset, corsHeaders());
+  }
+
   // The API host's own robots.txt, so crawler rules never depend on a dashboard default.
   if (path === "/robots.txt")
     return new Response(API_ROBOTS, {
@@ -1326,8 +1338,12 @@ async function route(
         name: "FactLot",
         description: "An open fact layer for commercial real estate AI agents.",
         mcp: `${apiBase}/mcp`,
+        mcp_signin: `${apiBase}/mcp/signin`,
         openapi: `${apiBase}/openapi.json`,
         openapi_3_0: `${apiBase}/openapi-3.0.json`,
+        openapi_3_0_bedrock: `${apiBase}/openapi-3.0.json?profile=bedrock`,
+        agent_card: `${apiBase}/.well-known/agent.json`,
+        mcp_card: `${apiBase}/.well-known/mcp.json`,
         tools: `${apiBase}/v1/tools`,
         auth: "none for the free tier; Authorization: Bearer <FactLot key> for paid plans",
         plans,

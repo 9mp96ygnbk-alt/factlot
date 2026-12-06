@@ -49,7 +49,14 @@ Add FactLot to `~/.gemini/settings.json`:
 
 ## Vertex AI
 
-- **Agent Development Kit and Agent Engine.** Connect to the remote MCP endpoint, or use the
-  function declarations above.
+- **Agent Development Kit (ADK) and Agent Engine.** Connect to the remote MCP endpoint
+  (`https://api.factlot.com/mcp`), or use the Gemini function declarations above.
 - **OpenAPI-based tools.** Use `https://api.factlot.com/openapi-3.0.json?operations=all` (every
   tool); `/openapi-3.0.json` alone is the curated subset of at most 30 operations.
+
+## Google Agent2Agent (A2A) discovery
+
+FactLot publishes a standard A2A Agent Card at `https://factlot.com/.well-known/agent.json` (and
+`https://api.factlot.com/.well-known/agent.json`) plus MCP discovery metadata at
+`https://factlot.com/.well-known/mcp.json`, so Google ADK and A2A orchestrators can discover
+FactLot's capabilities, endpoints, and skills automatically.
