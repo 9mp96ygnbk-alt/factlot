@@ -1097,6 +1097,24 @@ async function route(
   if (request.method === "OPTIONS" && (isApiPath(path) || isApiHost(host)))
     return new Response(null, { status: 204, headers: corsHeaders() });
 
+  if (host === "mta-sts.factlot.com") {
+    if (
+      path === "/.well-known/mta-sts.txt" &&
+      (request.method === "GET" || request.method === "HEAD")
+    ) {
+      const policy =
+        "version: STSv1\r\nmode: enforce\r\nmx: smtp.google.com\r\nmax_age: 604800\r\n";
+      return new Response(request.method === "HEAD" ? null : policy, {
+        status: 200,
+        headers: {
+          "content-type": "text/plain; charset=utf-8",
+          "cache-control": "public, max-age=3600",
+        },
+      });
+    }
+    return new Response("Not Found", { status: 404 });
+  }
+
   if (host === "www.factlot.com")
     return Response.redirect(
       `https://factlot.com${url.pathname}${url.search}`,

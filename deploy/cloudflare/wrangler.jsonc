@@ -68,6 +68,7 @@
     { "pattern": "api.factlot.com", "custom_domain": true },
     { "pattern": "factlot.com", "custom_domain": true },
     { "pattern": "www.factlot.com", "custom_domain": true },
+    { "pattern": "mta-sts.factlot.com", "custom_domain": true },
   ],
   // USAGE_COUNTERS_ENABLED "true": the usage counters are on (src/usage.ts, README.md in this
   // folder); remove it to turn them off. The privacy notice describes them.
