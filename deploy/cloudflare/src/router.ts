@@ -2830,6 +2830,90 @@ function withHostedIndexEntries(
  * Merge the hosted tools into an MCP answer: their calls' answers, and the definitions in
  * `listed` at the end of a tools/list result (the last page, when the list is paged).
  */
+/**
+ * Compact a hosted MCP tool definition so tools/list (71+ tools) stays comfortably under the
+ * Claude Connectors Directory 250 KB total payload cap and shallow nesting limit, while keeping
+ * every top-level parameter, type, enum, required field, and annotation intact. Full nested
+ * schemas remain available via `schema_get` and `factlot://schemas/tools`, and the server
+ * validates every call against the full schema.
+ */
+function compactMcpSchema(node: unknown, depth = 0, maxDepth = 2): unknown {
+  if (!node || typeof node !== "object") return node;
+  if (Array.isArray(node))
+    return node.map((x) => compactMcpSchema(x, depth, maxDepth));
+  const rec = node as Record<string, unknown>;
+  if (
+    depth >= maxDepth &&
+    (rec.properties || rec.oneOf || rec.anyOf || rec.allOf || rec.items)
+  ) {
+    const out: Record<string, unknown> = {};
+    if (typeof rec.type === "string") out.type = rec.type;
+    else if (rec.properties) out.type = "object";
+    else if (rec.items) out.type = "array";
+    else out.type = "object";
+    if (typeof rec.description === "string") {
+      out.description =
+        rec.description.length > 90
+          ? `${rec.description.slice(0, 87).trimEnd()}…`
+          : rec.description;
+    }
+    if (out.type === "array") {
+      const itemType =
+        rec.items &&
+        typeof rec.items === "object" &&
+        typeof (rec.items as Record<string, unknown>).type === "string"
+          ? (rec.items as Record<string, unknown>).type
+          : "object";
+      out.items = { type: itemType };
+    }
+    return out;
+  }
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(rec)) {
+    if (k === "$schema" || k === "propertyNames") continue;
+    if (k === "additionalProperties" && v === false) continue;
+    if (k === "description" && typeof v === "string") {
+      out[k] = v.length > 100 ? `${v.slice(0, 97).trimEnd()}…` : v;
+      continue;
+    }
+    if (k === "properties" && v && typeof v === "object") {
+      out[k] = Object.fromEntries(
+        Object.entries(v as Record<string, unknown>).map(([pk, pv]) => [
+          pk,
+          compactMcpSchema(pv, depth + 1, maxDepth),
+        ]),
+      );
+    } else if (
+      k === "items" ||
+      k === "oneOf" ||
+      k === "anyOf" ||
+      k === "allOf" ||
+      (k === "additionalProperties" && typeof v === "object")
+    ) {
+      out[k] = compactMcpSchema(v, depth + 1, maxDepth);
+    } else {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+function compactListedTool(tool: unknown): unknown {
+  if (!tool || typeof tool !== "object") return tool;
+  const t = tool as Record<string, unknown>;
+  const desc =
+    typeof t.description === "string" && t.description.length > 220
+      ? `${t.description.slice(0, 217).trimEnd()}…`
+      : t.description;
+  return {
+    ...t,
+    ...(desc !== undefined ? { description: desc } : {}),
+    ...(t.inputSchema !== undefined
+      ? { inputSchema: compactMcpSchema(t.inputSchema) }
+      : {}),
+  };
+}
+
 async function withAccountTools(
   res: Response,
   answers: unknown[],
@@ -2861,9 +2945,10 @@ async function withAccountTools(
     };
   }[]) {
     if (!listIds.includes(m?.id)) continue;
-    if (Array.isArray(m.result?.tools) && !m.result.nextCursor)
+    if (Array.isArray(m.result?.tools) && !m.result.nextCursor) {
       m.result.tools.push(...listed);
-    else withHostedIndexEntries(m.result?.contents?.[0], listed);
+      m.result.tools = m.result.tools.map(compactListedTool);
+    } else withHostedIndexEntries(m.result?.contents?.[0], listed);
   }
   const all = [...inner, ...answers];
   return answer(batch ? all : all[0]);
