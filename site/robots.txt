@@ -19,6 +19,8 @@ User-agent: Claude-User
 User-agent: PerplexityBot
 User-agent: Perplexity-User
 User-agent: Google-Extended
+User-agent: GrokBot
+User-agent: Grok-DeepSearch
 Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /billing/
