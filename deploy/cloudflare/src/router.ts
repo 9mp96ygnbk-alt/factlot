@@ -1287,21 +1287,22 @@ async function route(
     );
   }
 
+  // Serve agent & MCP discovery cards on BOTH factlot.com and api.factlot.com with CORS & preflight.
+  if (path === "/.well-known/agent.json" || path === "/.well-known/mcp.json") {
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders() });
+    }
+    if ((request.method === "GET" || request.method === "HEAD") && env.ASSETS) {
+      const asset = await env.ASSETS.fetch(
+        new Request(new URL(path, `${site}/`), { method: request.method }),
+      );
+      if (asset.ok) return withHeaders(asset, corsHeaders());
+    }
+  }
+
   // Landing page on the apex and www hosts.
   if (!isApiHost(host) && !isApiPath(path) && env.ASSETS)
     return env.ASSETS.fetch(request);
-
-  // Serve agent & MCP discovery cards on api.factlot.com as well as factlot.com (with CORS).
-  if (
-    (path === "/.well-known/agent.json" || path === "/.well-known/mcp.json") &&
-    (request.method === "GET" || request.method === "HEAD") &&
-    env.ASSETS
-  ) {
-    const asset = await env.ASSETS.fetch(
-      new Request(new URL(path, `${site}/`), { method: request.method }),
-    );
-    if (asset.ok) return withHeaders(asset, corsHeaders());
-  }
 
   // The API host's own robots.txt, so crawler rules never depend on a dashboard default.
   if (path === "/robots.txt")
