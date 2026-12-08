@@ -40,6 +40,7 @@
     "deploy:registry": "npm run build && node --experimental-strip-types scripts/registry/deploy.ts",
     "sync:registry": "node --experimental-strip-types scripts/registry/sync_pack.ts",
     "ops:usage": "node --experimental-strip-types scripts/ops/usage.mjs",
+    "ops:funnel": "node --experimental-strip-types scripts/ops/funnel.mjs",
     "test:hosted": "node --experimental-strip-types scripts/e2e/hosted.ts",
     "test:connectors:live": "node --experimental-strip-types --conditions=factlot-source scripts/conformance/live.ts"
   },

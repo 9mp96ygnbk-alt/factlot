@@ -152,6 +152,7 @@ import {
   setUsageWaitUntil,
   type CallerKind,
 } from "./usage.ts";
+import { telemetryRoute } from "./telemetry.ts";
 import {
   isDatedGet,
   isPaidRegistryCall,
@@ -1303,6 +1304,11 @@ async function route(
         "cache-control": "public, max-age=300",
       },
     );
+  }
+
+  // First-party visitor & conversion funnel telemetry on both factlot.com and api.factlot.com.
+  if (path === "/v1/telemetry") {
+    return telemetryRoute(request, env, corsHeaders());
   }
 
   // Serve agent, MCP, and LLM discovery documents on BOTH factlot.com and api.factlot.com with CORS & preflight.

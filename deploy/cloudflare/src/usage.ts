@@ -43,7 +43,7 @@ import {
 export const USAGE_KEY_PREFIX = "usage:v1:";
 export const USAGE_TTL_SECONDS = 40 * 24 * 60 * 60;
 export const FLUSH_MS = 30_000;
-export const MAX_KEYS = 300;
+export const MAX_KEYS = 1200;
 
 export type EventName =
   | "req"
@@ -57,7 +57,13 @@ export type EventName =
   | "checkout_start"
   | "checkout_complete"
   | "report"
-  | "model_call";
+  | "model_call"
+  /** First-party web visitor telemetry (bounded slugs, no PII, no IPs). */
+  | "web_view"
+  | "web_click"
+  | "web_engage"
+  | "web_funnel"
+  | "web_utm";
 
 /** The callers kinds sketches are kept for. */
 export const CALLER_KINDS = [

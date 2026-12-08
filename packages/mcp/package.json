@@ -1,9 +1,40 @@
 {
   "name": "@factlot/mcp",
   "version": "0.5.0",
-  "description": "MCP server exposing FactLot calculators and IDs to AI agents.",
+  "description": "Houston & US commercial real estate (CRE) MCP server: Harris County HCAD parcel facts, Texas unequal appraisal math, and 26 deterministic CRE calculators for AI agents.",
   "mcpName": "io.github.9mp96ygnbk-alt/factlot",
   "license": "Apache-2.0",
+  "author": "FactLot <robert@factlot.com> (https://factlot.com)",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "commercial-real-estate",
+    "cre",
+    "houston",
+    "houston-cre",
+    "houston-commercial-real-estate",
+    "hcad",
+    "harris-county",
+    "texas-cre",
+    "texas-property-tax",
+    "unequal-appraisal",
+    "real-estate",
+    "real-estate-calculators",
+    "cap-rate",
+    "noi",
+    "dscr",
+    "irr",
+    "cam-reconciliation",
+    "net-effective-rent",
+    "asc-842",
+    "lease-analysis",
+    "ai-agents",
+    "claude",
+    "cursor",
+    "chatgpt",
+    "factlot"
+  ],
   "type": "module",
   "engines": {
     "node": ">=22.6"
@@ -13,7 +44,13 @@
     "url": "git+https://github.com/9mp96ygnbk-alt/factlot.git",
     "directory": "packages/mcp"
   },
+  "bugs": {
+    "url": "https://github.com/9mp96ygnbk-alt/factlot/issues"
+  },
   "homepage": "https://factlot.com",
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
     ".": {
       "factlot-source": "./src/index.ts",

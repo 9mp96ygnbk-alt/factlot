@@ -137,7 +137,11 @@
     "example_case": "percent vs fixed escalation with move costs",
     "vector_file": "renew_vs_relocate.json",
     "workbook": null,
-    "related": ["net-effective-rent", "lease-proposal-comparison", "lease-vs-own"]
+    "related": [
+      "net-effective-rent",
+      "lease-proposal-comparison",
+      "lease-vs-own"
+    ]
   },
   {
     "slug": "1031-exchange",

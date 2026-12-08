@@ -361,7 +361,7 @@ ${list.map(([id, label]) => `<li><a href="#${id}">${esc(label)}</a></li>`).join(
 ${headLinks()}
 <link rel="stylesheet" href="/styles.css" />
 ${ld}
-${scripts.map((src) => `<script src="${src}" defer></script>`).join("\n")}
+${[...new Set(["/try/telemetry.js", ...scripts])].map((src) => `<script src="${src}" defer></script>`).join("\n")}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -830,7 +830,7 @@ ${rows
 const geoRel = "site/_content/coverage-geometry.json";
 const geo = readJson(geoRel);
 
-let houstonSummaryJson = "";
+let houstonSummaryJson;
 // --- /houston/ & /texas/ hubs -----------------------------------------------------------------------
 
 {
@@ -949,7 +949,8 @@ let houstonSummaryJson = "";
       generated_at: TODAY,
       harris_county_hcad: {
         hosted_parcels: harrisCounty?.hosted_parcels ?? 87717,
-        neighborhood_code_parcels: harrisCounty?.neighborhood_code_parcels ?? 87713,
+        neighborhood_code_parcels:
+          harrisCounty?.neighborhood_code_parcels ?? 87713,
         roll_years: (harrisCounty?.rolls ?? []).map((r) => r.tax_year),
         data_as_of: harrisCounty?.data_as_of ?? "2026-11-01",
         page: `${SITE}/texas/harris/`,

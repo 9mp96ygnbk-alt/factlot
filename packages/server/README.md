@@ -1,17 +1,19 @@
 # @factlot/server
 
-The remote FactLot connector. It is one stateless HTTP service with three interfaces:
+**The remote [FactLot](https://factlot.com) Commercial Real Estate (CRE) connector for Houston (HCAD) and US markets.** One stateless HTTP service with three interfaces:
 
 - **`POST /mcp`** is Streamable HTTP MCP. Use it from Claude custom connectors, ChatGPT apps,
-  Copilot Studio, Gemini CLI, Le Chat, Cursor, and VS Code.
+  Copilot Studio, Gemini CLI, Le Chat, Cursor, and VS Code. (Hosted endpoint: `https://api.factlot.com/mcp`.)
 - **`POST /v1/...`** is REST, with one endpoint per tool.
 - **`GET /openapi.json`** serves OpenAPI 3.1, and **`/openapi-3.0.json`** serves OpenAPI 3.0. Use
   these with Custom GPT Actions, Bedrock Agents, and Microsoft plugins.
 
+- **Website:** [https://factlot.com](https://factlot.com) · **Greater Houston CRE & HCAD:** [https://factlot.com/houston/](https://factlot.com/houston/) · **Connect Guide:** [https://factlot.com/connect/](https://factlot.com/connect/) · **FactLease:** [https://factlease.com](https://factlease.com)
+
 ```bash
-docker run --rm -p 8787:8787 ghcr.io/9mp96ygnbk-alt/factlot:0.1.1   # prebuilt image
+npx -y @factlot/server               # run directly from npm
+docker run --rm -p 8787:8787 ghcr.io/9mp96ygnbk-alt/factlot:0.5.0   # prebuilt image
 node packages/server/dist/bin.js     # from a source build (npm install && npm run build)
-npx -y @factlot/server               # after first publish to npm
 # PORT=8787; OPEN (no auth) and no request log until configured
 ```
 
@@ -20,7 +22,7 @@ npx -y @factlot/server               # after first publish to npm
 > `"auth": "none"`, and the server prints a warning on stderr at startup. That is the right default
 > for a laptop or a private network; configure a key before exposing the port.
 
-See [connectors/](../../connectors/README.md) for per-platform setup.
+See [connectors/](https://github.com/9mp96ygnbk-alt/factlot/blob/main/connectors/README.md) and [factlot.com/connect](https://factlot.com/connect/) for per-platform setup.
 
 ## Configuration
 

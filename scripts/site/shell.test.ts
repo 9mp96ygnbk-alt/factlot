@@ -580,7 +580,7 @@ describe("the brand images", () => {
 // page changes its hash: update it in the same commit as the change, on purpose.
 const LEGAL_TEXT = {
   "privacy.html":
-    "50805affaf8470bb9f9830ac02dd97991c56d203bddaa2c4effb652bc4831e33",
+    "a998958acd3583d7380dfed93340b32cd645e451080740c8931339e201c059df",
   "terms.html":
     "827a2e13661cbb76f52050b80f098fadf1c87327fa4f218d345f354235aa8f92",
 };
@@ -588,7 +588,7 @@ const LEGAL_TEXT = {
 // words. Only the chrome outside <main> was meant to change when the pages took the shell.
 const LEGAL_MAIN = {
   "privacy.html":
-    "8d062f00bd646a278f4e1cd876937b2ed8b58d98494052478eaade7e75a6c64d",
+    "03062d62fee64a619a78d025cccae61525fdef2851af4d5e70aef08325ee5ad6",
   "terms.html":
     "91e6c61d2632a142bfe5420f1191d2738251aeed55371fbdfce65e5c0ace24fe",
 };

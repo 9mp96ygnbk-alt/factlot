@@ -1,8 +1,34 @@
 {
   "name": "@factlot/calc",
   "version": "0.5.0",
-  "description": "Deterministic, traceable commercial real estate calculators for AI agents.",
+  "description": "26 deterministic, traceable commercial real estate (CRE) calculators for Houston & US markets: NOI, cap rate, DSCR, IRR, NER, CAM, ASC 842, loan sizing, and Texas property tax unequal appraisal.",
   "license": "Apache-2.0",
+  "author": "FactLot <robert@factlot.com> (https://factlot.com)",
+  "keywords": [
+    "commercial-real-estate",
+    "cre",
+    "houston-cre",
+    "houston",
+    "hcad",
+    "texas-property-tax",
+    "unequal-appraisal",
+    "real-estate-calculators",
+    "noi",
+    "cap-rate",
+    "dscr",
+    "ltv",
+    "irr",
+    "npv",
+    "walt",
+    "net-effective-rent",
+    "cam-reconciliation",
+    "asc-842",
+    "defeasance",
+    "loan-sizing",
+    "usali",
+    "ai-agents",
+    "factlot"
+  ],
   "type": "module",
   "engines": {
     "node": ">=22.6"
@@ -12,7 +38,13 @@
     "url": "git+https://github.com/9mp96ygnbk-alt/factlot.git",
     "directory": "packages/calc"
   },
-  "homepage": "https://factlot.com",
+  "bugs": {
+    "url": "https://github.com/9mp96ygnbk-alt/factlot/issues"
+  },
+  "homepage": "https://factlot.com/calculators/",
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
     ".": {
       "factlot-source": "./src/index.ts",

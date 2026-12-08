@@ -1,8 +1,27 @@
 {
   "name": "@factlot/server",
   "version": "0.5.0",
-  "description": "Remote FactLot connector: Streamable HTTP MCP endpoint, REST API, and OpenAPI for Claude, ChatGPT, Copilot, Gemini, and Bedrock.",
+  "description": "Remote FactLot commercial real estate (CRE) connector: Streamable HTTP MCP endpoint, REST API, and OpenAPI for Houston HCAD facts and 26 CRE calculators.",
   "license": "Apache-2.0",
+  "author": "FactLot <robert@factlot.com> (https://factlot.com)",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "streamable-http",
+    "commercial-real-estate",
+    "cre",
+    "houston-cre",
+    "hcad",
+    "texas-cre",
+    "openapi",
+    "rest-api",
+    "claude",
+    "chatgpt",
+    "copilot-studio",
+    "gemini",
+    "bedrock",
+    "factlot"
+  ],
   "type": "module",
   "engines": {
     "node": ">=22.6"
@@ -12,7 +31,13 @@
     "url": "git+https://github.com/9mp96ygnbk-alt/factlot.git",
     "directory": "packages/server"
   },
-  "homepage": "https://factlot.com",
+  "bugs": {
+    "url": "https://github.com/9mp96ygnbk-alt/factlot/issues"
+  },
+  "homepage": "https://factlot.com/connect/",
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
     ".": {
       "factlot-source": "./src/index.ts",
