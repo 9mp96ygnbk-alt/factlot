@@ -2,9 +2,11 @@
   "schema_version": "2025-12-11",
   "name": "FactLot CRE MCP Server",
   "identifier": "@factlot/mcp",
-  "description": "Official FactLot Commercial Real Estate MCP Server: deterministic CRE calculators with audit trails, canonical fl:* parcel IDs, cited county appraisal rolls (1,099,275+ commercial parcels), Texas tax protest math, RFC 6962 Merkle custody proofs, and zero-LLM PDF/XLSX reports.",
+  "description": "Official FactLot Houston & US Commercial Real Estate (CRE) MCP Server: 26 deterministic CRE calculators with audit trails, canonical fl:* parcel IDs, cited Harris County (HCAD) & 87-county U.S. appraisal rolls (1,099,275+ commercial parcels), Texas tax protest math, RFC 6962 Merkle custody proofs, and zero-LLM PDF/XLSX reports.",
   "homepage": "https://factlot.com",
+  "houston_cre_hub": "https://factlot.com/houston/",
   "documentation": "https://factlot.com/llms.txt",
+  "documentation_full": "https://factlot.com/llms-full.txt",
   "connect_guide": "https://factlot.com/connect/",
   "transports": [
     {

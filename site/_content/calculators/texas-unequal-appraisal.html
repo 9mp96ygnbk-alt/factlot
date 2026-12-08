@@ -1,0 +1,52 @@
+<h2>What it computes</h2>
+<p>
+  Under Texas Tax Code &sect;41.43(b)(3) and &sect;42.26(a)(3), a commercial
+  property is appraised unequally if its appraised value exceeds the median
+  appraised value of a reasonable number of comparable properties appropriately
+  adjusted. This calculator normalizes comparable values (by improvement area
+  when specified), applies documented percentage or dollar adjustments, and
+  returns the median adjusted comparable value, the gap against the subject
+  parcel, and every arithmetic step.
+</p>
+
+<h2>Houston &amp; Harris County (HCAD) workflow</h2>
+<p>
+  Pair this calculator with five-year (2022–2026) cited Harris County appraisal
+  rolls on <a href="/houston/">FactLot Houston CRE</a> and
+  <a href="/texas/harris/">Harris County (HCAD) commercial data</a>, and check
+  the statutory May 15 filing window on the
+  <a href="/texas/property-tax-protest-deadline/"
+    >Texas property tax protest deadline calculator</a
+  >. FactLot is software, not a property tax consultant or appraiser, and does
+  not select comparables or provide valuation advice.
+</p>
+
+<h2>Inputs that matter</h2>
+<ul>
+  <li>
+    <code>subject</code>: appraised value (and optional improvement square
+    footage) of the subject parcel.
+  </li>
+  <li>
+    <code>comparables</code>: the comparable parcels with their appraised values
+    and explicit percentage or dollar adjustments.
+  </li>
+  <li>
+    <code>adjustment_combine</code>: whether percentage adjustments are summed
+    (<code>sum</code>) or compounded (<code>compound</code>), recorded
+    explicitly in the audit trail.
+  </li>
+</ul>
+
+<h2>Limits</h2>
+<ul>
+  <li>
+    The calculator performs deterministic arithmetic on the comparables and
+    adjustments you supply; it warns when fewer than five comparables are
+    provided.
+  </li>
+  <li>
+    Choosing legally appropriate comparables and adjustment magnitudes requires
+    qualified human judgment.
+  </li>
+</ul>

@@ -93,6 +93,72 @@
     "example_case": "annual: compounding 8% pref, full catch-up to 20%, 80/20 to a 12% LP IRR, 70/30 to 15%, 60/40 after",
     "vector_file": "equity_waterfall.json",
     "workbook": null,
-    "related": ["direct-capitalization", "debt-sizing"]
+    "related": ["direct-capitalization", "debt-sizing", "dcf-pro-forma"]
+  },
+  {
+    "slug": "texas-unequal-appraisal",
+    "tool": "calc_tx_unequal_appraisal",
+    "title": "Texas unequal appraisal calculator (§41.43 & §42.26)",
+    "h1": "Texas unequal appraisal calculator (HCAD & §42.26(a)(3))",
+    "description": "Texas Tax Code §41.43(b)(3) and §42.26(a)(3) unequal-appraisal calculator: median adjusted comparable value, per-SF normalization, and full audit trail for Houston (HCAD) and Texas commercial property tax protests.",
+    "example_case": "odd count, whole values, percentages summed: A 900,000 × (1 + 0.20 − 0.10) = 990,000 is the 3rd of 5 (900,000; 902,500; 990,000; 1,050,000; 1,058,400), subject 1,000,000 is 10,000 above it",
+    "vector_file": "tx_unequal_appraisal.json",
+    "workbook": null,
+    "related": ["direct-capitalization", "dcf-pro-forma", "cam-reconciliation"]
+  },
+  {
+    "slug": "dcf-pro-forma",
+    "tool": "calc_dcf_pro_forma",
+    "title": "Commercial DCF pro forma calculator (IRR & NPV)",
+    "h1": "Commercial real estate DCF pro forma calculator",
+    "description": "Commercial real estate DCF pro forma calculator: multi-tenant rollover, NNN and base-year recoveries, reversion value, unlevered NPV and IRR with every year shown.",
+    "example_case": "single NNN lease, no rollover, flat: NOI 200,000 a year, sale 2,500,000 at an 8% cap, so the value at an 8% discount rate is 2,500,000 (hand check)",
+    "vector_file": "dcf_pro_forma.json",
+    "workbook": null,
+    "related": ["direct-capitalization", "equity-waterfall", "debt-sizing"]
+  },
+  {
+    "slug": "lease-vs-own",
+    "tool": "calc_lease_vs_own",
+    "title": "Commercial lease vs own calculator (NPV)",
+    "h1": "Commercial lease vs own calculator",
+    "description": "Commercial lease vs own calculator: compare after-tax and pre-tax NPV of leasing versus buying and financing an owner-user commercial building.",
+    "example_case": "pre tax amortizing loan exit cap",
+    "vector_file": "lease_vs_own.json",
+    "workbook": null,
+    "related": ["net-effective-rent", "renew-vs-relocate", "debt-sizing"]
+  },
+  {
+    "slug": "renew-vs-relocate",
+    "tool": "calc_renew_vs_relocate",
+    "title": "Commercial lease renew vs relocate calculator",
+    "h1": "Renew vs relocate commercial lease calculator",
+    "description": "Commercial lease renew vs relocate calculator: NPV comparison of renewing in place versus moving, including TI allowances, free rent, escalations and relocation costs.",
+    "example_case": "percent vs fixed escalation with move costs",
+    "vector_file": "renew_vs_relocate.json",
+    "workbook": null,
+    "related": ["net-effective-rent", "lease-proposal-comparison", "lease-vs-own"]
+  },
+  {
+    "slug": "1031-exchange",
+    "tool": "calc_exchange_1031",
+    "title": "1031 exchange calculator: deadlines, 200% rule & boot",
+    "h1": "IRC §1031 exchange calculator (45/180-day deadlines & boot)",
+    "description": "Commercial 1031 exchange calculator: exact 45-day identification and 180-day closing deadlines, three-property and 200% rule checks, and cash or mortgage boot.",
+    "example_case": "three NNN candidates: trade up with more debt, no boot; 180 days with no due date given",
+    "vector_file": "exchange_1031.json",
+    "workbook": null,
+    "related": ["direct-capitalization", "debt-sizing", "equity-waterfall"]
+  },
+  {
+    "slug": "lease-proposal-comparison",
+    "tool": "calc_compare_proposals",
+    "title": "Commercial lease proposal comparison (LOI / RFP)",
+    "h1": "Commercial lease proposal comparison calculator",
+    "description": "Compare competing commercial lease proposals side by side on discounted NER and total occupancy cost from the tenant or landlord perspective, including rentable vs usable load factors.",
+    "example_case": "tenant perspective with NNN expenses",
+    "vector_file": "compare_proposals.json",
+    "workbook": null,
+    "related": ["net-effective-rent", "renew-vs-relocate", "cam-reconciliation"]
   }
 ]

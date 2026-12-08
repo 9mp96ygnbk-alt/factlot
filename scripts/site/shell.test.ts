@@ -162,7 +162,7 @@ describe("the page shell", () => {
       assert.doesNotMatch(html, /<style\b|\sstyle=/);
       assert.doesNotMatch(
         html,
-        /(?:src|href)="https?:\/\/(?!factlot\.com|github\.com\/9mp96ygnbk-alt\/factlot)/,
+        /(?:src|href)="https?:\/\/(?!factlot\.com|factlease\.com|github\.com\/9mp96ygnbk-alt\/factlot)/,
       );
     }
   });

@@ -21,6 +21,7 @@ export const sourceTitle = (title) =>
 
 /** The site navigation, in order. The last entry is drawn as the button. */
 export const NAV = [
+  ["/houston/", "Houston CRE"],
   ["/calculators/", "Calculators"],
   ["/mcp-server/", "MCP server"],
   ["/coverage/", "Coverage"],
@@ -68,6 +69,7 @@ export function headLinks(base = "") {
 <link rel="icon" href="${at(base, "/favicon.ico")}" sizes="32x32" />
 <link rel="manifest" href="${at(base, "/site.webmanifest")}" />
 <link rel="alternate" type="text/markdown" href="${at(base, "/llms.txt")}" title="FactLot LLMs.txt Agent Guide" />
+<link rel="alternate" type="text/markdown" href="${at(base, "/llms-full.txt")}" title="FactLot Complete Houston CRE &amp; AI Reference" />
 <link rel="describedby" type="application/json" href="${at(base, "/.well-known/agent.json")}" title="FactLot A2A Agent Card" />
 <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0d1114" media="(prefers-color-scheme: dark)" />`;

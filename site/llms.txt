@@ -18,6 +18,10 @@ Fields differ by county (Maryland, 21 counties in Utah, Los Angeles County, San 
 
 Texas roll years on the hosted API: Eleven of the eighteen counties hold more than one roll year (Harris 2022 to 2026, Dallas 2022 to 2026, Travis 2022 to 2026, Bell 2024 to 2026, Nueces 2021 to 2026, Galveston 2023 to 2026, Jefferson 2025 to 2026, Brazos 2016 to 2026, Johnson 2024 to 2026, Guadalupe 2025 to 2026, Kaufman 2024 to 2026), six hold one, and Midland has no values because the publisher's file has none.
 
+## Houston & Texas CRE
+
+Greater Houston commercial real estate hub: https://factlot.com/houston/ (87,717 Harris County / HCAD commercial parcels 2022–2026 + 10,088 Galveston County parcels, 8 submarket hubs including Downtown, Energy Corridor, Galleria/Uptown, Port/Ship Channel, Texas Medical Center, Katy/West Houston, Westchase, and North Houston Logistics; machine summary JSON at https://factlot.com/houston/summary.json). Pair HCAD appraisal history with live dated Greater Houston commercial asking rents on companion ledger Fact Lease (https://factlease.com/houston). Texas unequal-appraisal calculator (§41.43/§42.26): https://factlot.com/calculators/texas-unequal-appraisal/. Complete extended reference for RAG & AI search: https://factlot.com/llms-full.txt.
+
 Downloads: registry sample on real data, https://github.com/9mp96ygnbk-alt/factlot/releases/download/registry-sample-dc-2026-11-07/factlot-registry-sample-dc-2026-11-07.db.gz (23.5 MB, CC BY 4.0; 18,077 District of Columbia commercial parcels, 5,513 owning entities, 7,931 cited ownership links, 396 buildings, zoning and sales); set `FACTLOT_REGISTRY_DB` to the gunzipped file to run the `registry_*` tools locally. Lease comps: https://github.com/9mp96ygnbk-alt/factlot/releases/download/lease-comps-gsa-2026-11-04/factlot-lease-comps-gsa-2026-11-04.db.gz (5.3 MB, public domain; 6,994 federal GSA lease comps).
 
 ## Free and paid

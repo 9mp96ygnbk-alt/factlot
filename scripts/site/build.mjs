@@ -351,7 +351,13 @@ ${list.map(([id, label]) => `<li><a href="#${id}">${esc(label)}</a></li>`).join(
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(description)}" />
 <meta property="og:image" content="${SITE}/social-preview.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="${esc(title)}" />
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="${esc(title)}" />
+<meta name="twitter:description" content="${esc(description)}" />
+<meta name="twitter:image" content="${SITE}/social-preview.png" />
 ${headLinks()}
 <link rel="stylesheet" href="/styles.css" />
 ${ld}
@@ -654,6 +660,19 @@ for (const m of manifest) {
         ["/calculators/", "Calculators"],
         [`/calculators/${m.slug}/`, m.title],
       ],
+      jsonld: [
+        {
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          name: `${m.h1} — FactLot`,
+          description: m.description,
+          url: `${SITE}/calculators/${m.slug}/`,
+          applicationCategory: "FinanceApplication",
+          operatingSystem: "Web, MCP, REST API, Python",
+          isAccessibleForFree: true,
+          provider: { "@id": `${SITE}/#organization` },
+        },
+      ],
       figure: spec([
         ["Tool", `<code>${esc(m.tool)}</code>`],
         ["Formula", `<code>${esc(formulaId)}</code>`],
@@ -811,6 +830,7 @@ ${rows
 const geoRel = "site/_content/coverage-geometry.json";
 const geo = readJson(geoRel);
 
+let houstonSummaryJson = "";
 // --- /houston/ & /texas/ hubs -----------------------------------------------------------------------
 
 {
@@ -832,15 +852,33 @@ const geo = readJson(geoRel);
     {
       urlPath: "/houston/",
       title:
-        "Houston Commercial Real Estate (CRE) Data, Brokers & Owners | FactLot",
-      description: `Greater Houston commercial real estate (CRE) intelligence on FactLot: ${harrisCount} Harris County (HCAD) commercial parcels, ${galvestonCount} Galveston parcels, 5-year tax rolls, submarket coverage, deterministic CRE calculators, and AI-native brokerage & owner tools.`,
-      h1: "Houston Commercial Real Estate (CRE): cited HCAD data, calculators & AI platform",
+        "Houston Commercial Real Estate (CRE) Data, HCAD Rolls & Calculators | FactLot",
+      description: `Greater Houston commercial real estate (CRE) intelligence on FactLot: ${harrisCount} Harris County (HCAD) commercial parcels, ${galvestonCount} Galveston parcels, 5-year tax rolls (2022–2026), 8 Houston submarket hubs, 26 CRE calculators, and live Fact Lease asking rents.`,
+      h1: "Houston Commercial Real Estate (CRE): cited HCAD data, submarkets & calculators",
       crumbs: [
         ["/texas/", "Texas"],
         ["/houston/", "Houston CRE"],
       ],
       figure: texasMap(geo, hubCounties, "harris"),
       jsonld: [
+        {
+          "@context": "https://schema.org",
+          "@type": "Dataset",
+          name: "FactLot Greater Houston Commercial Real Estate (HCAD & Galveston) Registry",
+          description: `Cited commercial real estate parcel registry for Greater Houston covering ${harrisCount} Harris County (HCAD) commercial parcels across 2022–2026 rolls and ${galvestonCount} Galveston County commercial parcels across 2023–2026 rolls, with canonical fl:parcel:* IDs and source-level provenance.`,
+          url: `${SITE}/houston/`,
+          isAccessibleForFree: true,
+          license: "https://www.apache.org/licenses/LICENSE-2.0",
+          creator: { "@id": `${SITE}/#organization` },
+          spatialCoverage: { "@type": "Place", name: "Greater Houston, Texas" },
+          distribution: [
+            {
+              "@type": "DataDownload",
+              encodingFormat: "application/json",
+              contentUrl: `${SITE}/houston/summary.json`,
+            },
+          ],
+        },
         {
           "@context": "https://schema.org",
           "@type": "FAQPage",
@@ -850,7 +888,7 @@ const geo = readJson(geoRel);
               name: "What Houston commercial real estate data does FactLot host?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: `FactLot hosts ${harrisCount} Harris County (HCAD) commercial parcels and ${galvestonCount} Galveston County commercial parcels with 2022–2026 annual roll values, building and land area, entity ownership resolution, and exact public-record citations.`,
+                text: `FactLot hosts ${harrisCount} Harris County (HCAD) commercial parcels and ${galvestonCount} Galveston County commercial parcels with 2022–2026 annual roll values, improvement and land area, year built, legal entity ownership links and exact source citations — part of ${hubTotal.toLocaleString("en-US")} hosted Texas commercial parcels across 18 counties.`,
               },
             },
             {
@@ -858,7 +896,31 @@ const geo = readJson(geoRel);
               name: "When is the Houston (Harris County) commercial property tax protest deadline?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Under Texas Tax Code §41.44(a)(1), the general protest deadline is May 15 or the 30th day after the appraisal district delivers the notice of appraised value, whichever is later, rolled past weekends and legal holidays under §1.06.",
+                text: "Under Texas Tax Code §41.44(a)(1), the general protest deadline is May 15 or the 30th day after the appraisal district delivers the notice of appraised value, whichever is later (rolled forward for weekends and legal holidays under §1.06).",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "How do Houston CRE teams connect FactLot to AI assistants?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Add the hosted MCP endpoint https://api.factlot.com/mcp in Claude, ChatGPT, Gemini or Cursor — no API key required for free lookups and all 26 calculators.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Where can I see live Greater Houston commercial asking rents?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "FactLot's companion asking-rent ledger, Fact Lease (https://factlease.com/houston), tracks dated public-web asking rents across 3,523 Greater Houston commercial suites by ZIP code and asset class (office, industrial, retail and flex).",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "How does FactLot calculate Texas §42.26(a)(3) unequal appraisal?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "The Texas unequal-appraisal calculator takes your subject parcel and selected comparable properties, normalizes per square foot when specified, applies documented percentage or dollar adjustments, and computes the statutory median adjusted value with a full step-by-step audit trail.",
               },
             },
           ],
@@ -877,6 +939,129 @@ const geo = readJson(geoRel);
     ],
   );
 
+  // Machine-readable Greater Houston CRE summary JSON for AI agents & Dataset distribution.
+  const houstonSubmarketsRel = "site/_data/houston-submarkets.json";
+  const houstonSubmarkets = readJson(houstonSubmarketsRel);
+  houstonSummaryJson = `${JSON.stringify(
+    {
+      name: "FactLot Greater Houston Commercial Real Estate Summary",
+      url: `${SITE}/houston/`,
+      generated_at: TODAY,
+      harris_county_hcad: {
+        hosted_parcels: harrisCounty?.hosted_parcels ?? 87717,
+        neighborhood_code_parcels: harrisCounty?.neighborhood_code_parcels ?? 87713,
+        roll_years: (harrisCounty?.rolls ?? []).map((r) => r.tax_year),
+        data_as_of: harrisCounty?.data_as_of ?? "2026-11-01",
+        page: `${SITE}/texas/harris/`,
+      },
+      galveston_county: {
+        hosted_parcels: galvestonCounty?.hosted_parcels ?? 10088,
+        roll_years: (galvestonCounty?.rolls ?? []).map((r) => r.tax_year),
+        data_as_of: galvestonCounty?.data_as_of ?? "2026-11-01",
+        page: `${SITE}/texas/galveston/`,
+      },
+      texas_total_hosted_parcels: hubTotal,
+      companion_asking_rent_ledger: {
+        name: "Fact Lease",
+        url: "https://factlease.com/houston",
+        mcp: "https://factlease.com/mcp",
+      },
+      mcp_endpoint: "https://api.factlot.com/mcp",
+      submarkets: houstonSubmarkets.map((s) => ({
+        slug: s.slug,
+        name: s.name,
+        url: `${SITE}/houston/${s.slug}/`,
+        zip_codes: s.zipCodes,
+        corridors: s.corridors,
+      })),
+    },
+    null,
+    2,
+  )}\n`;
+
+  // 8 Greater Houston CRE submarket cluster pages (/houston/<slug>/).
+  for (const s of houstonSubmarkets) {
+    const zipLinks = s.zipCodes
+      .map(
+        (z) =>
+          `<a href="https://factlease.com/search?q=${z}" rel="noopener">${z}</a>`,
+      )
+      .join(" &middot; ");
+    const calcLinks = s.relatedCalculators
+      .map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`)
+      .join("\n");
+    const siblingLinks = houstonSubmarkets
+      .filter((o) => o.slug !== s.slug)
+      .map(
+        (o) =>
+          `<li><a href="/houston/${o.slug}/">${esc(o.shortName)} CRE</a></li>`,
+      )
+      .join("\n");
+    addPage(
+      {
+        urlPath: `/houston/${s.slug}/`,
+        title: s.title,
+        description: s.description,
+        h1: `${s.name}: Houston CRE data, HCAD rolls & underwriting`,
+        crumbs: [
+          ["/texas/", "Texas"],
+          ["/houston/", "Houston CRE"],
+          [`/houston/${s.slug}/`, s.shortName],
+        ],
+        figure: texasMap(geo, hubCounties, "harris"),
+        jsonld: [
+          {
+            "@context": "https://schema.org",
+            "@type": "Dataset",
+            name: `${s.name} Commercial Real Estate Parcel & Appraisal Reference`,
+            description: s.description,
+            url: `${SITE}/houston/${s.slug}/`,
+            isAccessibleForFree: true,
+            license: "https://www.apache.org/licenses/LICENSE-2.0",
+            creator: { "@id": `${SITE}/#organization` },
+            spatialCoverage: {
+              "@type": "Place",
+              name: `${s.name}, Houston, Texas`,
+            },
+          },
+        ],
+        body: `<p class="lede">${esc(s.description)}</p>
+<p class="actions">
+  <a class="button primary" href="/texas/harris/">Harris County (HCAD) roll</a>
+  <a class="button" href="https://factlease.com/houston" rel="noopener">Live Houston asking rents</a>
+  <a class="button" href="/connect/">Connect via MCP</a>
+</p>
+<h2 id="profile">Submarket profile &amp; corridors</h2>
+<table>
+  <tbody>
+    <tr><th scope="row">Submarket</th><td>${esc(s.name)}</td></tr>
+    <tr><th scope="row">Key corridors</th><td>${esc(s.corridors)}</td></tr>
+    <tr><th scope="row">Core ZIP codes (live asking rents)</th><td>${zipLinks}</td></tr>
+    <tr><th scope="row">Primary asset classes</th><td>${esc(s.assetClasses)}</td></tr>
+    <tr><th scope="row">Appraisal district coverage</th><td>${harrisCount} Harris County (HCAD) commercial parcels (2022–2026) &amp; ${galvestonCount} Galveston parcels</td></tr>
+  </tbody>
+</table>
+<h2 id="hcad">Cited HCAD public-record coverage</h2>
+<p>${esc(s.hcadContext)}</p>
+<h2 id="workflows">Broker &amp; owner underwriting workflows</h2>
+<ul>
+  <li><strong>For brokers &amp; tenant reps:</strong> ${esc(s.brokerWorkflow)}</li>
+  <li><strong>For commercial owners &amp; asset managers:</strong> ${esc(s.ownerWorkflow)}</li>
+</ul>
+<h2 id="calculators">Recommended calculators for ${esc(s.shortName)}</h2>
+<ul>
+${calcLinks}
+</ul>
+<h2 id="other-submarkets">Other Greater Houston CRE submarkets</h2>
+<ul>
+${siblingLinks}
+<li><a href="/houston/">Back to Greater Houston CRE hub</a></li>
+</ul>`,
+      },
+      [houstonSubmarketsRel, "site/_data/texas-counties.json"],
+    );
+  }
+
   addPage(
     {
       urlPath: "/texas/",
@@ -890,17 +1075,14 @@ const geo = readJson(geoRel);
       jsonld: [
         {
           "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: [
-            {
-              "@type": "Question",
-              name: "Which Texas commercial real estate counties does FactLot cover?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: `FactLot hosts ${hubTotal.toLocaleString("en-US")} commercial parcels across ${countWord(hubCounties.length)} Texas counties including Harris (Houston), Dallas, Travis (Austin), Collin, Denton, Williamson, Galveston, Cameron, Bell, Nueces, and more.`,
-              },
-            },
-          ],
+          "@type": "Dataset",
+          name: "FactLot 18-County Texas Commercial Real Estate Appraisal Registry",
+          description: `Public-record commercial appraisal registry covering ${hubTotal.toLocaleString("en-US")} commercial parcels across ${countWord(hubCounties.length)} Texas counties including Harris (Houston), Dallas, Travis (Austin), Collin, Denton, Williamson, and Galveston.`,
+          url: `${SITE}/texas/`,
+          isAccessibleForFree: true,
+          license: "https://www.apache.org/licenses/LICENSE-2.0",
+          creator: { "@id": `${SITE}/#organization` },
+          spatialCoverage: { "@type": "Place", name: "Texas, United States" },
         },
       ],
       body: fill(read("site/_content/texas.html"), {
@@ -958,7 +1140,10 @@ const fieldsOf = (fips) => {
         urlPath: `/texas/${c.slug}/`,
         title: countyTitle(c),
         description: countyDescription(c),
-        h1: `${c.name} County, Texas`,
+        h1:
+          c.slug === "harris"
+            ? "Harris County (Houston / HCAD) commercial appraisal roll"
+            : `${c.name} County, Texas`,
         crumbs: [
           ["/texas/", "Texas"],
           [`/texas/${c.slug}/`, `${c.name} County`],
@@ -1617,6 +1802,7 @@ fs.writeFileSync(
   path.join(out, "connect.json"),
   connectJson(connectRaw, VERSION, restReferenceJson(restEntries)),
 );
+fs.writeFileSync(path.join(out, "houston", "summary.json"), houstonSummaryJson);
 
 // The catalog agents read: /coverage.json, from hosted.json, the source configs and the tool catalog.
 fs.writeFileSync(
@@ -1648,7 +1834,6 @@ const staticPages = [
   ["/", ["site/index.html", "site/_data/plans.json"]],
   ["/privacy", ["site/privacy.html"]],
   ["/terms", ["site/terms.html"]],
-  ["/llms.txt", ["site/llms.txt"]],
 ];
 const entries = [
   ...staticPages,

@@ -22,8 +22,12 @@
     "rest_api": "https://api.factlot.com/v1",
     "openapi": "https://api.factlot.com/openapi.json",
     "llms_txt": "https://factlot.com/llms.txt",
+    "llms_full_txt": "https://factlot.com/llms-full.txt",
+    "houston_cre_hub": "https://factlot.com/houston/",
+    "houston_summary_json": "https://factlot.com/houston/summary.json",
     "connect_json": "https://factlot.com/connect.json",
     "coverage_json": "https://factlot.com/coverage.json",
+    "companion_asking_rents": "https://factlease.com/houston",
     "platform_os_live": "https://project-39e3b00e-feed-47f5-8b5.web.app"
   },
   "repositories": {

@@ -1,0 +1,154 @@
+[
+  {
+    "slug": "downtown",
+    "name": "Downtown Houston CBD",
+    "shortName": "Downtown Houston",
+    "title": "Downtown Houston CBD Commercial Real Estate (CRE) Data & HCAD Rolls | FactLot",
+    "description": "Downtown Houston CBD commercial real estate data on FactLot: cited Harris County (HCAD) 2022–2026 appraisal rolls, Class-A office tower provenance, tax protest arithmetic, and live Fact Lease asking rents.",
+    "corridors": "Louisiana St, Travis St, Main St, Bagby St, Smith St, I-45 & US-59",
+    "zipCodes": ["77002", "77010"],
+    "assetClasses": "Class-A & trophy office towers, adaptive-reuse hospitality, urban mixed-use retail, structured parking",
+    "hcadContext": "Commercial parcels in Downtown Houston sit within Harris Central Appraisal District (HCAD) with 5-year (2022–2026) certified market and appraised value rolls, improvement SF, year built, and entity ownership links (including landmark towers such as 1000 Louisiana St and 600 Travis St).",
+    "brokerWorkflow": "Underwrite Downtown Houston trophy and value-add office leases using deterministic net effective rent (NER) modeling with generous tenant improvement (TI) allowances, base-year expense stops, and side-by-side proposal comparisons.",
+    "ownerWorkflow": "Benchmark 2022–2026 HCAD appraised values per square foot against same-neighborhood CBD Class-A peers under Texas Tax Code §41.43(b)(3) and §42.26(a)(3) ahead of the statutory May 15 (§41.44) protest deadline.",
+    "relatedCalculators": [
+      ["/calculators/net-effective-rent/", "Net effective rent (NER) calculator"],
+      ["/calculators/texas-unequal-appraisal/", "Texas unequal-appraisal calculator (§42.26)"],
+      ["/calculators/lease-proposal-comparison/", "Lease proposal comparison calculator"],
+      ["/calculators/debt-sizing/", "Commercial debt sizing (DSCR / LTV)"]
+    ]
+  },
+  {
+    "slug": "energy-corridor",
+    "name": "Houston Energy Corridor",
+    "shortName": "Energy Corridor",
+    "title": "Houston Energy Corridor Commercial Real Estate (CRE) Data & Office Comps | FactLot",
+    "description": "Houston Energy Corridor commercial real estate data on FactLot: cited HCAD 2022–2026 appraisal rolls along I-10 West, corporate campus underwriting, renew-vs-relocate math, and Fact Lease asking rents.",
+    "corridors": "I-10 West (Katy Fwy), Eldridge Pkwy, Dairy Ashford Rd, Kirkwood Rd, Park Row",
+    "zipCodes": ["77077", "77079", "77084", "77094"],
+    "assetClasses": "Corporate headquarters campuses, Class-A multi-tenant office, energy engineering centers, highway retail pads",
+    "hcadContext": "Energy Corridor commercial campuses are assessed by Harris Central Appraisal District (HCAD). FactLot exposes 2022–2026 multi-year appraisal rolls, improvement square footage, land acreage, and legal entity ownership with exact source file provenance.",
+    "brokerWorkflow": "Model complex multi-floor energy headquarters renewals versus relocations with exact TI allowances, moving costs, free-rent abatement, and rentable-vs-usable load factor adjustments.",
+    "ownerWorkflow": "Track 5-year HCAD valuation shifts across West Houston office campuses, verify NNN and base-year CAM reconciliations with 95% gross-ups, and certify rent rolls for refinancing.",
+    "relatedCalculators": [
+      ["/calculators/renew-vs-relocate/", "Renew vs relocate lease calculator"],
+      ["/calculators/net-effective-rent/", "Net effective rent (NER) calculator"],
+      ["/calculators/cam-reconciliation/", "CAM reconciliation & 95% gross-up calculator"],
+      ["/calculators/texas-unequal-appraisal/", "Texas unequal-appraisal calculator (§42.26)"]
+    ]
+  },
+  {
+    "slug": "galleria-uptown",
+    "name": "Galleria & Uptown Houston",
+    "shortName": "Galleria / Uptown",
+    "title": "Galleria & Uptown Houston Commercial Real Estate (CRE) Data & Retail/Office | FactLot",
+    "description": "Galleria and Uptown Houston commercial real estate data: Harris County HCAD 2022–2026 rolls along Post Oak and Westheimer, retail CAM reconciliation, cap rate valuation, and Fact Lease asking rents.",
+    "corridors": "Post Oak Blvd, Westheimer Rd, San Felipe St, Loop 610 West, Richmond Ave",
+    "zipCodes": ["77027", "77056", "77057"],
+    "assetClasses": "Trophy & boutique office, high-street & urban infill retail, luxury mixed-use, medical suites",
+    "hcadContext": "Uptown and Galleria parcels command some of the highest land and improvement valuations in Harris County. FactLot provides cited 2022–2026 HCAD appraisal history, building area, and owning-entity records across ZIPs 77056, 77057, and 77027.",
+    "brokerWorkflow": "Compare Post Oak trophy office and Westheimer urban retail proposals with exact controllable CAM caps, admin fees, direct capitalization pricing, and WALT rollover profiles.",
+    "ownerWorkflow": "Run deterministic 10-year DCF pro formas, audit retail CAM recoveries, and pull same-neighborhood HCAD comparables to prepare factual tax evidence before May 15.",
+    "relatedCalculators": [
+      ["/calculators/cam-reconciliation/", "CAM reconciliation calculator"],
+      ["/calculators/direct-capitalization/", "Direct capitalization (cap rate) calculator"],
+      ["/calculators/dcf-pro-forma/", "Commercial DCF pro forma calculator"],
+      ["/calculators/walt/", "Weighted average lease term (WALT) calculator"]
+    ]
+  },
+  {
+    "slug": "port-ship-channel",
+    "name": "Port of Houston & Ship Channel Industrial",
+    "shortName": "Port / Ship Channel",
+    "title": "Port of Houston & Ship Channel Industrial Commercial Real Estate Data | FactLot",
+    "description": "Port of Houston and Ship Channel industrial CRE data: Harris & Galveston County 5-year appraisal rolls, cross-dock warehouse underwriting, WALT, and 1031 exchange modeling on FactLot.",
+    "corridors": "SH 225, Beltway 8 East, I-10 East, Barbours Cut, Bayport Terminal, Pasadena, La Porte, Baytown",
+    "zipCodes": ["77015", "77017", "77503", "77507", "77520", "77536", "77571"],
+    "assetClasses": "Container-adjacent cross-dock logistics, rail-served warehouses, heavy-power manufacturing, industrial outdoor storage (IOS)",
+    "hcadContext": "Industrial properties spanning Southeast Harris County and adjacent Galveston County are covered in FactLot's hosted 5-year HCAD (87,717 parcels) and 4-year Galveston (10,088 parcels) commercial rolls with land-to-building ratios and improvement history.",
+    "brokerWorkflow": "Underwrite NNN industrial leases, evaluate multi-tenant warehouse WALT rollover risk, and compare build-to-suit versus existing cross-dock occupancy costs.",
+    "ownerWorkflow": "Model IRC §1031 industrial exchanges with exact 45-day/180-day deadlines, size acquisition or refinance loans across DSCR/LTV/debt yield, and audit industrial HCAD tax assessments.",
+    "relatedCalculators": [
+      ["/calculators/walt/", "Weighted average lease term (WALT) calculator"],
+      ["/calculators/1031-exchange/", "1031 exchange deadline & boot calculator"],
+      ["/calculators/debt-sizing/", "Commercial debt sizing (DSCR / LTV)"],
+      ["/calculators/lease-vs-own/", "Industrial lease vs own calculator"]
+    ]
+  },
+  {
+    "slug": "texas-medical-center",
+    "name": "Texas Medical Center (TMC)",
+    "shortName": "Texas Medical Center",
+    "title": "Texas Medical Center (TMC) Houston Medical Office & Life-Science CRE Data | FactLot",
+    "description": "Texas Medical Center (TMC) Houston commercial real estate data: Harris County HCAD parcel provenance, MOB & life-science lease underwriting, ASC 842 remeasurement, and debt sizing on FactLot.",
+    "corridors": "Fannin St, Holcombe Blvd, Main St, Braeswood Blvd, Old Spanish Trail, SH 288",
+    "zipCodes": ["77025", "77030", "77054"],
+    "assetClasses": "Medical office buildings (MOB), clinical research campuses, life-science labs, outpatient ambulatory centers",
+    "hcadContext": "TMC and adjacent Mid-Main / Braeswood commercial parcels carry cited 2022–2026 Harris County (HCAD) appraisal roll records, building SF, year built, and entity ownership links in FactLot.",
+    "brokerWorkflow": "Underwrite long-term MOB and lab leases with heavy specialized TI buildouts using deterministic NER, ASC 842 lease modification schedules, and WALT credit rollover checks.",
+    "ownerWorkflow": "Size institutional healthcare refinancing under DSCR and debt yield constraints, evaluate yield maintenance or defeasance payoff costs, and verify HCAD appraisal history.",
+    "relatedCalculators": [
+      ["/calculators/asc-842-lease-remeasurement/", "ASC 842 lease remeasurement calculator"],
+      ["/calculators/net-effective-rent/", "Net effective rent (NER) calculator"],
+      ["/calculators/yield-maintenance-defeasance/", "Yield maintenance & defeasance calculator"],
+      ["/calculators/debt-sizing/", "Commercial debt sizing calculator"]
+    ]
+  },
+  {
+    "slug": "katy-west-houston",
+    "name": "Katy Freeway & West Houston",
+    "shortName": "Katy / West Houston",
+    "title": "Katy Freeway & West Houston Commercial Real Estate (CRE) Data | FactLot",
+    "description": "Katy Freeway and West Houston CRE data on FactLot: cited Harris County HCAD 2022–2026 commercial parcels, tilt-wall industrial and suburban office underwriting, and Fact Lease asking rents.",
+    "corridors": "I-10 West (Katy Fwy), Grand Parkway (SH 99), Beltway 8 West, Clay Rd, Mason Rd",
+    "zipCodes": ["77024", "77043", "77084", "77094", "77449", "77493", "77494"],
+    "assetClasses": "Modern tilt-wall distribution parks, suburban Class-A office, neighborhood retail centers, flex & service industrial",
+    "hcadContext": "West Houston commercial corridors in Harris County—from Memorial City (77024) west through Katy (77493/77494)—are indexed in FactLot's 5-year (2022–2026) HCAD roll with cited building SF, land area, and annual valuations.",
+    "brokerWorkflow": "Pair Fact Lease's live West Houston asking-rent ledger with FactLot's proposal comparison, NER, and lease-vs-own calculators for growing industrial and suburban office occupiers.",
+    "ownerWorkflow": "Model ground-up or value-add equity waterfalls, run 10-year DCF pro formas, and benchmark rapid West Houston appraisal increases against HCAD neighborhood peers.",
+    "relatedCalculators": [
+      ["/calculators/lease-vs-own/", "Commercial lease vs own calculator"],
+      ["/calculators/equity-waterfall/", "LP/GP equity waterfall calculator"],
+      ["/calculators/dcf-pro-forma/", "Commercial DCF pro forma calculator"],
+      ["/calculators/texas-unequal-appraisal/", "Texas unequal-appraisal calculator (§42.26)"]
+    ]
+  },
+  {
+    "slug": "westchase",
+    "name": "Westchase District Houston",
+    "shortName": "Westchase",
+    "title": "Westchase Houston Commercial Real Estate (CRE) Data & HCAD Tax Comps | FactLot",
+    "description": "Westchase Houston commercial real estate data on FactLot: 5-year Harris County HCAD appraisal history, office & flex tax protest math (§42.26), and deterministic lease underwriting.",
+    "corridors": "Beltway 8 West (Sam Houston Tollway), Westheimer Rd, Briar Forest Dr, Richmond Ave, Wilcrest Dr",
+    "zipCodes": ["77042", "77063", "77072", "77082"],
+    "assetClasses": "Multi-tenant corporate office, value-add office redevelopment, flex R&D, service retail",
+    "hcadContext": "Westchase commercial office and flex assets have experienced pronounced valuation dispersion across recent HCAD rolls. FactLot publishes exact 2022–2026 Harris County appraisal histories and neighborhood codes with public-record provenance.",
+    "brokerWorkflow": "Compare Westchase value-add office lease offers against Energy Corridor and Galleria alternatives using deterministic NER, free-rent, and renew-vs-relocate modeling.",
+    "ownerWorkflow": "Run Texas Tax Code §41.43(b)(3) and §42.26(a)(3) unequal-appraisal median arithmetic against same-neighborhood HCAD comparables and track the statutory §41.44 protest deadline.",
+    "relatedCalculators": [
+      ["/calculators/texas-unequal-appraisal/", "Texas unequal-appraisal calculator (§42.26)"],
+      ["/calculators/renew-vs-relocate/", "Renew vs relocate calculator"],
+      ["/calculators/direct-capitalization/", "Direct capitalization (cap rate) calculator"],
+      ["/calculators/cam-reconciliation/", "CAM reconciliation calculator"]
+    ]
+  },
+  {
+    "slug": "north-houston-logistics",
+    "name": "North Houston, IAH & Beltway 8 Logistics",
+    "shortName": "North Houston / IAH",
+    "title": "North Houston & IAH Industrial Commercial Real Estate (CRE) Data | FactLot",
+    "description": "North Houston, Bush Intercontinental (IAH), and Beltway 8 industrial CRE data: Harris County HCAD 2022–2026 parcel rolls, air-cargo logistics underwriting, WALT, and debt sizing on FactLot.",
+    "corridors": "I-45 North, Hardy Toll Road, Beltway 8 North, US-59 / I-69, JFK Blvd, Bush Intercontinental (IAH)",
+    "zipCodes": ["77032", "77038", "77060", "77073", "77338", "77373", "77396"],
+    "assetClasses": "Air-cargo & freight-forwarding warehouses, bulk logistics parks, last-mile industrial, corporate flex",
+    "hcadContext": "North Harris County industrial parks around IAH, Greenspoint, and Aldine carry 5-year (2022–2026) certified HCAD market and appraised values, building areas, and ownership links in FactLot.",
+    "brokerWorkflow": "Evaluate North Houston logistics and air-cargo leases with exact NNN CAM reconciliations, area-weighted WALT analysis, and side-by-side proposal rankings.",
+    "ownerWorkflow": "Underwrite bulk industrial acquisitions with deterministic DCF pro formas, DSCR/LTV debt sizing, and IRC §1031 exchange deadline tracking.",
+    "relatedCalculators": [
+      ["/calculators/walt/", "Weighted average lease term (WALT) calculator"],
+      ["/calculators/dcf-pro-forma/", "Commercial DCF pro forma calculator"],
+      ["/calculators/debt-sizing/", "Commercial debt sizing (DSCR / LTV)"],
+      ["/calculators/1031-exchange/", "1031 exchange calculator"]
+    ]
+  }
+]
