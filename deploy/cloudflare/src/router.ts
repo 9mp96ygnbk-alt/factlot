@@ -1305,8 +1305,13 @@ async function route(
     );
   }
 
-  // Serve agent & MCP discovery cards on BOTH factlot.com and api.factlot.com with CORS & preflight.
-  if (path === "/.well-known/agent.json" || path === "/.well-known/mcp.json") {
+  // Serve agent, MCP, and LLM discovery documents on BOTH factlot.com and api.factlot.com with CORS & preflight.
+  if (
+    path === "/.well-known/agent.json" ||
+    path === "/.well-known/mcp.json" ||
+    path === "/llms.txt" ||
+    path === "/llms-full.txt"
+  ) {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders() });
     }
@@ -1373,6 +1378,9 @@ async function route(
         account: `${site}/account`,
         source: "https://github.com/9mp96ygnbk-alt/factlot",
         docs: "https://factlot.com/llms.txt",
+        docs_full: "https://factlot.com/llms-full.txt",
+        houston_cre: "https://factlot.com/houston/",
+        platform_os: "https://record.factlot.com/",
         contact: CONTACT,
       }),
       corsHeaders(),

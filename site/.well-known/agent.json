@@ -18,9 +18,12 @@
   },
   "endpoints": {
     "mcp_hosted": "https://api.factlot.com/mcp",
-    "mcp_npm_local": "npx -y @factlot/mcp",
+    "mcp_oauth_signin": "https://api.factlot.com/mcp/signin",
+    "mcp_stdio_local": "npx -y https://github.com/9mp96ygnbk-alt/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz",
     "rest_api": "https://api.factlot.com/v1",
     "openapi": "https://api.factlot.com/openapi.json",
+    "openapi_gpt_actions": "https://api.factlot.com/openapi-3.0.json",
+    "openapi_bedrock": "https://api.factlot.com/openapi-3.0.json?profile=bedrock",
     "llms_txt": "https://factlot.com/llms.txt",
     "llms_full_txt": "https://factlot.com/llms-full.txt",
     "houston_cre_hub": "https://factlot.com/houston/",
@@ -28,7 +31,7 @@
     "connect_json": "https://factlot.com/connect.json",
     "coverage_json": "https://factlot.com/coverage.json",
     "companion_asking_rents": "https://factlease.com/houston",
-    "platform_os_live": "https://project-39e3b00e-feed-47f5-8b5.web.app"
+    "platform_os_live": "https://record.factlot.com"
   },
   "repositories": {
     "core_apache_2": "https://github.com/9mp96ygnbk-alt/factlot-core",

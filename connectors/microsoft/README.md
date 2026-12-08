@@ -17,7 +17,7 @@ endpoint serves.
 If your tenant requires a custom connector, import
 [`copilot-studio-connector.swagger.yaml`](copilot-studio-connector.swagger.yaml). It is a
 Swagger 2.0 definition with a single `/mcp` operation marked
-`x-ms-agentic-protocol: mcp-streamable-1.0`. Replace `YOUR-FACTLOT-HOST` with your host. Copilot
+`x-ms-agentic-protocol: mcp-streamable-1.0`. It is preconfigured for `api.factlot.com` (replace `host` only if self-hosting). Copilot
 Studio then discovers the tools over MCP, so the connector needs no per-tool schema.
 
 ## Microsoft 365 Copilot declarative agents and Azure AI Foundry

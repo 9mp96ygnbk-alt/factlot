@@ -12,6 +12,7 @@
     {
       "type": "streamable-http",
       "url": "https://api.factlot.com/mcp",
+      "oauth_signin_url": "https://api.factlot.com/mcp/signin",
       "auth": {
         "anonymous_free_tier": true,
         "oauth_protected_resource": "https://api.factlot.com/.well-known/oauth-protected-resource/mcp",
@@ -21,9 +22,12 @@
     {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@factlot/mcp"],
+      "args": [
+        "-y",
+        "https://github.com/9mp96ygnbk-alt/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz"
+      ],
       "license": "Apache-2.0",
-      "repository": "https://github.com/9mp96ygnbk-alt/factlot-core"
+      "repository": "https://github.com/9mp96ygnbk-alt/factlot"
     }
   ]
 }

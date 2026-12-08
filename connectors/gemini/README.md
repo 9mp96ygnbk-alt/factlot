@@ -42,7 +42,13 @@ Add FactLot to `~/.gemini/settings.json`:
 {
   "mcpServers": {
     "factlot": { "httpUrl": "https://api.factlot.com/mcp" },
-    "factlot-local": { "command": "npx", "args": ["-y", "@factlot/mcp"] }
+    "factlot-local": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "https://github.com/9mp96ygnbk-alt/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz"
+      ]
+    }
   }
 }
 ```

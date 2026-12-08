@@ -10,7 +10,8 @@ info:
   contact:
     name: FactLot
     url: https://factlot.com
-host: YOUR-FACTLOT-HOST
+# Hosted FactLot endpoint (change to your own host if self-hosting):
+host: api.factlot.com
 basePath: /
 schemes:
   - https
