@@ -65,6 +65,8 @@ const at = (base, href) => (href.startsWith("/") ? `${base}${href}` : href);
 /** What a page's head adds before the stylesheet: the text face, preloaded, AI-agent discovery links, and the browser chrome colours. */
 export function headLinks(base = "") {
   return `<link rel="preload" href="${at(base, FONT_SANS)}" as="font" type="font/woff2" crossorigin />
+<link rel="icon" href="${at(base, "/favicon.ico")}" sizes="32x32" />
+<link rel="manifest" href="${at(base, "/site.webmanifest")}" />
 <link rel="alternate" type="text/markdown" href="${at(base, "/llms.txt")}" title="FactLot LLMs.txt Agent Guide" />
 <link rel="describedby" type="application/json" href="${at(base, "/.well-known/agent.json")}" title="FactLot A2A Agent Card" />
 <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
@@ -124,6 +126,7 @@ ${column(
     ["/mcp-server/", "MCP server"],
     ["/connect/", "Connect"],
     ["/pricing/", "Pricing"],
+    ["https://factlease.com/", "Fact Lease (Asking Rents)"],
   ],
   base,
 )}
