@@ -87,7 +87,7 @@
     "REPORTS_ENABLED": "true",
     "USAGE_COUNTERS_ENABLED": "true",
     // Set to your free Microsoft Clarity project ID (clarity.microsoft.com) to enable heatmaps & session replays.
-    "CLARITY_PROJECT_ID": "",
+    "CLARITY_PROJECT_ID": "zq37v74o8l",
     "GATING_ENABLED": "true",
     "FREE_KEY_ENABLED": "true",
     // Temporarily paused so Google focuses crawl budget on core brand + Houston/Texas CRE pages first.
