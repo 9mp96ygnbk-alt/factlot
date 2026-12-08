@@ -776,9 +776,8 @@ describe("the hand-written sources", () => {
     const robots = read("site/robots.txt");
     assert.match(
       robots,
-      /^User-agent: \*\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nAllow: \/$/m,
+      /^User-agent: \*\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: \/$/m,
     );
-    assert.doesNotMatch(robots, /ai-train=yes/);
     assert.ok(
       !(
         "lookup_pages" in
@@ -1202,15 +1201,21 @@ describe("the built site", () => {
         .find((o) => o["@type"] === "AboutPage")!;
       const entity = ld.mainEntity as Record<string, unknown>;
       assert.deepEqual(Object.keys(entity).sort(), [
+        "@id",
         "@type",
         "address",
+        "alternateName",
+        "areaServed",
         "email",
+        "logo",
         "name",
         "sameAs",
+        "subOrganization",
         "url",
       ]);
+      assert.equal(entity["@id"], "https://factlot.com/#organization");
       assert.equal(entity.email, CONTACT);
-      assert.deepEqual(entity.sameAs, [REPO]);
+      assert.ok((entity.sameAs as string[]).includes(REPO));
       const address = entity.address as Record<string, string>;
       assert.equal(
         `PO Box ${address.postOfficeBoxNumber}, ${address.addressLocality}, ${address.addressRegion} ${address.postalCode}`,

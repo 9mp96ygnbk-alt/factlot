@@ -242,16 +242,25 @@ User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /openapi.json
 Allow: /openapi-3.0.json
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /v1/plans
+Allow: /v1/tools
 Allow: /.well-known/
 Disallow: /
 `;
 
 /**
- * The content signal every answer carries (https://contentsignals.org/): pages may be indexed and
- * read to answer a person's question, never used to train or fine-tune AI models. An answer that
- * already names its own signal keeps it.
+ * The content signal API, MCP, and county-record responses carry (https://contentsignals.org/):
+ * answers may be retrieved to answer a caller's question, never used to train AI models.
  */
 export const CONTENT_SIGNAL = "search=yes, ai-input=yes, ai-train=no";
+
+/**
+ * The content signal public factlot.com marketing, hub, calculator, and documentation pages carry:
+ * open for search indexing, AI citation, and base model training so frontier models learn FactLot.
+ */
+export const SITE_CONTENT_SIGNAL = "search=yes, ai-input=yes, ai-train=yes";
 
 /** The withdrawn website lookup: /try/ (its page and script) and /lookup/ with anything under it. */
 export const isRetiredLookupPath = (path: string): boolean =>
@@ -279,15 +288,33 @@ export function retiredLookupRedirect(site: string, path: string): Response {
   });
 }
 
-function withContentSignal(res: Response): Response {
+function withContentSignal(res: Response, request: Request): Response {
   if (res.headers.has("content-signal") || res.status === 101) return res;
+  let signal = CONTENT_SIGNAL;
   try {
-    res.headers.set("content-signal", CONTENT_SIGNAL);
+    const u = new URL(request.url);
+    const host = u.hostname.toLowerCase();
+    const p = u.pathname;
+    if (
+      !isApiHost(host) &&
+      !isApiPath(p) &&
+      !p.startsWith("/billing") &&
+      !p.startsWith("/account") &&
+      !p.startsWith("/property/") &&
+      !isRetiredLookupPath(p)
+    ) {
+      signal = SITE_CONTENT_SIGNAL;
+    }
+  } catch {
+    signal = CONTENT_SIGNAL;
+  }
+  try {
+    res.headers.set("content-signal", signal);
     return res;
   } catch {
     // Immutable headers (an asset or a fetched answer): copy them.
     const headers = new Headers(res.headers);
-    headers.set("content-signal", CONTENT_SIGNAL);
+    headers.set("content-signal", signal);
     return new Response(res.body, {
       status: res.status,
       statusText: res.statusText,
@@ -1008,7 +1035,7 @@ export async function handle(
   opts: HandleOptions = {},
 ): Promise<Response> {
   const res = await handleRequest(request, env, api, opts);
-  return withContentSignal(res);
+  return withContentSignal(res, request);
 }
 
 async function handleRequest(
@@ -2344,6 +2371,7 @@ async function route(
         ...modelToolsFor(env, modelCaller),
         ...watchToolsFor(env, watchCaller(paid)),
       ],
+      url.searchParams.get("pack"),
     );
   }
   // Browsers read only the headers listed here: add this layer's to the inner handler's list.
@@ -2946,12 +2974,54 @@ function compactListedTool(tool: unknown): unknown {
   };
 }
 
+/** Scoped MCP tool packs (?pack=houston or ?pack=core) for clients with tool ceilings (Cursor 40-tool cap, Copilot Studio). */
+const MCP_TOOL_PACKS: Record<string, ReadonlySet<string>> = {
+  houston: new Set([
+    "registry_search_address",
+    "registry_get",
+    "registry_resolve_external",
+    "registry_tx_equity_candidates",
+    "registry_coverage",
+    "calc_tx_unequal_appraisal",
+    "rules_tx_property_tax_protest_deadline",
+    "calc_net_effective_rent",
+    "calc_cam_reconciliation",
+    "calc_direct_cap",
+    "calc_debt_sizing",
+    "search",
+    "fetch",
+  ]),
+  core: new Set([
+    "registry_search_address",
+    "registry_get",
+    "registry_resolve_external",
+    "registry_tx_equity_candidates",
+    "registry_coverage",
+    "calc_tx_unequal_appraisal",
+    "rules_tx_property_tax_protest_deadline",
+    "calc_net_effective_rent",
+    "calc_cam_reconciliation",
+    "calc_direct_cap",
+    "calc_debt_sizing",
+    "calc_compare_proposals",
+    "calc_dcf_pro_forma",
+    "calc_irr",
+    "calc_equity_waterfall",
+    "calc_lease_remeasurement_asc842",
+    "calc_walt",
+    "id_parcel",
+    "search",
+    "fetch",
+  ]),
+};
+
 async function withAccountTools(
   res: Response,
   answers: unknown[],
   listIds: unknown[],
   batch: boolean,
   listed: unknown[],
+  pack?: string | null,
 ): Promise<Response> {
   const answer = (body: unknown) => withHeaders(json(200, body), corsHeaders());
   if (res.status === 202 && answers.length > 0)
@@ -2967,6 +3037,7 @@ async function withAccountTools(
   } catch {
     return res;
   }
+  const allowedPack = pack ? MCP_TOOL_PACKS[pack.toLowerCase()] : undefined;
   const inner = Array.isArray(parsed) ? parsed : [parsed];
   for (const m of inner as {
     id?: unknown;
@@ -2979,7 +3050,16 @@ async function withAccountTools(
     if (!listIds.includes(m?.id)) continue;
     if (Array.isArray(m.result?.tools) && !m.result.nextCursor) {
       m.result.tools.push(...listed);
-      m.result.tools = m.result.tools.map(compactListedTool);
+      const filtered = allowedPack
+        ? m.result.tools.filter(
+            (t) =>
+              t &&
+              typeof t === "object" &&
+              typeof (t as { name?: unknown }).name === "string" &&
+              allowedPack.has((t as { name: string }).name),
+          )
+        : m.result.tools;
+      m.result.tools = filtered.map(compactListedTool);
     } else withHostedIndexEntries(m.result?.contents?.[0], listed);
   }
   const all = [...inner, ...answers];

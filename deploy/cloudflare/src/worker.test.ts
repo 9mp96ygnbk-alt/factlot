@@ -1526,7 +1526,7 @@ describe("router", () => {
     assert.doesNotMatch(text, /ai-train=yes/);
   });
 
-  it("names its content signal on every answer: no AI training anywhere, lookup answers not for search", async () => {
+  it("names its content signal on every answer: public site welcomes AI training, API and lookups forbid it", async () => {
     const { api } = innerApi();
     const get = (u: string, init?: RequestInit) =>
       handle(new Request(u, init), env({ ASSETS: assets }), api);
@@ -1535,6 +1535,15 @@ describe("router", () => {
       "https://factlot.com/robots.txt",
       "https://factlot.com/pricing/",
       "https://factlot.com/no-such-page/",
+    ]) {
+      const res = await get(u);
+      assert.equal(
+        res.headers.get("content-signal"),
+        "search=yes, ai-input=yes, ai-train=yes",
+        u,
+      );
+    }
+    for (const u of [
       "https://api.factlot.com/health",
       "https://api.factlot.com/v1/plans",
       "https://api.factlot.com/robots.txt",

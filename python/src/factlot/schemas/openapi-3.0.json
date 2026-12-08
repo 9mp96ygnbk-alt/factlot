@@ -3,7 +3,7 @@
   "info": {
     "title": "FactLot",
     "version": "0.5.0",
-    "description": "An open fact layer for commercial real estate AI agents: deterministic CRE calculators with audit trails, canonical FactLot IDs, and cited-fact validation. Call these operations instead of doing lease, CAM, rent, loan, or return math yourself. On the hosted API the registry operations answer for the places listed, with sources and rights, at https://factlot.com/coverage.json. This document is the curated Custom GPT Actions subset: 26 of the 52 operations (Actions accept at most 30). Every tool is in the OpenAPI 3.1 document (/openapi.json) and over MCP (/mcp); /openapi-3.0.json?operations=all is the complete OpenAPI 3.0 document."
+    "description": "An open fact layer for commercial real estate AI agents: deterministic CRE calculators with audit trails, canonical FactLot IDs, and cited-fact validation. Call these operations instead of doing lease, CAM, rent, loan, or return math yourself. On the hosted API the registry operations answer for the places listed, with sources and rights, at https://factlot.com/coverage.json. This document is the curated Custom GPT Actions subset: 24 of the 52 operations (Actions accept at most 30). Every tool is in the OpenAPI 3.1 document (/openapi.json) and over MCP (/mcp); /openapi-3.0.json?operations=all is the complete OpenAPI 3.0 document."
   },
   "servers": [
     {
@@ -2959,158 +2959,6 @@
         }
       }
     },
-    "/v1/calc/hotel_metrics": {
-      "post": {
-        "operationId": "calc_hotel_metrics",
-        "summary": "Hotel operating metrics (USALI)",
-        "description": "Occupancy, ADR, RevPAR, TRevPAR, and a USALI-style profit ladder for a period: departmental profit, GOP and margin, GOPPAR, management fees, EBITDA, FF&E reserve, and NOI (EBITDA less replacement reserve).",
-        "x-openai-isConsequential": false,
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "nights": {
-                    "type": "integer",
-                    "exclusiveMinimum": true,
-                    "maximum": 9007199254740991,
-                    "description": "Nights in the period, e.g. 365 for a year or 30 for a month.",
-                    "minimum": 0
-                  },
-                  "rooms": {
-                    "type": "integer",
-                    "exclusiveMinimum": true,
-                    "maximum": 9007199254740991,
-                    "description": "Rooms in inventory (keys).",
-                    "minimum": 0
-                  },
-                  "rooms_out_of_order": {
-                    "default": 0,
-                    "description": "Room-nights (rooms × nights, not rooms) taken off the market in the period, e.g. 20 rooms closed for a 30-night renovation = 600. Subtracted from rooms × nights to give rooms available. USALI (11th ed.) keeps short-term out-of-order rooms in rooms available; include only rooms formally removed from sale.",
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 9007199254740991
-                  },
-                  "rooms_sold": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 9007199254740991,
-                    "description": "Room-nights occupied by paying guests in the period (USALI: rooms sold, excluding complimentary rooms)."
-                  },
-                  "room_revenue": {
-                    "type": "number",
-                    "minimum": 0,
-                    "description": "Rooms revenue for the period, USD (USALI Rooms department revenue, net of taxes and allowances)."
-                  },
-                  "fb_revenue": {
-                    "default": 0,
-                    "description": "Food and beverage revenue, USD (USALI Food and Beverage department revenue).",
-                    "type": "number",
-                    "minimum": 0
-                  },
-                  "other_revenue": {
-                    "default": 0,
-                    "description": "Other operated departments plus miscellaneous income, USD (USALI Other Operated Departments and Miscellaneous Income).",
-                    "type": "number",
-                    "minimum": 0
-                  },
-                  "departmental_expenses": {
-                    "default": 0,
-                    "description": "Total departmental expenses, USD: rooms, F&B, and other operated departments (USALI Total Departmental Expenses).",
-                    "type": "number",
-                    "minimum": 0
-                  },
-                  "undistributed_expenses": {
-                    "default": 0,
-                    "description": "Total undistributed operating expenses, USD: administrative and general, information and telecommunications, sales and marketing, property operation and maintenance, utilities (USALI Total Undistributed Operating Expenses).",
-                    "type": "number",
-                    "minimum": 0
-                  },
-                  "management_fee_rate": {
-                    "default": 0,
-                    "description": "Base management fee as a share of total operating revenue, e.g. 0.03 (USALI Management Fees).",
-                    "type": "number",
-                    "minimum": 0,
-                    "exclusiveMaximum": true,
-                    "maximum": 1
-                  },
-                  "management_fee_fixed": {
-                    "default": 0,
-                    "description": "Fixed or incentive management fee for the period, USD, added to the percentage fee (USALI Management Fees).",
-                    "type": "number",
-                    "minimum": 0
-                  },
-                  "non_operating_expenses": {
-                    "default": 0,
-                    "description": "Property taxes, insurance, ground rent, and other non-operating expenses, USD (USALI Non-Operating Income and Expenses).",
-                    "type": "number",
-                    "minimum": 0
-                  },
-                  "ffe_reserve_rate": {
-                    "default": 0,
-                    "description": "FF&E replacement reserve as a share of total operating revenue, e.g. 0.04 (USALI Replacement Reserve, below EBITDA).",
-                    "type": "number",
-                    "minimum": 0,
-                    "exclusiveMaximum": true,
-                    "maximum": 1
-                  }
-                },
-                "required": ["nights", "rooms", "rooms_sold", "room_revenue"]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Result: { value, formula, steps, warnings, provenance }.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid input; read `issues`, fix the arguments, and retry.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "description": "CalcInputError, FactLotIdError, InputError, or UnknownTool"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "issues": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "path": {
-                            "type": "string"
-                          },
-                          "message": {
-                            "type": "string"
-                          }
-                        }
-                      }
-                    }
-                  },
-                  "required": ["error", "message"]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/calc/dcf_pro_forma": {
       "post": {
         "operationId": "calc_dcf_pro_forma",
@@ -4173,6 +4021,276 @@
         }
       }
     },
+    "/v1/calc/tx_unequal_appraisal": {
+      "post": {
+        "operationId": "calc_tx_unequal_appraisal",
+        "summary": "Texas unequal appraisal: median of adjusted comparables",
+        "description": "Texas & Houston (Harris County HCAD) property tax unequal-appraisal calculation (Tex. Tax Code §41.43(b)(3) and §42.26(a)(3)): computes the subject's value against the median appraised value of 3–200 adjusted comparable properties with $/SF normalization and cited audit steps.",
+        "x-openai-isConsequential": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tax_year": {
+                    "type": "integer",
+                    "minimum": 1982,
+                    "maximum": 2100,
+                    "description": "Tax year of the values compared, e.g. 2027. Decides which text of §42.26(d) applies."
+                  },
+                  "subject": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "description": "Identifier of the subject property, e.g. its FactLot parcel ID.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80,
+                        "description": "A name to print for this property in reports (up to 80 characters), e.g. its street address or the caller's comp number. Echoed in the result; not used in the arithmetic."
+                      },
+                      "address": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120,
+                        "description": "The property's address as the caller wants it printed (up to 120 characters). Echoed in the result; not used in the arithmetic."
+                      },
+                      "county_fips": {
+                        "type": "string",
+                        "pattern": "^[0-9]{3}$",
+                        "description": "Texas county FIPS code, 3 digits, e.g. \"201\" for Harris. Optional; used only to warn when a comparable is in a different county (appraisal district) from the subject."
+                      },
+                      "value": {
+                        "type": "number",
+                        "exclusiveMinimum": true,
+                        "description": "The subject's value from the appraisal roll (or the value at issue), USD.",
+                        "minimum": 0
+                      },
+                      "value_basis": {
+                        "type": "string",
+                        "enum": ["appraised", "market"],
+                        "description": "Which roll value this is: \"appraised\" (after any limitation) or \"market\". Use the same basis for the subject and every comparable."
+                      },
+                      "improvement_area_sf": {
+                        "description": "Improvement (building) area, SF. Required when normalize_by is improvement_area_sf.",
+                        "type": "number",
+                        "exclusiveMinimum": true,
+                        "minimum": 0
+                      },
+                      "land_area_sf": {
+                        "description": "Land area, SF. Required when normalize_by is land_area_sf.",
+                        "type": "number",
+                        "exclusiveMinimum": true,
+                        "minimum": 0
+                      },
+                      "circuit_breaker_23_231": {
+                        "default": false,
+                        "description": "Whether the subject is subject to the §23.231 limitation on appraised value (the circuit breaker for non-homestead property). Only used for warnings about which value §42.26(d) compares.",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": ["value", "value_basis"],
+                    "additionalProperties": false,
+                    "description": "The property whose value is compared."
+                  },
+                  "normalize_by": {
+                    "default": "none",
+                    "description": "\"none\" compares whole values. \"improvement_area_sf\" or \"land_area_sf\" converts each comparable to value per SF of that area and multiplies by the subject's same area before adjusting; the subject and every comparable must then have that area.",
+                    "type": "string",
+                    "enum": ["none", "improvement_area_sf", "land_area_sf"]
+                  },
+                  "adjustment_combine": {
+                    "default": "sum",
+                    "description": "\"sum\" adds a comparable's percentage adjustments and applies the total once (the usual adjustment grid); \"compound\" multiplies (1 + each percentage).",
+                    "type": "string",
+                    "enum": ["sum", "compound"]
+                  },
+                  "comparables": {
+                    "minItems": 3,
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "description": "Identifier of the comparable, e.g. its FactLot parcel ID or account number. Must differ from the subject's and from every other comparable's.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80,
+                          "description": "A name to print for this property in reports (up to 80 characters), e.g. its street address or the caller's comp number. Echoed in the result; not used in the arithmetic."
+                        },
+                        "address": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120,
+                          "description": "The property's address as the caller wants it printed (up to 120 characters). Echoed in the result; not used in the arithmetic."
+                        },
+                        "county_fips": {
+                          "type": "string",
+                          "pattern": "^[0-9]{3}$",
+                          "description": "Texas county FIPS code, 3 digits, e.g. \"201\" for Harris. Optional; used only to warn when a comparable is in a different county (appraisal district) from the subject."
+                        },
+                        "value": {
+                          "type": "number",
+                          "exclusiveMinimum": true,
+                          "description": "The comparable's value from the appraisal roll, USD.",
+                          "minimum": 0
+                        },
+                        "value_basis": {
+                          "type": "string",
+                          "enum": ["appraised", "market"],
+                          "description": "Which roll value this is: \"appraised\" (after any limitation) or \"market\". Use the same basis for the subject and every comparable."
+                        },
+                        "improvement_area_sf": {
+                          "description": "Improvement (building) area, SF. Required when normalize_by is improvement_area_sf.",
+                          "type": "number",
+                          "exclusiveMinimum": true,
+                          "minimum": 0
+                        },
+                        "land_area_sf": {
+                          "description": "Land area, SF. Required when normalize_by is land_area_sf.",
+                          "type": "number",
+                          "exclusiveMinimum": true,
+                          "minimum": 0
+                        },
+                        "citation": {
+                          "type": "object",
+                          "properties": {
+                            "fact_id": {
+                              "description": "FactLot fact ID of the comparable's value, if it came from the registry.",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            },
+                            "document_id": {
+                              "description": "FactLot document ID of the source (e.g. the appraisal roll file).",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            },
+                            "locator": {
+                              "description": "Where in the source the value is: row, account number, page.",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            },
+                            "as_of": {
+                              "description": "Date the value was read or certified, YYYY-MM-DD.",
+                              "type": "string",
+                              "format": "date",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "Where the comparable's value comes from. Passed through to the output unchanged."
+                        },
+                        "adjustments": {
+                          "default": [],
+                          "description": "Adjustments to this comparable, each with a reason. Percentages are applied first (summed or compounded per adjustment_combine), then amounts and $/SF adjustments.",
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100,
+                                "description": "What the adjustment is for, e.g. \"age\", \"size\", \"condition\"."
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": ["percent", "amount", "psf"],
+                                "description": "\"percent\": a decimal share of the normalized value (0.05 for +5%, -0.02 for -2%); \"amount\": USD added to the value (negative to deduct); \"psf\": USD per SF of the normalizing area, multiplied by the subject's area (only with normalize_by other than \"none\")."
+                              },
+                              "value": {
+                                "type": "number",
+                                "description": "The adjustment: a decimal between -1 and 1 for percent (0.05, not 5), else USD or USD/SF. Positive raises the comparable's value."
+                              },
+                              "reason": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 300,
+                                "description": "Why the adjustment is made, in the caller's words (e.g. \"comp built 1998, subject 2006\"). Required: FactLot never invents an adjustment."
+                              }
+                            },
+                            "required": ["label", "kind", "value", "reason"],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": ["value", "value_basis"],
+                      "additionalProperties": false
+                    },
+                    "description": "The comparable properties, 3 to 200, chosen by the caller. Values must be on the same basis as the subject's."
+                  }
+                },
+                "required": ["tax_year", "subject", "comparables"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Result: { value, formula, steps, warnings, provenance }.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input; read `issues`, fix the arguments, and retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "CalcInputError, FactLotIdError, InputError, or UnknownTool"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": ["error", "message"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/rules/tx_property_tax_protest_deadline": {
       "post": {
         "operationId": "rules_tx_property_tax_protest_deadline",
@@ -4289,84 +4407,6 @@
                   }
                 },
                 "required": ["state_fips", "county_fips", "apn"]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Result object.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid input; read `issues`, fix the arguments, and retry.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "description": "CalcInputError, FactLotIdError, InputError, or UnknownTool"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "issues": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "path": {
-                            "type": "string"
-                          },
-                          "message": {
-                            "type": "string"
-                          }
-                        }
-                      }
-                    }
-                  },
-                  "required": ["error", "message"]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/id/space": {
-      "post": {
-        "operationId": "id_space",
-        "summary": "FactLot space (suite) ID",
-        "description": "FactLot ID for a suite or unit within a building, given the building's FactLot URN (from id_building). Suite designators are normalized: \"Suite 100\", \"Ste 100\" and \"#100\" agree, while \"1-20\" and \"120\" stay distinct.",
-        "x-openai-isConsequential": false,
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "building_urn": {
-                    "type": "string",
-                    "maxLength": 500,
-                    "description": "FactLot building URN from id_building, e.g. fl:building:us-11001:20002:208-massachusetts-ave-ne (a minted fl:building:<26-character token> also works)."
-                  },
-                  "suite": {
-                    "type": "string",
-                    "maxLength": 200,
-                    "description": "Suite or unit as written (\"Suite 400\", \"STE 400\", \"#400\", \"3rd Floor\" all normalize)."
-                  }
-                },
-                "required": ["building_urn", "suite"]
               }
             }
           }
@@ -4912,85 +4952,6 @@
                   }
                 },
                 "required": ["documents", "as_of"]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Result object.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid input; read `issues`, fix the arguments, and retry.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "description": "CalcInputError, FactLotIdError, InputError, or UnknownTool"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "issues": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "path": {
-                            "type": "string"
-                          },
-                          "message": {
-                            "type": "string"
-                          }
-                        }
-                      }
-                    }
-                  },
-                  "required": ["error", "message"]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/doc/predicates": {
-      "post": {
-        "operationId": "doc_predicates",
-        "summary": "Lease predicate catalog",
-        "description": "Look up the lease predicates doc_verify_facts and doc_abstract_lease know (lease.expiration_date, lease.base_rent_schedule, lease.go_dark, ...) before extracting: for each, its value shape as JSON Schema, one valid example with a quote that states it (and whether that example verifies), which…",
-        "x-openai-isConsequential": false,
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "predicate": {
-                    "description": "One predicate to describe, e.g. lease.go_dark. Omit both predicate and prefix for every lease predicate.",
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 200
-                  },
-                  "prefix": {
-                    "description": "Only predicates starting with this, e.g. \"lease.renewal\" or \"lease.\". Give predicate or prefix, not both.",
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 200
-                  }
-                }
               }
             }
           }

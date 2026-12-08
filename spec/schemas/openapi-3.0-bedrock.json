@@ -3,7 +3,7 @@
   "info": {
     "title": "FactLot",
     "version": "0.5.0",
-    "description": "An open fact layer for commercial real estate AI agents: deterministic CRE calculators with audit trails, canonical FactLot IDs, and cited-fact validation. Call these operations instead of doing lease, CAM, rent, loan, or return math yourself. On the hosted API the registry operations answer for the places listed, with sources and rights, at https://factlot.com/coverage.json. This document is the Amazon Bedrock Agents profile: 9 of the 52 operations (Bedrock allows 11 APIs per agent unless the quota is raised), with the allowed values of each field given in its description because Bedrock does not support enum; the server still validates every request. /openapi-3.0.json?profile=bedrock&operations=all is the complete document in this form."
+    "description": "An open fact layer for commercial real estate AI agents: deterministic CRE calculators with audit trails, canonical FactLot IDs, and cited-fact validation. Call these operations instead of doing lease, CAM, rent, loan, or return math yourself. On the hosted API the registry operations answer for the places listed, with sources and rights, at https://factlot.com/coverage.json. This document is the Amazon Bedrock Agents profile: 8 of the 52 operations (Bedrock allows 11 APIs per agent unless the quota is raised), with the allowed values of each field given in its description because Bedrock does not support enum; the server still validates every request. /openapi-3.0.json?profile=bedrock&operations=all is the complete document in this form."
   },
   "servers": [
     {
@@ -11,198 +11,6 @@
     }
   ],
   "paths": {
-    "/v1/calc/rent_schedule": {
-      "post": {
-        "operationId": "calc_rent_schedule",
-        "summary": "Lease rent schedule",
-        "description": "Build a base-rent schedule from commencement date, term, area, starting $/SF/yr, escalations (percent or fixed $/SF), and abated months. Lease months run from the commencement day-of-month with no calendar proration (warns when commencement is mid-month). Returns rent steps, totals, expiration date, and a calculation trace. Optional unit (kw, mw, unit, acre, key, room, space) relabels area and $/SF for data-center, ground, yard, residential, hotel, or parking leases without changing any number. Deterministic: the same inputs always give the same result, with formula ID calc.rent_schedule@1, every step, and any warnings.",
-        "x-openai-isConsequential": false,
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "commencement_date": {
-                    "type": "string",
-                    "format": "date",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                    "description": "Rent commencement date, YYYY-MM-DD. Month n starts on this day-of-month (clamped to month end)."
-                  },
-                  "term_months": {
-                    "type": "integer",
-                    "exclusiveMinimum": true,
-                    "maximum": 1200,
-                    "description": "Lease term in months, e.g. 120 for ten years.",
-                    "minimum": 0
-                  },
-                  "area_sf": {
-                    "type": "number",
-                    "exclusiveMinimum": true,
-                    "description": "Rentable square feet, or the quantity leased in unit (kW, MW, units, acres, keys, rooms, spaces) when unit is set.",
-                    "minimum": 0
-                  },
-                  "starting_rent_psf_annual": {
-                    "type": "number",
-                    "minimum": 0,
-                    "description": "Year-one base rent in dollars per SF per year (annual, not monthly), e.g. 42.5; per unit per year when unit is set (a $/kW/month quote × 12)."
-                  },
-                  "escalation": {
-                    "default": {
-                      "type": "none"
-                    },
-                    "description": "How base rent escalates. Omit for flat rent.",
-                    "oneOf": [
-                      {
-                        "type": "object",
-                        "properties": {
-                          "type": {
-                            "type": "string",
-                            "description": "One of: none."
-                          }
-                        },
-                        "required": ["type"],
-                        "description": "Flat rent for the whole term."
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "type": {
-                            "type": "string",
-                            "description": "One of: percent."
-                          },
-                          "rate": {
-                            "type": "number",
-                            "exclusiveMinimum": true,
-                            "exclusiveMaximum": true,
-                            "description": "Bump as a decimal, e.g. 0.03 for 3%. Bumps compound.",
-                            "minimum": -1,
-                            "maximum": 10
-                          },
-                          "every_months": {
-                            "default": 12,
-                            "description": "Months between bumps (12 = annual). The first bump takes effect in month every_months + 1.",
-                            "type": "integer",
-                            "exclusiveMinimum": true,
-                            "maximum": 9007199254740991,
-                            "minimum": 0
-                          }
-                        },
-                        "required": ["type", "rate"],
-                        "description": "Percentage bumps: rate_k = starting_rate × (1 + rate)^k."
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "type": {
-                            "type": "string",
-                            "description": "One of: fixed_psf."
-                          },
-                          "amount": {
-                            "type": "number",
-                            "description": "Dollars per SF per year (or per unit per year when unit is set) added at each bump, e.g. 0.50."
-                          },
-                          "every_months": {
-                            "default": 12,
-                            "description": "Months between bumps (12 = annual). The first bump takes effect in month every_months + 1.",
-                            "type": "integer",
-                            "exclusiveMinimum": true,
-                            "maximum": 9007199254740991,
-                            "minimum": 0
-                          }
-                        },
-                        "required": ["type", "amount"],
-                        "description": "Fixed $/SF bumps: rate_k = starting_rate + amount × k."
-                      }
-                    ]
-                  },
-                  "abated_months": {
-                    "default": [],
-                    "description": "Fully abated (free) months, 1-based from commencement (e.g. [1,2,3] for three months free up front). Each listed month's base rent is zero.",
-                    "maxItems": 1200,
-                    "type": "array",
-                    "items": {
-                      "type": "integer",
-                      "exclusiveMinimum": true,
-                      "maximum": 9007199254740991,
-                      "minimum": 0
-                    }
-                  },
-                  "round_rate_to_cents": {
-                    "default": false,
-                    "description": "Round each step's $/SF/yr to cents, as many lease rent tables do.",
-                    "type": "boolean"
-                  },
-                  "include_monthly": {
-                    "default": false,
-                    "description": "Include a month-by-month table (can be long).",
-                    "type": "boolean"
-                  },
-                  "unit": {
-                    "description": "What area_sf and the per-SF fields measure: sf (default, square feet), kw or mw (data-center critical load), unit (apartment or other unit), acre (ground or yard lease), key or room (hotel), or space (parking). Every number is computed exactly as for square feet; the unit changes labels, steps, and warnings and adds unit and rate_unit to the result. Fields keep their _sf and _psf names: with unit kw, area_sf holds kW and starting_rent_psf_annual holds $/kW/yr. Omit for square feet. One of: sf, kw, mw, unit, acre, key, room, space.",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "commencement_date",
-                  "term_months",
-                  "area_sf",
-                  "starting_rent_psf_annual"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Result: { value, formula, steps, warnings, provenance }.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid input; read `issues`, fix the arguments, and retry.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "description": "CalcInputError, FactLotIdError, InputError, or UnknownTool"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "issues": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "path": {
-                            "type": "string"
-                          },
-                          "message": {
-                            "type": "string"
-                          }
-                        }
-                      }
-                    }
-                  },
-                  "required": ["error", "message"]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/calc/net_effective_rent": {
       "post": {
         "operationId": "calc_net_effective_rent",
@@ -375,410 +183,6 @@
                   }
                 },
                 "required": ["schedule"]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Result: { value, formula, steps, warnings, provenance }.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid input; read `issues`, fix the arguments, and retry.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string",
-                      "description": "CalcInputError, FactLotIdError, InputError, or UnknownTool"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "issues": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "path": {
-                            "type": "string"
-                          },
-                          "message": {
-                            "type": "string"
-                          }
-                        }
-                      }
-                    }
-                  },
-                  "required": ["error", "message"]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/calc/compare_proposals": {
-      "post": {
-        "operationId": "calc_compare_proposals",
-        "summary": "Compare lease proposals",
-        "description": "Rank 2–20 lease proposals with different terms, sizes, free rent, TI, concessions, and operating-expense structures (gross, NNN, base year, expense stop, with opex growth) on one discounted $/SF/yr basis, per rentable or usable SF (load factor): effective occupancy cost (tenant perspective) or discounted net effective rent after landlord-borne opex and optional pre-commencement downtime (landlord perspective). Cash flows monthly in advance at annual rate ÷ 12; warns when the usable-SF ranking differs and when terms differ. schedule.unit (kw, mw, unit, acre, key, room, space, the same for every proposal) ranks per kW, MW, unit, acre, key, room, or space instead of per SF. Deterministic: the same inputs always give the same result, with formula ID calc.compare_proposals@2, every step, and any warnings.",
-        "x-openai-isConsequential": false,
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "perspective": {
-                    "default": "tenant",
-                    "description": "Whose economics to rank on: tenant (effective occupancy cost, lower is better) or landlord (discounted net effective rent, higher is better). One of: tenant, landlord.",
-                    "type": "string"
-                  },
-                  "discount_rate_annual": {
-                    "default": 0.08,
-                    "description": "Annual discount rate as a decimal, e.g. 0.08, applied to every proposal (monthly rate = annual ÷ 12, cash flows at the start of each month). Default 0.08, named in warnings when omitted: the ranking can change with the rate.",
-                    "type": "number",
-                    "minimum": 0,
-                    "exclusiveMaximum": true,
-                    "maximum": 1
-                  },
-                  "area_basis": {
-                    "default": "rentable",
-                    "description": "Area the $/SF/yr metric is divided by: rentable (schedule.area_sf, the default) or usable (each proposal's usable_sf, or area_sf ÷ load_factor). Rents and expenses stay quoted per rentable SF; use usable when proposals have different load factors and the tenant needs a fixed usable area. One of: rentable, usable.",
-                    "type": "string"
-                  },
-                  "proposals": {
-                    "minItems": 2,
-                    "maxItems": 20,
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "name": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 200,
-                          "description": "Unique label for the proposal, e.g. building name."
-                        },
-                        "schedule": {
-                          "type": "object",
-                          "properties": {
-                            "commencement_date": {
-                              "type": "string",
-                              "format": "date",
-                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-                              "description": "Rent commencement date, YYYY-MM-DD. Month n starts on this day-of-month (clamped to month end)."
-                            },
-                            "term_months": {
-                              "type": "integer",
-                              "exclusiveMinimum": true,
-                              "maximum": 1200,
-                              "description": "Lease term in months, e.g. 120 for ten years.",
-                              "minimum": 0
-                            },
-                            "area_sf": {
-                              "type": "number",
-                              "exclusiveMinimum": true,
-                              "description": "Rentable square feet, or the quantity leased in unit (kW, MW, units, acres, keys, rooms, spaces) when unit is set.",
-                              "minimum": 0
-                            },
-                            "starting_rent_psf_annual": {
-                              "type": "number",
-                              "minimum": 0,
-                              "description": "Year-one base rent in dollars per SF per year (annual, not monthly), e.g. 42.5; per unit per year when unit is set (a $/kW/month quote × 12)."
-                            },
-                            "escalation": {
-                              "default": {
-                                "type": "none"
-                              },
-                              "description": "How base rent escalates. Omit for flat rent.",
-                              "oneOf": [
-                                {
-                                  "type": "object",
-                                  "properties": {
-                                    "type": {
-                                      "type": "string",
-                                      "description": "One of: none."
-                                    }
-                                  },
-                                  "required": ["type"],
-                                  "description": "Flat rent for the whole term."
-                                },
-                                {
-                                  "type": "object",
-                                  "properties": {
-                                    "type": {
-                                      "type": "string",
-                                      "description": "One of: percent."
-                                    },
-                                    "rate": {
-                                      "type": "number",
-                                      "exclusiveMinimum": true,
-                                      "exclusiveMaximum": true,
-                                      "description": "Bump as a decimal, e.g. 0.03 for 3%. Bumps compound.",
-                                      "minimum": -1,
-                                      "maximum": 10
-                                    },
-                                    "every_months": {
-                                      "default": 12,
-                                      "description": "Months between bumps (12 = annual). The first bump takes effect in month every_months + 1.",
-                                      "type": "integer",
-                                      "exclusiveMinimum": true,
-                                      "maximum": 9007199254740991,
-                                      "minimum": 0
-                                    }
-                                  },
-                                  "required": ["type", "rate"],
-                                  "description": "Percentage bumps: rate_k = starting_rate × (1 + rate)^k."
-                                },
-                                {
-                                  "type": "object",
-                                  "properties": {
-                                    "type": {
-                                      "type": "string",
-                                      "description": "One of: fixed_psf."
-                                    },
-                                    "amount": {
-                                      "type": "number",
-                                      "description": "Dollars per SF per year (or per unit per year when unit is set) added at each bump, e.g. 0.50."
-                                    },
-                                    "every_months": {
-                                      "default": 12,
-                                      "description": "Months between bumps (12 = annual). The first bump takes effect in month every_months + 1.",
-                                      "type": "integer",
-                                      "exclusiveMinimum": true,
-                                      "maximum": 9007199254740991,
-                                      "minimum": 0
-                                    }
-                                  },
-                                  "required": ["type", "amount"],
-                                  "description": "Fixed $/SF bumps: rate_k = starting_rate + amount × k."
-                                }
-                              ]
-                            },
-                            "abated_months": {
-                              "default": [],
-                              "description": "Fully abated (free) months, 1-based from commencement (e.g. [1,2,3] for three months free up front). Each listed month's base rent is zero.",
-                              "maxItems": 1200,
-                              "type": "array",
-                              "items": {
-                                "type": "integer",
-                                "exclusiveMinimum": true,
-                                "maximum": 9007199254740991,
-                                "minimum": 0
-                              }
-                            },
-                            "round_rate_to_cents": {
-                              "default": false,
-                              "description": "Round each step's $/SF/yr to cents, as many lease rent tables do.",
-                              "type": "boolean"
-                            },
-                            "include_monthly": {
-                              "default": false,
-                              "description": "Include a month-by-month table (can be long).",
-                              "type": "boolean"
-                            },
-                            "unit": {
-                              "description": "What area_sf and the per-SF fields measure: sf (default, square feet), kw or mw (data-center critical load), unit (apartment or other unit), acre (ground or yard lease), key or room (hotel), or space (parking). Every number is computed exactly as for square feet; the unit changes labels, steps, and warnings and adds unit and rate_unit to the result. Fields keep their _sf and _psf names: with unit kw, area_sf holds kW and starting_rent_psf_annual holds $/kW/yr. Omit for square feet. One of: sf, kw, mw, unit, acre, key, room, space.",
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "commencement_date",
-                            "term_months",
-                            "area_sf",
-                            "starting_rent_psf_annual"
-                          ],
-                          "description": "Base-rent terms of this proposal (same input as calc_rent_schedule); schedule.area_sf is the rentable area. With schedule.unit (kw, mw, unit, acre, key, room, space), area_sf and every $/SF field of this proposal are per that unit; all proposals must use the same unit."
-                        },
-                        "usable_sf": {
-                          "description": "Usable square feet of this proposal (at most schedule.area_sf). Give this or load_factor, not both; required for area_basis usable.",
-                          "type": "number",
-                          "exclusiveMinimum": true,
-                          "minimum": 0
-                        },
-                        "load_factor": {
-                          "description": "Rentable ÷ usable area, e.g. 1.15 (usable_sf = area_sf ÷ load_factor). Give this or usable_sf, not both.",
-                          "type": "number",
-                          "minimum": 1,
-                          "maximum": 3
-                        },
-                        "ti_allowance_psf": {
-                          "default": 0,
-                          "description": "TI allowance paid by the landlord, USD per rentable SF, once at commencement (not per year).",
-                          "type": "number",
-                          "minimum": 0
-                        },
-                        "other_concessions": {
-                          "default": 0,
-                          "description": "Other cash concessions to the tenant at commencement (moving allowance, buyout), USD.",
-                          "type": "number",
-                          "minimum": 0
-                        },
-                        "leasing_commissions": {
-                          "default": 0,
-                          "description": "Leasing commissions paid by landlord at commencement, USD (landlord perspective only).",
-                          "type": "number",
-                          "minimum": 0
-                        },
-                        "operating_expenses": {
-                          "description": "Operating-expense structure of this proposal: gross, nnn, base_year, or expense_stop, with a lease-year-1 estimate and growth. Tenant perspective adds what the tenant pays; landlord perspective deducts what the landlord bears. Omit to price no operating expenses (as before).",
-                          "oneOf": [
-                            {
-                              "type": "object",
-                              "properties": {
-                                "type": {
-                                  "type": "string",
-                                  "description": "One of: gross."
-                                },
-                                "expense_psf_annual": {
-                                  "default": 0,
-                                  "description": "Estimated operating expenses the landlord pays, $/SF/yr in lease year 1 (used in the landlord perspective; the tenant pays none).",
-                                  "type": "number",
-                                  "minimum": 0
-                                },
-                                "growth_rate_annual": {
-                                  "default": 0,
-                                  "description": "Annual growth of operating expenses as a decimal, e.g. 0.03, compounding each lease year from commencement (lease year 1 is expense_psf_annual).",
-                                  "type": "number",
-                                  "exclusiveMinimum": true,
-                                  "exclusiveMaximum": true,
-                                  "minimum": -1,
-                                  "maximum": 10
-                                }
-                              },
-                              "required": ["type"],
-                              "description": "Full-service gross: the landlord pays all operating expenses; the tenant pays none beyond base rent."
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "type": {
-                                  "type": "string",
-                                  "description": "One of: nnn."
-                                },
-                                "expense_psf_annual": {
-                                  "type": "number",
-                                  "minimum": 0,
-                                  "description": "Estimated operating expenses (CAM, taxes, insurance) for lease year 1, $/SF/yr on rentable area."
-                                },
-                                "growth_rate_annual": {
-                                  "default": 0,
-                                  "description": "Annual growth of operating expenses as a decimal, e.g. 0.03, compounding each lease year from commencement (lease year 1 is expense_psf_annual).",
-                                  "type": "number",
-                                  "exclusiveMinimum": true,
-                                  "exclusiveMaximum": true,
-                                  "minimum": -1,
-                                  "maximum": 10
-                                }
-                              },
-                              "required": ["type", "expense_psf_annual"],
-                              "description": "Net (NNN): the tenant pays all operating expenses, estimated at expense_psf_annual in lease year 1."
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "type": {
-                                  "type": "string",
-                                  "description": "One of: base_year."
-                                },
-                                "expense_psf_annual": {
-                                  "type": "number",
-                                  "minimum": 0,
-                                  "description": "Estimated operating expenses (CAM, taxes, insurance) for lease year 1, $/SF/yr on rentable area."
-                                },
-                                "base_year_psf_annual": {
-                                  "description": "Base-year operating expenses, $/SF/yr. Defaults to expense_psf_annual (the base year is lease year 1).",
-                                  "type": "number",
-                                  "minimum": 0
-                                },
-                                "growth_rate_annual": {
-                                  "default": 0,
-                                  "description": "Annual growth of operating expenses as a decimal, e.g. 0.03, compounding each lease year from commencement (lease year 1 is expense_psf_annual).",
-                                  "type": "number",
-                                  "exclusiveMinimum": true,
-                                  "exclusiveMaximum": true,
-                                  "minimum": -1,
-                                  "maximum": 10
-                                }
-                              },
-                              "required": ["type", "expense_psf_annual"],
-                              "description": "Gross with a base year: the tenant pays operating expenses above the base-year amount."
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "type": {
-                                  "type": "string",
-                                  "description": "One of: expense_stop."
-                                },
-                                "expense_psf_annual": {
-                                  "type": "number",
-                                  "minimum": 0,
-                                  "description": "Estimated operating expenses (CAM, taxes, insurance) for lease year 1, $/SF/yr on rentable area."
-                                },
-                                "stop_psf_annual": {
-                                  "type": "number",
-                                  "minimum": 0,
-                                  "description": "Expense stop, $/SF/yr: the tenant pays operating expenses above this fixed amount."
-                                },
-                                "growth_rate_annual": {
-                                  "default": 0,
-                                  "description": "Annual growth of operating expenses as a decimal, e.g. 0.03, compounding each lease year from commencement (lease year 1 is expense_psf_annual).",
-                                  "type": "number",
-                                  "exclusiveMinimum": true,
-                                  "exclusiveMaximum": true,
-                                  "minimum": -1,
-                                  "maximum": 10
-                                }
-                              },
-                              "required": [
-                                "type",
-                                "expense_psf_annual",
-                                "stop_psf_annual"
-                              ],
-                              "description": "Gross with an expense stop: the tenant pays operating expenses above a fixed $/SF/yr stop."
-                            }
-                          ]
-                        },
-                        "additional_costs_psf_annual": {
-                          "default": 0,
-                          "description": "Other costs the tenant pays on top of base rent, flat $/SF/yr on rentable area (tenant perspective only), e.g. parking. Prefer operating_expenses for opex pass-throughs, which can grow and follow a base year or stop.",
-                          "type": "number",
-                          "minimum": 0
-                        },
-                        "tenant_upfront_costs": {
-                          "default": 0,
-                          "description": "Tenant's own costs at commencement not covered by allowances (TI overage, moving), USD.",
-                          "type": "number",
-                          "minimum": 0
-                        },
-                        "downtime_months": {
-                          "default": 0,
-                          "description": "Landlord perspective: vacant months before this proposal commences (no rent; the landlord carries lease-year-1 operating expenses if operating_expenses is given). The metric is then the level monthly amount over downtime plus term. Ignored for the tenant.",
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 120
-                        }
-                      },
-                      "required": ["name", "schedule"]
-                    },
-                    "description": "2–20 proposals to compare."
-                  }
-                },
-                "required": ["proposals"]
               }
             }
           }
@@ -1756,6 +1160,271 @@
                   "exit_cap_rate",
                   "discount_rate"
                 ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Result: { value, formula, steps, warnings, provenance }.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input; read `issues`, fix the arguments, and retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "CalcInputError, FactLotIdError, InputError, or UnknownTool"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": ["error", "message"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/calc/tx_unequal_appraisal": {
+      "post": {
+        "operationId": "calc_tx_unequal_appraisal",
+        "summary": "Texas unequal appraisal: median of adjusted comparables",
+        "description": "Texas & Houston (Harris County HCAD) property tax unequal-appraisal calculation (Tex. Tax Code §41.43(b)(3) and §42.26(a)(3)): computes the subject's value against the median appraised value of 3–200 adjusted comparable properties with $/SF normalization and cited audit steps. Evidence calculation only: not an appraisal or an opinion of value, not legal or tax advice, and not a substitute for the advice of an attorney. Takes 3–200 comparables chosen by the caller, each with its roll value and the caller's adjustments (percent, USD amount, or $/SF, each with a reason); optionally normalizes each comparable to value per SF of improvement or land area times the subject's area; applies percentages summed or compounded, then amounts; and returns every comparable's normalized and adjusted value, the sorted list, the median (for an even count, the mean of the two middle values), and the subject's value minus the median in USD (subject_minus_median) and as a fraction of the median (subject_minus_median_pct: 0.1554 means 15.54%, a decimal like every rate in FactLot, not 0.1554%), with the statutes cited. Warns on mixed value bases, §42.26(d) and the §23.231 limitation, comparables in another county, fewer than 5 comparables, total adjustments over 25%, a comparable identical to the subject, no adjustments at all (the median is then unadjusted), and, with normalize_by none, a comparable whose area differs from the subject's by more than 25%. Each comparable row carries flags (code and sentence, facts about the inputs, never a reason the tool drops anything): value per SF more than twice or less than half the subject's, a land-to-improvement area ratio more than twice or less than half the subject's, an area the subject has but the comparable lacks. Optional label (up to 80 characters) and address (up to 120) on the subject and each comparable are echoed in the result (subject_label, subject_address, comparables[i].label and .address) for reports. registry_tx_equity_candidates returns calc_args, its candidates in this tool's input shape, for the caller to review and edit before calling this tool. It does not choose comparables, invent adjustments, or say whether to protest. Deterministic: the same inputs always give the same result, with formula ID calc.tx_unequal_appraisal@1, every step, and any warnings.",
+        "x-openai-isConsequential": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tax_year": {
+                    "type": "integer",
+                    "minimum": 1982,
+                    "maximum": 2100,
+                    "description": "Tax year of the values compared, e.g. 2027. Decides which text of §42.26(d) applies."
+                  },
+                  "subject": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "description": "Identifier of the subject property, e.g. its FactLot parcel ID.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80,
+                        "description": "A name to print for this property in reports (up to 80 characters), e.g. its street address or the caller's comp number. Echoed in the result; not used in the arithmetic."
+                      },
+                      "address": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120,
+                        "description": "The property's address as the caller wants it printed (up to 120 characters). Echoed in the result; not used in the arithmetic."
+                      },
+                      "county_fips": {
+                        "type": "string",
+                        "pattern": "^[0-9]{3}$",
+                        "description": "Texas county FIPS code, 3 digits, e.g. \"201\" for Harris. Optional; used only to warn when a comparable is in a different county (appraisal district) from the subject."
+                      },
+                      "value": {
+                        "type": "number",
+                        "exclusiveMinimum": true,
+                        "description": "The subject's value from the appraisal roll (or the value at issue), USD.",
+                        "minimum": 0
+                      },
+                      "value_basis": {
+                        "type": "string",
+                        "description": "Which roll value this is: \"appraised\" (after any limitation) or \"market\". Use the same basis for the subject and every comparable. One of: appraised, market."
+                      },
+                      "improvement_area_sf": {
+                        "description": "Improvement (building) area, SF. Required when normalize_by is improvement_area_sf.",
+                        "type": "number",
+                        "exclusiveMinimum": true,
+                        "minimum": 0
+                      },
+                      "land_area_sf": {
+                        "description": "Land area, SF. Required when normalize_by is land_area_sf.",
+                        "type": "number",
+                        "exclusiveMinimum": true,
+                        "minimum": 0
+                      },
+                      "circuit_breaker_23_231": {
+                        "default": false,
+                        "description": "Whether the subject is subject to the §23.231 limitation on appraised value (the circuit breaker for non-homestead property). Only used for warnings about which value §42.26(d) compares.",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": ["value", "value_basis"],
+                    "additionalProperties": false,
+                    "description": "The property whose value is compared."
+                  },
+                  "normalize_by": {
+                    "default": "none",
+                    "description": "\"none\" compares whole values. \"improvement_area_sf\" or \"land_area_sf\" converts each comparable to value per SF of that area and multiplies by the subject's same area before adjusting; the subject and every comparable must then have that area. One of: none, improvement_area_sf, land_area_sf.",
+                    "type": "string"
+                  },
+                  "adjustment_combine": {
+                    "default": "sum",
+                    "description": "\"sum\" adds a comparable's percentage adjustments and applies the total once (the usual adjustment grid); \"compound\" multiplies (1 + each percentage). One of: sum, compound.",
+                    "type": "string"
+                  },
+                  "comparables": {
+                    "minItems": 3,
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "description": "Identifier of the comparable, e.g. its FactLot parcel ID or account number. Must differ from the subject's and from every other comparable's.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80,
+                          "description": "A name to print for this property in reports (up to 80 characters), e.g. its street address or the caller's comp number. Echoed in the result; not used in the arithmetic."
+                        },
+                        "address": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120,
+                          "description": "The property's address as the caller wants it printed (up to 120 characters). Echoed in the result; not used in the arithmetic."
+                        },
+                        "county_fips": {
+                          "type": "string",
+                          "pattern": "^[0-9]{3}$",
+                          "description": "Texas county FIPS code, 3 digits, e.g. \"201\" for Harris. Optional; used only to warn when a comparable is in a different county (appraisal district) from the subject."
+                        },
+                        "value": {
+                          "type": "number",
+                          "exclusiveMinimum": true,
+                          "description": "The comparable's value from the appraisal roll, USD.",
+                          "minimum": 0
+                        },
+                        "value_basis": {
+                          "type": "string",
+                          "description": "Which roll value this is: \"appraised\" (after any limitation) or \"market\". Use the same basis for the subject and every comparable. One of: appraised, market."
+                        },
+                        "improvement_area_sf": {
+                          "description": "Improvement (building) area, SF. Required when normalize_by is improvement_area_sf.",
+                          "type": "number",
+                          "exclusiveMinimum": true,
+                          "minimum": 0
+                        },
+                        "land_area_sf": {
+                          "description": "Land area, SF. Required when normalize_by is land_area_sf.",
+                          "type": "number",
+                          "exclusiveMinimum": true,
+                          "minimum": 0
+                        },
+                        "citation": {
+                          "type": "object",
+                          "properties": {
+                            "fact_id": {
+                              "description": "FactLot fact ID of the comparable's value, if it came from the registry.",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            },
+                            "document_id": {
+                              "description": "FactLot document ID of the source (e.g. the appraisal roll file).",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            },
+                            "locator": {
+                              "description": "Where in the source the value is: row, account number, page.",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            },
+                            "as_of": {
+                              "description": "Date the value was read or certified, YYYY-MM-DD.",
+                              "type": "string",
+                              "format": "date",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                            }
+                          },
+                          "additionalProperties": false,
+                          "description": "Where the comparable's value comes from. Passed through to the output unchanged."
+                        },
+                        "adjustments": {
+                          "default": [],
+                          "description": "Adjustments to this comparable, each with a reason. Percentages are applied first (summed or compounded per adjustment_combine), then amounts and $/SF adjustments.",
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100,
+                                "description": "What the adjustment is for, e.g. \"age\", \"size\", \"condition\"."
+                              },
+                              "kind": {
+                                "type": "string",
+                                "description": "\"percent\": a decimal share of the normalized value (0.05 for +5%, -0.02 for -2%); \"amount\": USD added to the value (negative to deduct); \"psf\": USD per SF of the normalizing area, multiplied by the subject's area (only with normalize_by other than \"none\"). One of: percent, amount, psf."
+                              },
+                              "value": {
+                                "type": "number",
+                                "description": "The adjustment: a decimal between -1 and 1 for percent (0.05, not 5), else USD or USD/SF. Positive raises the comparable's value."
+                              },
+                              "reason": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 300,
+                                "description": "Why the adjustment is made, in the caller's words (e.g. \"comp built 1998, subject 2006\"). Required: FactLot never invents an adjustment."
+                              }
+                            },
+                            "required": ["label", "kind", "value", "reason"],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": ["value", "value_basis"],
+                      "additionalProperties": false
+                    },
+                    "description": "The comparable properties, 3 to 200, chosen by the caller. Values must be on the same basis as the subject's."
+                  }
+                },
+                "required": ["tax_year", "subject", "comparables"],
+                "additionalProperties": false
               }
             }
           }

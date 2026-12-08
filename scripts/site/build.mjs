@@ -679,7 +679,9 @@ for (const m of manifest) {
         ["REST", `<code>https://api.factlot.com${esc(tool.path)}</code>`],
         ["MCP", "<code>https://api.factlot.com/mcp</code>"],
       ]),
+      scripts: ["/try/calculators.js"],
       body: `<p class="lede">${esc(m.description)}</p>
+<section class="fl-tool-box" data-fl-calc="${esc(m.slug)}" data-fl-endpoint="${esc(tool.path)}" data-fl-example="${esc(JSON.stringify(kase.input))}"></section>
 ${read(fragmentRel)}
 <h2 id="example">Worked example</h2>
 <p>Inputs from FactLot's shared test case "${esc(m.example_case)}", which the TypeScript and Python libraries must both reproduce:</p>
@@ -809,14 +811,16 @@ ${rows
           "Texas property tax protest deadline",
         ],
       ],
-      body: fill(read("site/_content/texas-protest-deadline.html"), {
-        TX_RULE_ID: esc(`${rule.id}@${rule.version}`),
-        TX_TABLE: table,
-        TX_NEXT_YEAR: String(years[0]),
-        TX_NEXT_SUMMARY: nextSummary,
-        TX_SOURCES: sources,
-        TX_CHECKED: long(rule.verification.verified_at),
-      }),
+      scripts: ["/try/calculators.js"],
+      body: `<section class="fl-tool-box" data-fl-calc="texas-protest-deadline" data-fl-endpoint="/v1/rules/tx_property_tax_protest_deadline" data-fl-example="${esc(JSON.stringify({ tax_year: years[0], notice_delivered_date: `${years[0]}-04-10` }))}"></section>
+${fill(read("site/_content/texas-protest-deadline.html"), {
+  TX_RULE_ID: esc(`${rule.id}@${rule.version}`),
+  TX_TABLE: table,
+  TX_NEXT_YEAR: String(years[0]),
+  TX_NEXT_SUMMARY: nextSummary,
+  TX_SOURCES: sources,
+  TX_CHECKED: long(rule.verification.verified_at),
+})}`,
     },
     [
       "site/_content/texas-protest-deadline.html",
@@ -831,6 +835,7 @@ const geoRel = "site/_content/coverage-geometry.json";
 const geo = readJson(geoRel);
 
 let houstonSummaryJson;
+let houstonSubmarketsCsv;
 // --- /houston/ & /texas/ hubs -----------------------------------------------------------------------
 
 {
@@ -847,25 +852,49 @@ let houstonSummaryJson;
   const galvestonCount = (
     galvestonCounty?.hosted_parcels ?? 10088
   ).toLocaleString("en-US");
+  const houstonSubmarketsRel = "site/_data/houston-submarkets.json";
+  const houstonSubmarkets = readJson(houstonSubmarketsRel);
+
+  const submarketBenchTable = `<h2 id="submarket-benchmarks">Greater Houston CRE submarket benchmarks (live asking rents &amp; HCAD)</h2>
+<p>Verified asking-rent medians across ${houstonSubmarkets.reduce((a, s) => a + (s.benchmarks?.observedSuites ?? 0), 0).toLocaleString("en-US")} observed commercial suites in FactLot &amp; Fact Lease's Greater Houston ledger, paired with 5-year Harris County (HCAD) commercial rolls. Download the open dataset as <a href="/houston/submarkets.csv">CSV</a> or <a href="/houston/summary.json">JSON</a>.</p>
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Houston submarket</th>
+      <th scope="col">Observed suites</th>
+      <th scope="col">Median asking rent</th>
+      <th scope="col">P25–P75 IQR</th>
+      <th scope="col">Median suite SF</th>
+    </tr>
+  </thead>
+  <tbody>
+${houstonSubmarkets
+  .map((s) => {
+    const b = s.benchmarks;
+    return `    <tr><th scope="row"><a href="/houston/${s.slug}/">${esc(s.shortName)}</a></th><td>${b.observedSuites.toLocaleString("en-US")} (n=${b.statedRentN} stated)</td><td><strong>$${b.medianRentPsfYr.toFixed(2)}/SF/yr</strong></td><td>$${b.p25RentPsfYr.toFixed(2)}–$${b.p75RentPsfYr.toFixed(2)}/SF</td><td>${b.medianSuiteSf.toLocaleString("en-US")} SF</td></tr>`;
+  })
+  .join("\n")}
+  </tbody>
+</table>`;
 
   addPage(
     {
       urlPath: "/houston/",
-      title:
-        "Houston Commercial Real Estate (CRE) Data, HCAD Rolls & Calculators | FactLot",
-      description: `Greater Houston commercial real estate (CRE) intelligence on FactLot: ${harrisCount} Harris County (HCAD) commercial parcels, ${galvestonCount} Galveston parcels, 5-year tax rolls (2022–2026), 8 Houston submarket hubs, 26 CRE calculators, and live Fact Lease asking rents.`,
+      title: "Houston Commercial Real Estate (CRE) & HCAD Data | FactLot",
+      description: `Greater Houston commercial real estate (CRE) intelligence on FactLot: ${harrisCount} Harris County (HCAD) commercial parcels, ${galvestonCount} Galveston parcels, 5-year tax rolls (2022–2026), 8 Houston submarket benchmarks, live HCAD lookup, and 26 interactive CRE calculators.`,
       h1: "Houston Commercial Real Estate (CRE): cited HCAD data, submarkets & calculators",
       crumbs: [
         ["/texas/", "Texas"],
         ["/houston/", "Houston CRE"],
       ],
       figure: texasMap(geo, hubCounties, "harris"),
+      scripts: ["/try/hcad-lookup.js"],
       jsonld: [
         {
           "@context": "https://schema.org",
           "@type": "Dataset",
           name: "FactLot Greater Houston Commercial Real Estate (HCAD & Galveston) Registry",
-          description: `Cited commercial real estate parcel registry for Greater Houston covering ${harrisCount} Harris County (HCAD) commercial parcels across 2022–2026 rolls and ${galvestonCount} Galveston County commercial parcels across 2023–2026 rolls, with canonical fl:parcel:* IDs and source-level provenance.`,
+          description: `Cited commercial real estate parcel registry for Greater Houston covering ${harrisCount} Harris County (HCAD) commercial parcels across 2022–2026 rolls and ${galvestonCount} Galveston County commercial parcels across 2023–2026 rolls, with submarket asking-rent benchmarks and canonical fl:parcel:* IDs.`,
           url: `${SITE}/houston/`,
           isAccessibleForFree: true,
           license: "https://www.apache.org/licenses/LICENSE-2.0",
@@ -876,6 +905,11 @@ let houstonSummaryJson;
               "@type": "DataDownload",
               encodingFormat: "application/json",
               contentUrl: `${SITE}/houston/summary.json`,
+            },
+            {
+              "@type": "DataDownload",
+              encodingFormat: "text/csv",
+              contentUrl: `${SITE}/houston/submarkets.csv`,
             },
           ],
         },
@@ -926,26 +960,29 @@ let houstonSummaryJson;
           ],
         },
       ],
-      body: fill(read("site/_content/houston.html"), {
+      body: `${fill(read("site/_content/houston.html"), {
         HARRIS_PARCELS: harrisCount,
         GALVESTON_PARCELS: galvestonCount,
         TX_TOTAL_PARCELS: hubTotal.toLocaleString("en-US"),
-      }),
+      }).replace(
+        '<h2 id="snapshot">',
+        `<section class="fl-tool-box" data-fl-hcad-lookup="1"></section>\n${submarketBenchTable}\n<h2 id="snapshot">`,
+      )}`,
     },
     [
       "site/_content/houston.html",
       "site/_data/texas-counties.json",
+      houstonSubmarketsRel,
       "scripts/site/texas-pages.mjs",
     ],
   );
 
-  // Machine-readable Greater Houston CRE summary JSON for AI agents & Dataset distribution.
-  const houstonSubmarketsRel = "site/_data/houston-submarkets.json";
-  const houstonSubmarkets = readJson(houstonSubmarketsRel);
+  // Machine-readable Greater Houston CRE summary JSON + CSV for AI agents & Google Dataset Search.
   houstonSummaryJson = `${JSON.stringify(
     {
       name: "FactLot Greater Houston Commercial Real Estate Summary",
       url: `${SITE}/houston/`,
+      csv_url: `${SITE}/houston/submarkets.csv`,
       generated_at: TODAY,
       harris_county_hcad: {
         hosted_parcels: harrisCounty?.hosted_parcels ?? 87717,
@@ -968,20 +1005,59 @@ let houstonSummaryJson;
         mcp: "https://factlease.com/mcp",
       },
       mcp_endpoint: "https://api.factlot.com/mcp",
+      mcp_packs: {
+        houston: "https://api.factlot.com/mcp?pack=houston",
+        core: "https://api.factlot.com/mcp?pack=core",
+        all: "https://api.factlot.com/mcp",
+      },
       submarkets: houstonSubmarkets.map((s) => ({
         slug: s.slug,
         name: s.name,
         url: `${SITE}/houston/${s.slug}/`,
         zip_codes: s.zipCodes,
         corridors: s.corridors,
+        asking_rent_benchmarks: {
+          observed_suites: s.benchmarks.observedSuites,
+          stated_rent_n: s.benchmarks.statedRentN,
+          median_rent_psf_yr: s.benchmarks.medianRentPsfYr,
+          p25_rent_psf_yr: s.benchmarks.p25RentPsfYr,
+          p75_rent_psf_yr: s.benchmarks.p75RentPsfYr,
+          median_suite_sf: s.benchmarks.medianSuiteSf,
+          by_use: s.benchmarks.byUse,
+        },
+        cited_hcad_flagship_parcels: s.flagshipParcels ?? [],
       })),
     },
     null,
     2,
   )}\n`;
 
+  const csvEsc = (v) => `"${String(v ?? "").replaceAll('"', '""')}"`;
+  houstonSubmarketsCsv =
+    [
+      "slug,submarket,url,zip_codes,observed_suites,stated_rent_n,median_rent_psf_yr,p25_rent_psf_yr,p75_rent_psf_yr,median_suite_sf,corridors",
+      ...houstonSubmarkets.map((s) =>
+        [
+          s.slug,
+          s.name,
+          `${SITE}/houston/${s.slug}/`,
+          s.zipCodes.join(" "),
+          s.benchmarks.observedSuites,
+          s.benchmarks.statedRentN,
+          s.benchmarks.medianRentPsfYr.toFixed(2),
+          s.benchmarks.p25RentPsfYr.toFixed(2),
+          s.benchmarks.p75RentPsfYr.toFixed(2),
+          s.benchmarks.medianSuiteSf,
+          s.corridors,
+        ]
+          .map(csvEsc)
+          .join(","),
+      ),
+    ].join("\n") + "\n";
+
   // 8 Greater Houston CRE submarket cluster pages (/houston/<slug>/).
   for (const s of houstonSubmarkets) {
+    const b = s.benchmarks;
     const zipLinks = s.zipCodes
       .map(
         (z) =>
@@ -995,26 +1071,56 @@ let houstonSummaryJson;
       .filter((o) => o.slug !== s.slug)
       .map(
         (o) =>
-          `<li><a href="/houston/${o.slug}/">${esc(o.shortName)} CRE</a></li>`,
+          `<li><a href="/houston/${o.slug}/">${esc(o.shortName)} CRE ($${o.benchmarks.medianRentPsfYr.toFixed(2)}/SF)</a></li>`,
       )
       .join("\n");
+    const useSummary = Object.entries(b.byUse)
+      .sort((a, c) => c[1] - a[1])
+      .map(([k, v]) => `${k}: ${v}`)
+      .join(" · ");
+    const flagshipHtml =
+      s.flagshipParcels && s.flagshipParcels.length > 0
+        ? `<h2 id="hcad-benchmarks">Cited 2026 HCAD flagship commercial properties in ${esc(s.shortName)}</h2>
+<p>Verified Harris Central Appraisal District (HCAD) commercial parcel roll figures (as of 2026-11-01, <code>real_acct.txt</code>). Click any property to launch the interactive Texas §42.26 unequal-appraisal calculator pre-loaded with its HCAD value and SF.</p>
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Property &amp; HCAD account</th>
+      <th scope="col">2026 HCAD appraised</th>
+      <th scope="col">Improvement SF</th>
+      <th scope="col">Assessed $/SF</th>
+      <th scope="col">HCAD nbhd</th>
+      <th scope="col">Tax equity check</th>
+    </tr>
+  </thead>
+  <tbody>
+${s.flagshipParcels
+  .map(
+    (p) =>
+      `    <tr><th scope="row">${esc(p.label)}<br /><span class="small"><code>${esc(p.account)}</code></span></th><td>$${p.appraisedValue.toLocaleString("en-US")}</td><td>${p.areaSf.toLocaleString("en-US")} SF</td><td><strong>$${p.psf.toFixed(2)}/SF</strong></td><td><code>${esc(p.neighborhood)}</code></td><td><a href="/calculators/texas-unequal-appraisal/?val=${p.appraisedValue}&amp;sf=${p.areaSf}&amp;label=${encodeURIComponent(p.label)}">Run §42.26 math →</a></td></tr>`,
+  )
+  .join("\n")}
+  </tbody>
+</table>`
+        : "";
     addPage(
       {
         urlPath: `/houston/${s.slug}/`,
         title: s.title,
         description: s.description,
-        h1: `${s.name}: Houston CRE data, HCAD rolls & underwriting`,
+        h1: `${s.name} commercial real estate: HCAD rolls & asking-rent benchmarks`,
         crumbs: [
           ["/texas/", "Texas"],
           ["/houston/", "Houston CRE"],
           [`/houston/${s.slug}/`, s.shortName],
         ],
         figure: texasMap(geo, hubCounties, "harris"),
+        scripts: ["/try/hcad-lookup.js"],
         jsonld: [
           {
             "@context": "https://schema.org",
             "@type": "Dataset",
-            name: `${s.name} Commercial Real Estate Parcel & Appraisal Reference`,
+            name: `${s.name} Commercial Real Estate Benchmarks & HCAD Roll Dataset`,
             description: s.description,
             url: `${SITE}/houston/${s.slug}/`,
             isAccessibleForFree: true,
@@ -1024,22 +1130,45 @@ let houstonSummaryJson;
               "@type": "Place",
               name: `${s.name}, Houston, Texas`,
             },
+            distribution: [
+              {
+                "@type": "DataDownload",
+                encodingFormat: "application/json",
+                contentUrl: `${SITE}/houston/summary.json`,
+              },
+              {
+                "@type": "DataDownload",
+                encodingFormat: "text/csv",
+                contentUrl: `${SITE}/houston/submarkets.csv`,
+              },
+            ],
           },
         ],
         body: `<p class="lede">${esc(s.description)}</p>
+<div class="fl-kpis">
+  <div class="fl-kpi"><span class="fl-kpi-label">Median Asking Rent</span><strong class="fl-kpi-val">$${b.medianRentPsfYr.toFixed(2)}/SF/yr</strong></div>
+  <div class="fl-kpi"><span class="fl-kpi-label">P25–P75 Asking Range</span><strong class="fl-kpi-val">$${b.p25RentPsfYr.toFixed(2)}–$${b.p75RentPsfYr.toFixed(2)}</strong></div>
+  <div class="fl-kpi"><span class="fl-kpi-label">Observed Suites</span><strong class="fl-kpi-val">${b.observedSuites.toLocaleString("en-US")} (n=${b.statedRentN} stated)</strong></div>
+  <div class="fl-kpi"><span class="fl-kpi-label">Median Suite Size</span><strong class="fl-kpi-val">${b.medianSuiteSf.toLocaleString("en-US")} SF</strong></div>
+</div>
 <p class="actions">
-  <a class="button primary" href="/texas/harris/">Harris County (HCAD) roll</a>
-  <a class="button" href="https://factlease.com/houston" rel="noopener">Live Houston asking rents</a>
+  <a class="button primary" href="/calculators/texas-unequal-appraisal/">Run §42.26 tax calculator</a>
+  <a class="button" href="/texas/harris/">Harris County (HCAD) roll</a>
+  <a class="button" href="/houston/submarkets.csv">Download CSV</a>
   <a class="button" href="/connect/">Connect via MCP</a>
 </p>
+${flagshipHtml}
+<section class="fl-tool-box" data-fl-hcad-lookup="1"></section>
 <h2 id="profile">Submarket profile &amp; corridors</h2>
 <table>
   <tbody>
     <tr><th scope="row">Submarket</th><td>${esc(s.name)}</td></tr>
     <tr><th scope="row">Key corridors</th><td>${esc(s.corridors)}</td></tr>
     <tr><th scope="row">Core ZIP codes (live asking rents)</th><td>${zipLinks}</td></tr>
+    <tr><th scope="row">Observed inventory mix</th><td>${esc(useSummary)}</td></tr>
     <tr><th scope="row">Primary asset classes</th><td>${esc(s.assetClasses)}</td></tr>
     <tr><th scope="row">Appraisal district coverage</th><td>${harrisCount} Harris County (HCAD) commercial parcels (2022–2026) &amp; ${galvestonCount} Galveston parcels</td></tr>
+    <tr><th scope="row">Open data exports</th><td><a href="/houston/summary.json">JSON summary</a> &middot; <a href="/houston/submarkets.csv">CSV table</a> &middot; <code>https://api.factlot.com/mcp?pack=houston</code></td></tr>
   </tbody>
 </table>
 <h2 id="hcad">Cited HCAD public-record coverage</h2>
@@ -1049,7 +1178,7 @@ let houstonSummaryJson;
   <li><strong>For brokers &amp; tenant reps:</strong> ${esc(s.brokerWorkflow)}</li>
   <li><strong>For commercial owners &amp; asset managers:</strong> ${esc(s.ownerWorkflow)}</li>
 </ul>
-<h2 id="calculators">Recommended calculators for ${esc(s.shortName)}</h2>
+<h2 id="calculators">Interactive calculators for ${esc(s.shortName)}</h2>
 <ul>
 ${calcLinks}
 </ul>
@@ -1066,8 +1195,7 @@ ${siblingLinks}
   addPage(
     {
       urlPath: "/texas/",
-      title:
-        "Texas Commercial Real Estate (CRE) Data, Appraisal Rolls & Tax Evidence | FactLot",
+      title: "Texas Commercial Real Estate & Appraisal Data | FactLot",
       description: `Texas commercial real estate (CRE) data and property tax evidence on FactLot: ${hubTotal.toLocaleString("en-US")} commercial parcels across ${countWord(hubCounties.length)} Texas counties including Houston (Harris), Dallas, Austin (Travis) and Collin, with multi-year appraisal rolls, unequal-appraisal arithmetic, and statutory deadlines. Software, not advice.`,
       h1: "Texas commercial real estate (CRE) data and unequal-appraisal evidence, cited to the roll",
       crumbs: [["/texas/", "Texas"]],
@@ -1084,6 +1212,18 @@ ${siblingLinks}
           license: "https://www.apache.org/licenses/LICENSE-2.0",
           creator: { "@id": `${SITE}/#organization` },
           spatialCoverage: { "@type": "Place", name: "Texas, United States" },
+          distribution: [
+            {
+              "@type": "DataDownload",
+              encodingFormat: "application/json",
+              contentUrl: `${SITE}/coverage.json`,
+            },
+            {
+              "@type": "DataDownload",
+              encodingFormat: "application/json",
+              contentUrl: `${SITE}/houston/summary.json`,
+            },
+          ],
         },
       ],
       body: fill(read("site/_content/texas.html"), {
@@ -1151,16 +1291,21 @@ const fieldsOf = (fips) => {
         ],
         lead: countyReadouts(c),
         figure: texasMap(geo, counties, c.slug),
-        body: countyBody(
-          c,
-          countyTpl,
-          Boolean(e),
-          placeFieldsText(
-            `${c.name} County`,
-            fieldsOf([`48${c.county_fips}`]),
-            fieldLabels,
+        scripts: c.slug === "harris" ? ["/try/hcad-lookup.js"] : [],
+        body:
+          (c.slug === "harris"
+            ? '<section class="fl-tool-box" data-fl-hcad-lookup="1"></section>\n'
+            : "") +
+          countyBody(
+            c,
+            countyTpl,
+            Boolean(e),
+            placeFieldsText(
+              `${c.name} County`,
+              fieldsOf([`48${c.county_fips}`]),
+              fieldLabels,
+            ),
           ),
-        ),
       },
       [
         fieldsRel,
@@ -1544,10 +1689,25 @@ ${Object.keys(byState)
           description,
           mainEntity: {
             "@type": "Organization",
+            "@id": `${SITE}/#organization`,
             name: "FactLot",
+            alternateName: "FactLot.com",
             url: `${SITE}/`,
+            logo: `${SITE}/icon-512.png`,
             email: CONTACT,
-            sameAs: [REPO],
+            areaServed: ["Houston, TX", "Texas", "United States"],
+            subOrganization: {
+              "@type": "Organization",
+              "@id": "https://factlease.com/#organization",
+              name: "Fact Lease",
+              url: "https://factlease.com/",
+            },
+            sameAs: [
+              REPO,
+              "https://github.com/9mp96ygnbk-alt/factlot-core",
+              "https://github.com/9mp96ygnbk-alt/factlot-os",
+              "https://record.factlot.com",
+            ],
             address: {
               "@type": "PostalAddress",
               postOfficeBoxNumber: box[1],
@@ -1804,6 +1964,10 @@ fs.writeFileSync(
   connectJson(connectRaw, VERSION, restReferenceJson(restEntries)),
 );
 fs.writeFileSync(path.join(out, "houston", "summary.json"), houstonSummaryJson);
+fs.writeFileSync(
+  path.join(out, "houston", "submarkets.csv"),
+  houstonSubmarketsCsv,
+);
 
 // The catalog agents read: /coverage.json, from hosted.json, the source configs and the tool catalog.
 fs.writeFileSync(

@@ -47,13 +47,12 @@ in catalog order (a test keeps it at 30 or fewer and checks that this page lists
   `calc_lease_remeasurement_asc842`, `calc_multifamily_rent_roll`, `calc_cam_reconciliation_batch`
 - Debt, returns, and valuation: `calc_debt_sizing`, `calc_amortization_schedule`, `calc_npv`,
   `calc_irr`, `calc_dcf_pro_forma`, `calc_direct_cap`, `calc_equity_waterfall`, `calc_exchange_1031`
-- Hotels and rules: `calc_hotel_metrics`, `rules_tx_property_tax_protest_deadline`
-- IDs and documents: `id_parcel`, `id_space`, `id_document`, `doc_verify_facts`,
-  `doc_abstract_lease`, `doc_predicates` (the lease predicate catalog: shapes, examples, what is checked)
+- Texas property tax and rules: `calc_tx_unequal_appraisal`, `rules_tx_property_tax_protest_deadline`
+- IDs and documents: `id_parcel`, `id_document`, `doc_verify_facts`, `doc_abstract_lease`
 - Registry: `registry_search_address`, `registry_get`, `registry_search_entities`,
-  `registry_resolve_parcel`. The hosted API serves them for the regions `registry_coverage` lists, so
-  its `/openapi-3.0.json` has all 30 operations. A server with no registry omits these four and has
-  the other 26.
+  `registry_resolve_parcel`, `registry_resolve_external`, `registry_tx_equity_candidates`. The hosted API serves them for the regions `registry_coverage` lists (including 87,717 Harris County / Houston HCAD commercial parcels), so
+  its `/openapi-3.0.json` has all 30 operations. A server with no registry omits these six and has
+  the other 24.
 
 Everything else, such as `calc_lease_vs_own`, `calc_prepayment_and_defeasance`, `calc_capex_recovery`,
 `calc_critical_dates`, `id_building`, `fact_validate`, `doc_compare`, `lease_comp_search`, and the other registry tools, is in the complete OpenAPI 3.1 document

@@ -4,12 +4,13 @@
 
 - **Homepage:** https://factlot.com/
 - **Houston CRE Hub:** https://factlot.com/houston/
-- **Houston Machine Summary JSON:** https://factlot.com/houston/summary.json
+- **Houston Machine Summary JSON & CSV:** https://factlot.com/houston/summary.json · https://factlot.com/houston/submarkets.csv
 - **Harris County (HCAD) Appraisal Roll:** https://factlot.com/texas/harris/
 - **Texas 18-County CRE Hub:** https://factlot.com/texas/
-- **All 26 CRE Calculators:** https://factlot.com/calculators/
+- **All 26 CRE Calculators (Interactive Browser + API):** https://factlot.com/calculators/
 - **Companion Live Asking-Rent Ledger (Fact Lease):** https://factlease.com/houston
-- **Hosted Remote MCP Server (Zero Key Free Tier):** https://api.factlot.com/mcp
+- **Hosted Remote MCP Server (Full 67 Tools):** https://api.factlot.com/mcp
+- **Scoped MCP Packs (Cursor / Copilot Studio Friendly):** `https://api.factlot.com/mcp?pack=core` (20 core CRE + HCAD tools) · `https://api.factlot.com/mcp?pack=houston` (13 Houston CRE & Texas tax protest tools)
 - **OpenAPI 3.1 Specification:** https://api.factlot.com/openapi.json
 - **A2A Agent Card:** https://factlot.com/.well-known/agent.json
 - **MCP Discovery Manifest:** https://factlot.com/.well-known/mcp.json
@@ -27,15 +28,15 @@ FactLot is built from the ground up for **Houston CRE** and **Texas commercial r
 - **National Footprint:** `1,099,275` hosted commercial parcels across **87 U.S. counties in 13 states + Washington, D.C.**
 - **Companion Houston Asking-Rent Ledger (Fact Lease):** Dated, sourced public-web commercial asking rents across Greater Houston (`$18/SF/yr` citywide median across `n=1,370` stated per-SF rents and `3,523` observed suites, as of `2026-11-04`), accessible at https://factlease.com/houston and via MCP at https://factlease.com/mcp.
 
-### Greater Houston CRE Submarket Hubs on FactLot
-1. **Downtown Houston CBD:** https://factlot.com/houston/downtown/ — Class-A office towers, adaptive reuse, HCAD neighborhood `5900.00` comps, and CBD tax/NER underwriting.
-2. **Energy Corridor (I-10 West):** https://factlot.com/houston/energy-corridor/ — Corporate headquarters campuses, Class-A office, tenant rep lease comparisons, and TI/free-rent NER modeling.
-3. **Galleria & Uptown Houston:** https://factlot.com/houston/galleria-uptown/ — High-density mixed-use, urban retail, trophy office along Post Oak & Westheimer, CAM reconciliation, and cap-rate valuation.
-4. **Port of Houston & Ship Channel Industrial:** https://factlot.com/houston/port-ship-channel/ — Container-adjacent logistics, rail-served manufacturing, heavy-power industrial across Pasadena, La Porte, Baytown, and Southeast Houston.
-5. **Texas Medical Center (TMC):** https://factlot.com/houston/texas-medical-center/ — Medical office buildings (MOB), clinical research campuses, life-science facilities, and healthcare WALT/debt sizing.
-6. **Katy Freeway & West Houston:** https://factlot.com/houston/katy-west-houston/ — Modern tilt-wall industrial distribution, medical/suburban office along I-10 West and Grand Parkway (SH 99).
-7. **Westchase District:** https://factlot.com/houston/westchase/ — Value-add office, corporate service centers, and flex campuses along Beltway 8 & Westheimer, unequal-appraisal protest comps.
-8. **North Houston, IAH & Beltway 8 Logistics:** https://factlot.com/houston/north-houston-logistics/ — Air-cargo distribution, bulk warehouse parks along I-45 North, Hardy Toll Road, and Bush Intercontinental (IAH).
+### Greater Houston CRE Submarket Benchmarks (Verified Asking Rents & Cited 2026 HCAD)
+1. **Downtown Houston CBD:** https://factlot.com/houston/downtown/ — `$21.52/SF/yr` median asking rent (`P25–P75: $18.00–$26.79`, `n=66` stated across `271` observed suites; median `5,127 SF`). Cited 2026 HCAD flagship office towers (`5900.00` / `5900.01`): 609 Main St (`$510.4M`, `1,322,904 SF`, `$385.85/SF`), 1000 Louisiana St (`$303.8M`, `1,871,418 SF`, `$162.31/SF`), 700 Louisiana St (`$214.4M`, `1,422,695 SF`, `$150.69/SF`), 1000 Main St (`$190.8M`, `1,181,384 SF`, `$161.47/SF`), 1200 Smith St (`$140.6M`, `1,181,743 SF`, `$119.02/SF`).
+2. **Energy Corridor (I-10 West):** https://factlot.com/houston/energy-corridor/ — `$19.50/SF/yr` median asking rent (`P25–P75: $17.50–$24.00`, `n=111` stated across `276` observed suites; median `2,558 SF`). Cited 2026 HCAD flagship campuses (`9650.20` / `9851.00`): 15375 Memorial Dr (`$51.9M`, `761,020 SF`, `$68.20/SF`), 11700 Katy Fwy (`$46.3M`, `761,817 SF`, `$60.75/SF`), 580 Westlake Park Blvd (`$30.9M`, `1,180,626 SF`, `$26.14/SF`).
+3. **Galleria & Uptown Houston:** https://factlot.com/houston/galleria-uptown/ — `$23.32/SF/yr` median asking rent (`P25–P75: $18.01–$25.86`, `n=141` stated across `456` observed suites; median `3,015 SF`). Cited 2026 HCAD flagship towers (`5906.01`): 2800 Post Oak Blvd (`$286.2M`, `3,103,256 SF`, `$92.22/SF`), 1700 Post Oak Blvd (`$135.0M`, `718,281 SF`, `$187.97/SF`).
+4. **Port of Houston & Ship Channel Industrial:** https://factlot.com/houston/port-ship-channel/ — `$12.50/SF/yr` median asking rent (`P25–P75: $12.50–$12.51`, `n=25` stated across `50` observed suites; median `2,559 SF`), backed by Harris (HCAD) & Galveston industrial rolls.
+5. **Texas Medical Center (TMC):** https://factlot.com/houston/texas-medical-center/ — `$24.90/SF/yr` median asking rent (`P25–P75: $22.51–$25.30`, `n=16` stated across `171` observed suites; median `1,853 SF`). Cited 2026 HCAD flagship MOB (`5930.00`): 6410 Fannin St (`$33.5M`, `370,308 SF`, `$90.58/SF`).
+6. **Katy Freeway & West Houston:** https://factlot.com/houston/katy-west-houston/ — `$24.00/SF/yr` median asking rent (`P25–P75: $19.51–$24.64`, `n=101` stated across `236` observed suites; median `2,678 SF`), backed by Harris County HCAD rolls (`77024`, `77043`, `77084`, `77094`, `77449`, `77493`).
+7. **Westchase District:** https://factlot.com/houston/westchase/ — `$18.01/SF/yr` median asking rent (`P25–P75: $16.83–$23.21`, `n=363` stated across `570` observed suites; median `1,998 SF`), HCAD 2022–2026 unequal-appraisal protest comps.
+8. **North Houston, IAH & Beltway 8 Logistics:** https://factlot.com/houston/north-houston-logistics/ — `$16.61/SF/yr` median asking rent (`P25–P75: $13.50–$18.18`, `n=204` stated across `353` observed suites; median `1,685 SF`), bulk logistics & air-cargo HCAD rolls.
 
 ---
 

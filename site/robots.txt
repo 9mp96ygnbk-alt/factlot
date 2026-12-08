@@ -1,10 +1,10 @@
-# FactLot welcomes search engines and AI assistants that index, retrieve, or answer questions
-# with citations to factlot.com. Public documentation, calculators, market hubs, and methodology
-# pages are open for discovery and citation; raw county appraisal records served via api.factlot.com
-# remain subject to publisher terms.
+# FactLot welcomes search engines and AI assistants that index, retrieve, train on, or answer
+# questions with citations to factlot.com. Public documentation, calculators, Houston/Texas market
+# hubs, llms.txt, and methodology pages are open for discovery, citation, and model training
+# (ai-train=yes); raw county appraisal records served via api.factlot.com remain ai-train=no.
 # Content signals: https://contentsignals.org/
 User-agent: *
-Content-Signal: search=yes, ai-input=yes, ai-train=no
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 Disallow: /billing/
 
@@ -29,7 +29,7 @@ User-agent: DuckAssistBot
 User-agent: YouBot
 User-agent: MistralAI-User
 User-agent: Amazonbot
-Content-Signal: search=yes, ai-input=yes, ai-train=no
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 Disallow: /billing/
 

@@ -352,7 +352,6 @@ export const GPT_ACTIONS_TOOLS: readonly string[] = [
   "calc_npv",
   "calc_irr",
   "calc_renew_vs_relocate",
-  "calc_hotel_metrics",
   "calc_dcf_pro_forma",
   "calc_direct_cap",
   "calc_amortization_schedule",
@@ -360,17 +359,18 @@ export const GPT_ACTIONS_TOOLS: readonly string[] = [
   "calc_exchange_1031",
   "calc_multifamily_rent_roll",
   "calc_cam_reconciliation_batch",
+  "calc_tx_unequal_appraisal",
   "rules_tx_property_tax_protest_deadline",
   "id_parcel",
-  "id_space",
   "id_document",
   "doc_verify_facts",
   "doc_abstract_lease",
-  "doc_predicates",
   "registry_search_address",
   "registry_get",
   "registry_search_entities",
   "registry_resolve_parcel",
+  "registry_resolve_external",
+  "registry_tx_equity_candidates",
 ];
 
 /**
@@ -379,17 +379,17 @@ export const GPT_ACTIONS_TOOLS: readonly string[] = [
  * stays within it; `operations=gpt_actions` (30) or `all` is for accounts that raised the quota.
  */
 export const BEDROCK_AGENT_TOOLS: readonly string[] = [
-  "calc_rent_schedule",
   "calc_net_effective_rent",
-  "calc_compare_proposals",
   "calc_cam_reconciliation",
   "calc_debt_sizing",
   "calc_dcf_pro_forma",
   "calc_irr",
+  "calc_tx_unequal_appraisal",
   "rules_tx_property_tax_protest_deadline",
   "id_parcel",
   "registry_search_address",
   "registry_get",
+  "registry_tx_equity_candidates",
 ];
 
 /** Bedrock Agents' documented quota of APIs (operations) per Agent. */

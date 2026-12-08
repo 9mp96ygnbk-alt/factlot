@@ -39,9 +39,9 @@ const SISTER = new Map<string, string>(
 const COVERAGE = "/coverage/";
 const TEXAS = "/texas/";
 
-/** Old place names that have a county page. */
+/** Old place names that have a county or metro hub page. */
 const TEXAS_COUNTY_PAGE: Record<string, string> = {
-  houston: "/texas/harris/",
+  houston: "/houston/",
   harris: "/texas/harris/",
   dallas: "/texas/dallas/",
   austin: "/texas/travis/",

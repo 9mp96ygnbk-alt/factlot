@@ -4242,3 +4242,153 @@ table.keys form {
     color: #000;
   }
 }
+
+/* ---------- Interactive Calculators & HCAD Lookup ---------- */
+.fl-tool-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.2rem;
+  margin: 1.4rem 0 2rem;
+  box-shadow: var(--shadow);
+}
+.fl-tool-head h2 {
+  margin-top: 0;
+  font-size: 1.2rem;
+}
+.fl-presets,
+.fl-actions,
+.fl-lookup-row,
+.fl-cta-bar,
+.fl-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}
+.fl-presets {
+  margin: 0.7rem 0 1rem;
+}
+.fl-chip,
+.fl-match {
+  background: var(--paper-2);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font: inherit;
+  cursor: pointer;
+}
+.fl-chip {
+  border-radius: 999px;
+  padding: 0.32rem 0.75rem;
+  font-size: 0.82rem;
+}
+.fl-chip:hover,
+.fl-match:hover {
+  border-color: var(--accent);
+}
+.fl-grid,
+.fl-kpis,
+.fl-meta {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.85rem 0;
+}
+.fl-grid {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+.fl-kpis {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.fl-meta {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+.fl-grid label,
+.fl-json-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.fl-tool-box input,
+.fl-tool-box select,
+.fl-json {
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  width: 100%;
+  box-sizing: border-box;
+}
+.fl-lookup-row input {
+  flex: 1 1 250px;
+}
+.fl-comp-table td {
+  padding: 0.25rem;
+}
+.fl-status,
+.fl-kpi-label,
+.fl-meta dt {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+.fl-kpi {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.7rem 0.85rem;
+}
+.fl-kpi-val {
+  display: block;
+  margin-top: 0.2rem;
+  font-family: var(--mono);
+  font-size: 1.05rem;
+}
+.fl-warns,
+.fl-err {
+  background: var(--accent-soft);
+  padding: 0.65rem 0.85rem;
+  border-radius: 6px;
+  font-size: 0.86rem;
+  margin: 0.75rem 0;
+}
+.fl-cta-bar {
+  margin-top: 0.9rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.86rem;
+}
+.fl-match-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.6rem 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.fl-match {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 0.55rem 0.8rem;
+  border-radius: 6px;
+}
+.fl-card {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--paper-2);
+  border: 1px solid var(--cited-line);
+  border-radius: 8px;
+}
+.fl-card-head {
+  justify-content: space-between;
+}
+.fl-card-head h3,
+.fl-meta dd {
+  margin: 0;
+}

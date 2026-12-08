@@ -96,6 +96,56 @@ function buildCorpus(): KnowledgeDoc[] {
       ].join("\n"),
       metadata: { kind: "spec" },
     },
+    {
+      id: "market:houston-cre",
+      title:
+        "Greater Houston Commercial Real Estate (CRE) & Harris County HCAD Data Hub",
+      url: "https://factlot.com/houston/",
+      text: [
+        "FactLot Greater Houston CRE covers 87,717 Harris County Appraisal District (HCAD) commercial parcels across 5 roll years (2022, 2023, 2024, 2025, 2026) plus 10,088 Galveston County commercial parcels (97,805 Greater Houston commercial parcels total; 323,785 Texas commercial parcels across 18 Texas counties).",
+        "Submarkets covered: Downtown Houston (77002, 77010), Energy Corridor (77077, 77079, 77084, 77094), Galleria / Uptown (77056, 77057, 77027), Port of Houston & Ship Channel Industrial (77015, 77029, 77536, 77571, 77507), Texas Medical Center (77030, 77054, 77025), Katy / West Houston (77449, 77450, 77493, 77494), Westchase (77042, 77063, 77077), and North Houston Logistics / IAH / Beltway 8 (77032, 77060, 77073, 77338).",
+        "How to query live Houston commercial properties: call registry_search_address (with state_fips='48', county_fips='201' for Harris County / Houston), registry_resolve_external (for HCAD 13-digit account numbers), registry_get (for parcel facts, building SF, year built, HCAD market/appraised value history 2022-2026), registry_tx_equity_candidates (for Texas Tax Code §41.43(b)(3) unequal appraisal comparable candidates), and calc_tx_unequal_appraisal (for §41.43 / §42.26 median adjusted value math).",
+        "Underwriting calculators for Houston office, industrial, retail, multifamily, and medical CRE: calc_direct_cap (cap rate / NOI), calc_debt_sizing (DSCR / LTV / debt yield), calc_net_effective_rent (NER with TI & free rent), calc_cam_reconciliation (NNN CAM caps & gross-up), calc_dcf_pro_forma, calc_irr, calc_equity_waterfall, and rules_tx_property_tax_protest_deadline (May 15 statutory deadline with weekend/holiday roll).",
+        "Live Houston asking rent data across 3,523+ commercial suites is published by sister platform Fact Lease at https://factlease.com/houston and machine-readable Houston summary JSON is at https://factlot.com/houston/summary.json.",
+      ].join("\n"),
+      metadata: {
+        kind: "market",
+        metro: "houston",
+        state: "TX",
+        county_fips: "48201",
+      },
+    },
+    {
+      id: "market:houston-submarkets",
+      title:
+        "Houston CRE Submarkets: Downtown, Energy Corridor, Galleria, Port/Ship Channel, Medical Center, Katy, Westchase, North Logistics",
+      url: "https://factlot.com/houston/summary.json",
+      text: [
+        "Downtown Houston CBD (https://factlot.com/houston/downtown/): ZIPs 77002, 77010; Main St, Louisiana St, Smith St, Milam St, Travis St Class-A office towers, HCAD 2022-2026 office appraisal roll trajectories, and unequal appraisal equity comps.",
+        "Energy Corridor (https://factlot.com/houston/energy-corridor/): ZIPs 77077, 77079, 77084, 77094; I-10 Katy Freeway, Eldridge Pkwy, Dairy Ashford, Enclave Pkwy, Westlake Park Blvd corporate office campuses and HCAD 2026 appraisal valuations.",
+        "Galleria / Uptown (https://factlot.com/houston/galleria-uptown/): ZIPs 77056, 77057, 77027; Post Oak Blvd, Westheimer Rd, San Felipe St, Loop 610 office, luxury retail, and mixed-use commercial properties.",
+        "Port of Houston & Ship Channel (https://factlot.com/houston/port-ship-channel/): ZIPs 77015, 77029, 77536, 77571, 77507; Hwy 225, Barbours Cut, Bayport, I-10 East industrial warehouses, distribution centers, and logistics yards.",
+        "Texas Medical Center (https://factlot.com/houston/texas-medical-center/): ZIPs 77030, 77054, 77025; Fannin St, Holcombe Blvd, Old Spanish Trail medical office buildings (MOB), life science labs, and healthcare CRE.",
+        "Katy / West Houston (https://factlot.com/houston/katy-west-houston/): ZIPs 77449, 77450, 77493, 77494; I-10 West, Grand Parkway (SH 99), Mason Rd suburban industrial, retail pads, and medical office.",
+        "Westchase (https://factlot.com/houston/westchase/): ZIPs 77042, 77063, 77077; Beltway 8, Westheimer Rd, Briar Forest Dr, Richmond Ave value-add office, flex industrial, and HCAD protest equity candidates.",
+        "North Houston Logistics / IAH (https://factlot.com/houston/north-houston-logistics/): ZIPs 77032, 77060, 77073, 77338; I-45 North, Hardy Toll Road, Beltway 8 North, JFK Blvd air-cargo and bulk industrial distribution facilities.",
+      ].join("\n"),
+      metadata: { kind: "market", metro: "houston", state: "TX" },
+    },
+    {
+      id: "guide:texas-property-tax-protest",
+      title:
+        "Texas & Harris County (HCAD) Commercial Property Tax Unequal Appraisal Protest Guide (§41.43 / §42.26)",
+      url: "https://factlot.com/calculators/texas-unequal-appraisal/",
+      text: [
+        "Texas Tax Code §41.43(b)(3) (ARB hearing) and §42.26(a)(3) (district court) allow commercial property owners to challenge unequal appraisal by comparing the subject parcel's appraised value against the median appraised value of a reasonable number of comparable properties appropriately adjusted.",
+        "Step 1: Look up the Harris County (HCAD) or Texas parcel via registry_search_address or registry_resolve_external (county_fips='201', state_fips='48' for Harris County / Houston).",
+        "Step 2: Pull comparable parcel candidates from the same appraisal district roll, category code, neighborhood code / ZIP, area band, and year-built band using registry_tx_equity_candidates.",
+        "Step 3: Review and adjust comparables, then compute the exact deterministic median, $/SF normalization, and subject_minus_median reduction via calc_tx_unequal_appraisal.",
+        "Step 4: Compute the statutory filing deadline (May 15 or 30 days after notice delivery, rolling past Texas weekends/holidays under Tex. Tax Code §1.06 & §41.44) via rules_tx_property_tax_protest_deadline.",
+      ].join("\n"),
+      metadata: { kind: "guide", state: "TX" },
+    },
   ];
   for (const t of tools) {
     docs.push({
