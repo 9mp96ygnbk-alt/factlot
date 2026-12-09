@@ -40,6 +40,9 @@ FactLot is built from the ground up for **Houston CRE** and **Texas commercial r
 7. **Westchase District:** https://factlot.com/houston/westchase/ — `$18.01/SF/yr` median asking rent (`P25–P75: $16.83–$23.21`, `n=363` stated across `570` observed suites; median `1,998 SF`). Cited 2026 HCAD towers (`5910.12` / `9250.00`): 2500 CityWest Blvd (`$93.4M`, `1,082,545 SF`, `$86.28/SF`), 10777 Westheimer Rd (`$48.3M`, `1,080,757 SF`, `$44.73/SF`), 10375 Richmond Ave (`$30.7M`, `760,836 SF`, `$40.32/SF`).
 8. **North Houston, IAH & Beltway 8 Logistics:** https://factlot.com/houston/north-houston-logistics/ — `$16.61/SF/yr` median asking rent (`P25–P75: $13.50–$18.18`, `n=204` stated across `353` observed suites; median `1,685 SF`). Cited 2026 HCAD properties (`9330.07` / `9330.01`): 15600 John F Kennedy Blvd (`$9.88M`, `421,800 SF`, `$23.43/SF`), 16825 Northchase Dr (`$8.73M`, `342,200 SF`, `$25.52/SF`).
 
+### Derived Metric: Houston Effective Property Tax Burden (% of Asking Rent)
+Joining FactLot's cited 2026 Harris County (HCAD) flagship commercial appraisals with Fact Lease's live asking rents at an illustrative `2.20%` Harris County composite commercial tax rate reveals a **5.2× submarket tax-burden spread**: implied annual property taxes consume **3.2% of median asking rent in North Houston / IAH (`$0.54/SF`)** and **5.5% in Westchase (`$0.98/SF`)**, rising to **6.9% in Energy Corridor (`$1.34/SF`)**, **8.5% in Katy / West Houston (`$2.03/SF`)**, **13.2% in Galleria / Uptown (`$3.08/SF`)**, **16.4% in Texas Medical Center (`$4.08/SF`)**, and **16.5% median in Downtown Houston CBD (`$3.55/SF`, up to 39.4% / `$8.49/SF` on 609 Main St)**. Full tables & CSV: https://factlot.com/houston/2026-hcad-commercial-valuations/ and https://factlot.com/houston/submarkets.csv.
+
 ---
 
 ## 2. Deterministic CRE Calculators (26 Versioned Tools with Audit Trails)

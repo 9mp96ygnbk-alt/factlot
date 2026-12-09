@@ -856,8 +856,34 @@ let houstonFlagshipCsv;
   const houstonSubmarketsRel = "site/_data/houston-submarkets.json";
   const houstonSubmarkets = readJson(houstonSubmarketsRel);
 
-  const submarketBenchTable = `<h2 id="submarket-benchmarks">Greater Houston CRE submarket benchmarks (live asking rents &amp; HCAD)</h2>
-<p>Verified asking-rent medians across ${houstonSubmarkets.reduce((a, s) => a + (s.benchmarks?.observedSuites ?? 0), 0).toLocaleString("en-US")} observed commercial suites in FactLot &amp; Fact Lease's Greater Houston ledger, paired with 5-year Harris County (HCAD) commercial rolls. Read the full <a href="/houston/2026-hcad-commercial-valuations/"><strong>2026 Houston CRE Benchmark &amp; HCAD Valuation Report</strong></a>, grab a <a href="/houston/embed/">free brokerage embed</a>, or download the open datasets as <a href="/houston/submarkets.csv">submarkets CSV</a>, <a href="/houston/flagship-hcad-2026.csv">flagship HCAD CSV</a>, or <a href="/houston/summary.json">JSON</a>.</p>
+  const COMPOSITE_TAX_RATE = 0.022;
+  const medianOf = (arr) => {
+    if (!arr.length) return 0;
+    const s = [...arr].sort((a, b) => a - b);
+    const mid = Math.floor(s.length / 2);
+    return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+  };
+  const taxBurdenFor = (s) => {
+    const psfs = (s.flagshipParcels ?? []).map((p) => p.psf);
+    const medPsf = medianOf(psfs);
+    const minPsf = psfs.length ? Math.min(...psfs) : 0;
+    const maxPsf = psfs.length ? Math.max(...psfs) : 0;
+    const impliedTaxPsf = medPsf * COMPOSITE_TAX_RATE;
+    const maxTaxPsf = maxPsf * COMPOSITE_TAX_RATE;
+    const rent = s.benchmarks.medianRentPsfYr;
+    return {
+      medPsf,
+      minPsf,
+      maxPsf,
+      impliedTaxPsf,
+      maxTaxPsf,
+      pctOfRent: rent > 0 ? (impliedTaxPsf / rent) * 100 : 0,
+      maxPctOfRent: rent > 0 ? (maxTaxPsf / rent) * 100 : 0,
+    };
+  };
+
+  const submarketBenchTable = `<h2 id="submarket-benchmarks">Greater Houston CRE submarket benchmarks (live asking rents, HCAD &amp; tax burden)</h2>
+<p>Verified asking-rent medians across ${houstonSubmarkets.reduce((a, s) => a + (s.benchmarks?.observedSuites ?? 0), 0).toLocaleString("en-US")} observed commercial suites in FactLot &amp; Fact Lease's Greater Houston ledger, joined with 2026 Harris County (HCAD) flagship appraisals to show <strong>implied annual property tax as a % of asking rent</strong> (at an illustrative 2.20% Harris County composite commercial tax rate; MUD/TIRZ stacks can run 2.5%–3.4%). Read the full <a href="/houston/2026-hcad-commercial-valuations/"><strong>2026 Houston CRE Benchmark &amp; HCAD Valuation Report</strong></a>, grab a <a href="/houston/embed/">free brokerage embed</a>, or download <a href="/houston/submarkets.csv">submarkets CSV</a>, <a href="/houston/flagship-hcad-2026.csv">flagship HCAD CSV</a>, or <a href="/houston/summary.json">JSON</a>.</p>
 <table>
   <thead>
     <tr>
@@ -865,14 +891,15 @@ let houstonFlagshipCsv;
       <th scope="col">Observed suites</th>
       <th scope="col">Median asking rent</th>
       <th scope="col">P25–P75 IQR</th>
-      <th scope="col">Median suite SF</th>
+      <th scope="col">Implied tax / rent @ 2.2%</th>
     </tr>
   </thead>
   <tbody>
 ${houstonSubmarkets
   .map((s) => {
     const b = s.benchmarks;
-    return `    <tr><th scope="row"><a href="/houston/${s.slug}/">${esc(s.shortName)}</a></th><td>${b.observedSuites.toLocaleString("en-US")} (n=${b.statedRentN} stated)</td><td><strong>$${b.medianRentPsfYr.toFixed(2)}/SF/yr</strong></td><td>$${b.p25RentPsfYr.toFixed(2)}–$${b.p75RentPsfYr.toFixed(2)}/SF</td><td>${b.medianSuiteSf.toLocaleString("en-US")} SF</td></tr>`;
+    const tb = taxBurdenFor(s);
+    return `    <tr><th scope="row"><a href="/houston/${s.slug}/">${esc(s.shortName)}</a></th><td>${b.observedSuites.toLocaleString("en-US")} (n=${b.statedRentN} stated)</td><td><strong>$${b.medianRentPsfYr.toFixed(2)}/SF/yr</strong></td><td>$${b.p25RentPsfYr.toFixed(2)}–$${b.p75RentPsfYr.toFixed(2)}/SF</td><td><strong>${tb.pctOfRent.toFixed(1)}%</strong> ($${tb.impliedTaxPsf.toFixed(2)}/SF)</td></tr>`;
   })
   .join("\n")}
   </tbody>
@@ -1019,23 +1046,32 @@ ${houstonSubmarkets
         core: "https://api.factlot.com/mcp?pack=core",
         all: "https://api.factlot.com/mcp",
       },
-      submarkets: houstonSubmarkets.map((s) => ({
-        slug: s.slug,
-        name: s.name,
-        url: `${SITE}/houston/${s.slug}/`,
-        zip_codes: s.zipCodes,
-        corridors: s.corridors,
-        asking_rent_benchmarks: {
-          observed_suites: s.benchmarks.observedSuites,
-          stated_rent_n: s.benchmarks.statedRentN,
-          median_rent_psf_yr: s.benchmarks.medianRentPsfYr,
-          p25_rent_psf_yr: s.benchmarks.p25RentPsfYr,
-          p75_rent_psf_yr: s.benchmarks.p75RentPsfYr,
-          median_suite_sf: s.benchmarks.medianSuiteSf,
-          by_use: s.benchmarks.byUse,
-        },
-        cited_hcad_flagship_parcels: s.flagshipParcels ?? [],
-      })),
+      submarkets: houstonSubmarkets.map((s) => {
+        const tb = taxBurdenFor(s);
+        return {
+          slug: s.slug,
+          name: s.name,
+          url: `${SITE}/houston/${s.slug}/`,
+          zip_codes: s.zipCodes,
+          corridors: s.corridors,
+          asking_rent_benchmarks: {
+            observed_suites: s.benchmarks.observedSuites,
+            stated_rent_n: s.benchmarks.statedRentN,
+            median_rent_psf_yr: s.benchmarks.medianRentPsfYr,
+            p25_rent_psf_yr: s.benchmarks.p25RentPsfYr,
+            p75_rent_psf_yr: s.benchmarks.p75RentPsfYr,
+            median_suite_sf: s.benchmarks.medianSuiteSf,
+            by_use: s.benchmarks.byUse,
+          },
+          implied_tax_burden_at_2_20_pct: {
+            composite_tax_rate: COMPOSITE_TAX_RATE,
+            median_flagship_hcad_psf: Number(tb.medPsf.toFixed(2)),
+            implied_annual_tax_psf: Number(tb.impliedTaxPsf.toFixed(2)),
+            implied_tax_pct_of_median_rent: Number(tb.pctOfRent.toFixed(1)),
+          },
+          cited_hcad_flagship_parcels: s.flagshipParcels ?? [],
+        };
+      }),
     },
     null,
     2,
@@ -1044,9 +1080,10 @@ ${houstonSubmarkets
   const csvEsc = (v) => `"${String(v ?? "").replaceAll('"', '""')}"`;
   houstonSubmarketsCsv =
     [
-      "slug,submarket,url,zip_codes,observed_suites,stated_rent_n,median_rent_psf_yr,p25_rent_psf_yr,p75_rent_psf_yr,median_suite_sf,corridors",
-      ...houstonSubmarkets.map((s) =>
-        [
+      "slug,submarket,url,zip_codes,observed_suites,stated_rent_n,median_rent_psf_yr,p25_rent_psf_yr,p75_rent_psf_yr,median_suite_sf,median_flagship_hcad_psf,implied_tax_psf_at_2_20_pct,implied_tax_pct_of_rent,corridors",
+      ...houstonSubmarkets.map((s) => {
+        const tb = taxBurdenFor(s);
+        return [
           s.slug,
           s.name,
           `${SITE}/houston/${s.slug}/`,
@@ -1057,11 +1094,14 @@ ${houstonSubmarkets
           s.benchmarks.p25RentPsfYr.toFixed(2),
           s.benchmarks.p75RentPsfYr.toFixed(2),
           s.benchmarks.medianSuiteSf,
+          tb.medPsf.toFixed(2),
+          tb.impliedTaxPsf.toFixed(2),
+          tb.pctOfRent.toFixed(1),
           s.corridors,
         ]
           .map(csvEsc)
-          .join(","),
-      ),
+          .join(",");
+      }),
     ].join("\n") + "\n";
 
   const allFlagships = houstonSubmarkets.flatMap((s) =>
@@ -1089,9 +1129,12 @@ ${houstonSubmarkets
 
   houstonFlagshipCsv =
     [
-      "submarket_slug,submarket,address,urn,hcad_account,appraised_value_usd,improvement_area_sf,assessed_psf,hcad_neighborhood,submarket_median_rent_psf_yr",
-      ...flagshipsByPsf.map((p) =>
-        [
+      "submarket_slug,submarket,address,urn,hcad_account,appraised_value_usd,improvement_area_sf,assessed_psf,hcad_neighborhood,submarket_median_rent_psf_yr,implied_tax_psf_at_2_20_pct,implied_tax_pct_of_submarket_rent",
+      ...flagshipsByPsf.map((p) => {
+        const taxPsf = p.psf * COMPOSITE_TAX_RATE;
+        const taxPct =
+          p.medianRentPsfYr > 0 ? (taxPsf / p.medianRentPsfYr) * 100 : 0;
+        return [
           p.submarketSlug,
           p.submarketName,
           p.label,
@@ -1102,10 +1145,12 @@ ${houstonSubmarkets
           p.psf.toFixed(2),
           p.neighborhood,
           p.medianRentPsfYr.toFixed(2),
+          taxPsf.toFixed(2),
+          taxPct.toFixed(1),
         ]
           .map(csvEsc)
-          .join(","),
-      ),
+          .join(",");
+      }),
     ].join("\n") + "\n";
 
   // Flagship citable Houston CRE Research Report (/houston/2026-hcad-commercial-valuations/).
@@ -1187,6 +1232,14 @@ ${houstonSubmarkets
             },
             {
               "@type": "Question",
+              name: "What percentage of Houston commercial asking rent goes to property taxes in 2026?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Joining FactLot's cited 2026 Harris County (HCAD) commercial appraisals with Fact Lease's live asking rents at an illustrative 2.20% composite commercial tax rate shows implied annual property taxes ranging from 3.2% of median asking rent in North Houston / IAH ($0.54/SF) and 5.5% in Westchase ($0.98/SF) up to 16.5% median in Downtown Houston CBD ($3.55/SF) and 39.4% on trophy 609 Main St ($8.49/SF).",
+              },
+            },
+            {
+              "@type": "Question",
               name: "Can I download the 2026 Houston HCAD and asking-rent tables as CSV or query them via MCP?",
               acceptedAnswer: {
                 "@type": "Answer",
@@ -1214,32 +1267,33 @@ ${houstonSubmarkets
 <ul>
   <li><strong>Submarket asking-rent spread (2.0× across Greater Houston):</strong> Texas Medical Center commands Houston's highest median asking rent at <strong>$24.90/SF/yr</strong> (P25–P75 $22.51–$25.30), followed by Katy / West Houston (<strong>$24.00/SF/yr</strong>, n=101), Galleria / Uptown (<strong>$23.32/SF/yr</strong>, n=141), Downtown CBD (<strong>$21.52/SF/yr</strong>, n=66), Energy Corridor (<strong>$19.50/SF/yr</strong>, n=111), Westchase (<strong>$18.01/SF/yr</strong>, n=363), North Houston / IAH (<strong>$16.61/SF/yr</strong>, n=204), and Port / Ship Channel industrial &amp; flex (<strong>$12.50/SF/yr</strong>, n=25).</li>
   <li><strong>16.5× HCAD commercial assessment dispersion:</strong> Verified 2026 Harris County appraised values span <strong>$${flagshipsByPsf.at(-1).psf.toFixed(2)}/SF</strong> (${esc(flagshipsByPsf.at(-1).label)}, North Houston / IAH) and <strong>$26.14/SF</strong> (580 Westlake Park Blvd, Energy Corridor) up to <strong>$280.62/SF</strong> (6624 Fannin St, TMC) and <strong>$${flagshipsByPsf[0].psf.toFixed(2)}/SF</strong> (${esc(flagshipsByPsf[0].label)}, Downtown CBD).</li>
+  <li><strong>5.2× submarket spread in Effective Property Tax Burden (% of Asking Rent):</strong> Joining cited 2026 HCAD appraisals with live Fact Lease asking rents at an illustrative <strong>2.20% Harris County composite commercial tax rate</strong> shows implied annual property taxes consuming just <strong>3.2% of median asking rent in North Houston / IAH ($0.54/SF)</strong> and <strong>5.5% in Westchase ($0.98/SF)</strong> versus <strong>16.5% median in Downtown Houston CBD ($3.55/SF)</strong> — reaching <strong>39.4% ($8.49/SF/yr)</strong> on trophy 609 Main St. (Suburban MUD or TIRZ tax stacks of 2.5%–3.4% push effective burdens higher still.)</li>
   <li><strong>Sharp intra-submarket §42.26 tax equity gaps:</strong> Within the same or adjacent HCAD commercial neighborhood codes, 2026 appraisals diverge dramatically — Downtown CBD (<code>5900.00</code>/<code>5900.01</code>: <strong>$119.02 to $385.85/SF</strong>), Energy Corridor (<code>9650.20</code>: <strong>$26.14 to $68.20/SF</strong>), and Westchase (<code>9250.00</code> vs <code>5910.12</code>: <strong>$40.32 to $86.28/SF</strong>) — illustrating why Texas Tax Code §41.43(b)(3) and §42.26(a)(3) median-comp equity audits matter ahead of the statutory <a href="/texas/property-tax-protest-deadline/">May 15 (§41.44) protest deadline</a>.</li>
 </ul>
 
-<h2 id="submarket-summary">1. Greater Houston Submarket Asking Rents &amp; HCAD Spread</h2>
+<h2 id="submarket-summary">1. Greater Houston Submarket Asking Rents, HCAD Spread &amp; Implied Tax Burden</h2>
+<p>Implied annual property tax per SF and tax burden (% of submarket median asking rent) are modeled at an illustrative 2.20% Harris County composite commercial tax rate applied to each submarket's cited flagship HCAD median $/SF (actual tax bills vary by ISD, City, MUD, and TIRZ jurisdictions).</p>
 <table>
   <thead>
     <tr>
       <th scope="col">Submarket</th>
       <th scope="col">Observed suites</th>
       <th scope="col">Median asking rent</th>
-      <th scope="col">P25–P75 range</th>
       <th scope="col">Cited HCAD $/SF range</th>
+      <th scope="col">Implied tax / SF @ 2.2%</th>
+      <th scope="col">Tax % of asking rent</th>
     </tr>
   </thead>
   <tbody>
 ${houstonSubmarkets
   .map((s) => {
     const b = s.benchmarks;
-    const psfs = (s.flagshipParcels ?? []).map((p) => p.psf);
-    const minP = Math.min(...psfs);
-    const maxP = Math.max(...psfs);
+    const tb = taxBurdenFor(s);
     const rangeStr =
-      psfs.length > 1
-        ? `$${minP.toFixed(2)}–$${maxP.toFixed(2)}/SF`
-        : `$${minP.toFixed(2)}/SF`;
-    return `    <tr><th scope="row"><a href="/houston/${s.slug}/">${esc(s.shortName)}</a></th><td>${b.observedSuites.toLocaleString("en-US")} (n=${b.statedRentN})</td><td><strong>$${b.medianRentPsfYr.toFixed(2)}/SF/yr</strong></td><td>$${b.p25RentPsfYr.toFixed(2)}–$${b.p75RentPsfYr.toFixed(2)}</td><td>${rangeStr}</td></tr>`;
+      (s.flagshipParcels ?? []).length > 1
+        ? `$${tb.minPsf.toFixed(2)}–$${tb.maxPsf.toFixed(2)}/SF`
+        : `$${tb.minPsf.toFixed(2)}/SF`;
+    return `    <tr><th scope="row"><a href="/houston/${s.slug}/">${esc(s.shortName)}</a></th><td>${b.observedSuites.toLocaleString("en-US")} (n=${b.statedRentN})</td><td><strong>$${b.medianRentPsfYr.toFixed(2)}/SF/yr</strong></td><td>${rangeStr}</td><td>$${tb.impliedTaxPsf.toFixed(2)}/SF/yr</td><td><strong>${tb.pctOfRent.toFixed(1)}%</strong></td></tr>`;
   })
   .join("\n")}
   </tbody>
@@ -1255,16 +1309,19 @@ ${houstonSubmarkets
       <th scope="col">2026 HCAD Appraised</th>
       <th scope="col">Improvement SF</th>
       <th scope="col">Assessed $/SF</th>
+      <th scope="col">Implied tax % rent</th>
       <th scope="col">HCAD Nbhd</th>
       <th scope="col">Tax Equity Check</th>
     </tr>
   </thead>
   <tbody>
 ${flagshipsByPsf
-  .map(
-    (p) =>
-      `    <tr><th scope="row">${esc(p.label)}<br /><span class="small"><code>${esc(p.account)}</code></span></th><td><a href="/houston/${p.submarketSlug}/">${esc(p.submarketName)}</a></td><td>$${p.appraisedValue.toLocaleString("en-US")}</td><td>${p.areaSf.toLocaleString("en-US")} SF</td><td><strong>$${p.psf.toFixed(2)}/SF</strong></td><td><code>${esc(p.neighborhood)}</code></td><td><a href="/calculators/texas-unequal-appraisal/?val=${p.appraisedValue}&amp;sf=${p.areaSf}&amp;label=${encodeURIComponent(p.label)}">Run §42.26 math →</a></td></tr>`,
-  )
+  .map((p) => {
+    const taxPsf = p.psf * COMPOSITE_TAX_RATE;
+    const taxPct =
+      p.medianRentPsfYr > 0 ? (taxPsf / p.medianRentPsfYr) * 100 : 0;
+    return `    <tr><th scope="row">${esc(p.label)}<br /><span class="small"><code>${esc(p.account)}</code></span></th><td><a href="/houston/${p.submarketSlug}/">${esc(p.submarketName)}</a></td><td>$${p.appraisedValue.toLocaleString("en-US")}</td><td>${p.areaSf.toLocaleString("en-US")} SF</td><td><strong>$${p.psf.toFixed(2)}/SF</strong></td><td>${taxPct.toFixed(1)}% ($${taxPsf.toFixed(2)}/SF)</td><td><code>${esc(p.neighborhood)}</code></td><td><a href="/calculators/texas-unequal-appraisal/?val=${p.appraisedValue}&amp;sf=${p.areaSf}&amp;label=${encodeURIComponent(p.label)}">Run §42.26 math →</a></td></tr>`;
+  })
   .join("\n")}
   </tbody>
 </table>

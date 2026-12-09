@@ -1,4 +1,4 @@
-/* global location, URLSearchParams, history */
+/* global window, location, URLSearchParams, history */
 // Interactive browser calculator engine for factlot.com/calculators/* and
 // /texas/property-tax-protest-deadline/. Calls FactLot's keyless deterministic REST endpoints
 // (/v1/calc/* and /v1/rules/*) so every browser result matches @factlot/calc bit-for-bit with
@@ -63,6 +63,17 @@
 
   var outputEl;
   var statusEl;
+  var lastPayload = null;
+
+  var sharedState = null;
+  if (qs && qs.get("state")) {
+    try {
+      var parsed = JSON.parse(qs.get("state"));
+      if (parsed && typeof parsed === "object") sharedState = parsed;
+    } catch {
+      sharedState = null;
+    }
+  }
 
   function renderResult(data) {
     if (!data || data.error) {
@@ -225,6 +236,24 @@
         "</ul></div>"
       : "";
 
+    var formulaLabel = data.formula
+      ? data.formula.id + "@" + data.formula.version
+      : slug;
+
+    var shareBarHtml =
+      '<div class="fl-share-bar">' +
+      '<button type="button" class="fl-chip" data-fl-share data-track="calc_share">Copy Shareable Deal Link</button>' +
+      '<button type="button" class="fl-chip" data-fl-print data-track="calc_print">Print / Save 1-Page PDF</button>' +
+      '<span class="small" data-fl-share-msg></span>' +
+      "</div>";
+
+    var printFootHtml =
+      '<div class="fl-print-foot">Verified deterministically on <strong>FactLot.com</strong> (' +
+      esc(location.origin + location.pathname) +
+      ") · Formula <code>" +
+      esc(formulaLabel) +
+      "</code> · Software for commercial real estate underwriting, not legal, appraisal, or tax advice.</div>";
+
     var ctaHtml =
       '<div class="fl-cta-bar">' +
       "<span>Run this deterministically over live Houston (HCAD) parcels in Claude, ChatGPT, or Cursor:</span> " +
@@ -232,11 +261,53 @@
       '<a href="/pricing/" data-track="calc_cta_pricing">Pro Plans</a>' +
       "</div>";
 
-    outputEl.innerHTML = kpiHtml + warnHtml + stepsHtml + ctaHtml;
+    outputEl.innerHTML =
+      kpiHtml + warnHtml + shareBarHtml + stepsHtml + ctaHtml + printFootHtml;
+
+    var shareBtn = outputEl.querySelector("[data-fl-share]");
+    var shareMsg = outputEl.querySelector("[data-fl-share-msg]");
+    if (shareBtn) {
+      shareBtn.addEventListener("click", function () {
+        var shareUrl = location.origin + location.pathname;
+        if (lastPayload) {
+          var serialized = JSON.stringify(lastPayload);
+          if (serialized.length <= 1800) {
+            var params = new URLSearchParams();
+            params.set("state", serialized);
+            shareUrl = location.origin + location.pathname + "?" + params.toString();
+            try {
+              history.replaceState(null, "", "?" + params.toString());
+            } catch {
+              /* ignore history errors */
+            }
+          }
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(shareUrl)
+            .then(function () {
+              if (shareMsg) shareMsg.textContent = "Copied shareable URL!";
+            })
+            .catch(function () {
+              if (shareMsg) shareMsg.textContent = "URL updated in address bar.";
+            });
+        } else if (shareMsg) {
+          shareMsg.textContent = "URL updated in address bar.";
+        }
+      });
+    }
+
+    var printBtn = outputEl.querySelector("[data-fl-print]");
+    if (printBtn) {
+      printBtn.addEventListener("click", function () {
+        if (typeof window !== "undefined" && window.print) window.print();
+      });
+    }
   }
 
   function runCalc(payload) {
     if (!endpoint) return;
+    lastPayload = payload;
     statusEl.textContent = "Computing verified result…";
     fetch(endpoint, {
       method: "POST",
@@ -831,12 +902,13 @@
   }
 
   function buildJsonScenarioUI() {
+    var initJson = sharedState || exampleInput;
     mount.innerHTML =
       '<div class="fl-tool-head">' +
       "<h2>Interactive Scenario Runner (Edit any input &amp; compute live)</h2>" +
       "</div>" +
       '<label class="fl-json-label">Scenario JSON Input<textarea class="fl-json" data-field="json" rows="10">' +
-      esc(JSON.stringify(exampleInput, null, 2)) +
+      esc(JSON.stringify(initJson, null, 2)) +
       "</textarea></label>" +
       '<div class="fl-actions">' +
       '<button type="button" class="button primary" data-run>Run Deterministic Calculation</button>' +
@@ -858,6 +930,7 @@
         });
       }
     });
+    if (sharedState) runCalc(sharedState);
   }
 
   if (slug === "texas-unequal-appraisal") buildTxUnequalUI();
@@ -866,4 +939,14 @@
   else if (slug === "debt-sizing") buildDebtSizingUI();
   else if (slug === "texas-protest-deadline") buildTxDeadlineUI();
   else buildJsonScenarioUI();
+  if (
+    sharedState &&
+    (slug === "texas-unequal-appraisal" ||
+      slug === "net-effective-rent" ||
+      slug === "direct-capitalization" ||
+      slug === "debt-sizing" ||
+      slug === "texas-protest-deadline")
+  ) {
+    runCalc(sharedState);
+  }
 })();
