@@ -39,6 +39,6 @@ const outcome = runTool("calc_debt_sizing", {
 // | { ok: false, error: { error, message, issues } }
 ```
 
-Part of [FactLot](https://factlot.com) ([GitHub](https://github.com/9mp96ygnbk-alt/factlot) · [FactLease](https://factlease.com)).
+Part of [FactLot](https://factlot.com) ([GitHub](https://github.com/factlot/factlot) · [FactLease](https://factlease.com)).
 
 License: MIT

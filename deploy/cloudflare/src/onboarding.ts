@@ -103,7 +103,7 @@ export interface Guide {
   };
 }
 
-const REPO = "https://github.com/9mp96ygnbk-alt/factlot";
+const REPO = "https://github.com/factlot/factlot";
 
 export const HEADER_CLIENTS =
   "Clients that send the Authorization header: Claude Code, Cursor, VS Code, Windsurf, agent SDKs and any REST client. Claude Desktop and claude.ai custom connectors and ChatGPT developer-mode apps have no header field: they sign in instead (add the connector URL ending in /mcp/signin, then paste your key once on the sign-in page).";

@@ -21,6 +21,6 @@ npm install @factlot/calc
 - **Valuation, Debt & Equity:** NOI, Cap Rate, Loan sizing (DSCR, LTV, Debt Yield), loan prepayment and defeasance, NPV, IRR, waterfall distributions, hotel operating metrics (USALI)
 - **Texas & Houston Property Tax:** Unequal appraisal median & assessment ratio math for Harris County (HCAD) and Texas commercial properties
 
-Part of [FactLot](https://factlot.com) — the open fact layer for Houston and US commercial real estate AI agents ([GitHub](https://github.com/9mp96ygnbk-alt/factlot) · [FactLease](https://factlease.com)).
+Part of [FactLot](https://factlot.com) — the open fact layer for Houston and US commercial real estate AI agents ([GitHub](https://github.com/factlot/factlot) · [FactLease](https://factlease.com)).
 
 License: Apache-2.0

@@ -31,7 +31,7 @@ It is release v0.5.0. Its next release brings what the hosted server already run
       "command": "npx",
       "args": [
         "-y",
-        "https://github.com/9mp96ygnbk-alt/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz"
+        "https://github.com/factlot/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz"
       ]
     }
   }

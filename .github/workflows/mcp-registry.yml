@@ -1,11 +1,11 @@
 # Publishes server.json to the official MCP Registry (registry.modelcontextprotocol.io) as
-# io.github.9mp96ygnbk-alt/factlot, authenticating with GitHub Actions OIDC: no secret, no
+# com.factlot/factlot, authenticating with GitHub Actions OIDC: no secret, no
 # account beyond the GitHub repository itself. Manual only (Actions, MCP Registry, Run workflow).
 #
 # Before running it for version X.Y.Z (see docs/release-process.md, "MCP Registry"):
 #   - the repository is public (the registry fetches the .mcpb release asset anonymously);
 #   - release-assets.yml has attached factlot-X.Y.Z.mcpb to the GitHub release vX.Y.Z;
-#   - container.yml has pushed ghcr.io/9mp96ygnbk-alt/factlot:X.Y.Z and the GHCR package is
+#   - container.yml has pushed ghcr.io/factlot/factlot:X.Y.Z and the GHCR package is
 #     public (the registry reads its io.modelcontextprotocol.server.name label anonymously).
 #
 # The job rewrites server.json for the version (package identifiers and the .mcpb SHA-256,
@@ -133,4 +133,4 @@ jobs:
         if: inputs.dry_run == false
         run: |
           curl --fail --silent --show-error \
-            "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.9mp96ygnbk-alt%2Ffactlot/versions/$VERSION" | jq .
+            "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.factlot%2Ffactlot/versions/$VERSION" | jq .

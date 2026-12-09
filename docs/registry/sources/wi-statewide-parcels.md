@@ -89,7 +89,7 @@ Milwaukee County (`CONAME='MILWAUKEE'`, `PROPCLASS` containing 2 or 3), collecto
 
 ## Full load (2026-11-03)
 
-Release `data-2026-11-03-41603209834` (draft, maintainers only) of `9mp96ygnbk-alt/factlot`. Each asset's sha256 was checked against the manifest and its first 16 hex characters against the name. Loaded into the Tier 2 scratch registry (one SQLite file shared by every Tier 2 source, `ct-sos-entities` first).
+Release `data-2026-11-03-41603209834` (draft, maintainers only) of `factlot/factlot`. Each asset's sha256 was checked against the manifest and its first 16 hex characters against the name. Loaded into the Tier 2 scratch registry (one SQLite file shared by every Tier 2 source, `ct-sos-entities` first).
 
 Assets (document id from the manifest):
 
@@ -249,7 +249,7 @@ up to the county's count.
 
 ## Statewide full load (2026-11-03)
 
-Release `data-2026-11-03-41618090881` (draft, maintainers only) of `9mp96ygnbk-alt/factlot`: 121 ArcGIS query pages (`wi-statewide-parcels__<sha16>__query`, 92,297,713 bytes in all) and the source's manifest, downloaded with `gh release download` into an empty directory and read as untrusted data (`python3 -I`, scripts kept outside the directory). Each file's sha256 was checked against the manifest (and its byte size and document id), and its first 16 hex characters against the name: 121 of 121 matched. The manifest also lists 9 archived entries that are in the earlier release `data-2026-11-03-41603209834` (the Full load above), not in this one. A file's document id is `fl:document:sha256-` plus its sha256; its first 16 characters are the `sha16` column. The pages are in the manifest's order (county by county, offsets ascending). Loaded into the same Tier 2 scratch registry as the Full load, after it; `purge_person_owners()` and `link_owners()` were then run once for all five statewide sources together.
+Release `data-2026-11-03-41618090881` (draft, maintainers only) of `factlot/factlot`: 121 ArcGIS query pages (`wi-statewide-parcels__<sha16>__query`, 92,297,713 bytes in all) and the source's manifest, downloaded with `gh release download` into an empty directory and read as untrusted data (`python3 -I`, scripts kept outside the directory). Each file's sha256 was checked against the manifest (and its byte size and document id), and its first 16 hex characters against the name: 121 of 121 matched. The manifest also lists 9 archived entries that are in the earlier release `data-2026-11-03-41603209834` (the Full load above), not in this one. A file's document id is `fl:document:sha256-` plus its sha256; its first 16 characters are the `sha16` column. The pages are in the manifest's order (county by county, offsets ascending). Loaded into the same Tier 2 scratch registry as the Full load, after it; `purge_person_owners()` and `link_owners()` were then run once for all five statewide sources together.
 
 Command, one call for all 121 pages so that a parcel id repeated across pages is dropped once (the adapter never retires):
 

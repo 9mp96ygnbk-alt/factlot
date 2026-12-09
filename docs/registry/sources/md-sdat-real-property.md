@@ -135,7 +135,7 @@ each loaded with `python -m factlot.registry.adapters.md_sdat <file> registry.db
 
 ## Full load (2026-11-03)
 
-Release `data-2026-11-03-41603209834` (draft, maintainers only) of `9mp96ygnbk-alt/factlot`. Each asset's sha256 was checked against the manifest and its first 16 hex characters against the name. Loaded into the Tier 2 scratch registry (one SQLite file shared by every Tier 2 source, `ct-sos-entities` first).
+Release `data-2026-11-03-41603209834` (draft, maintainers only) of `factlot/factlot`. Each asset's sha256 was checked against the manifest and its first 16 hex characters against the name. Loaded into the Tier 2 scratch registry (one SQLite file shared by every Tier 2 source, `ct-sos-entities` first).
 
 Assets (document id from the manifest):
 
@@ -231,7 +231,7 @@ counties first, then the other 20 counties and Baltimore City alphabetically, ea
 
 ## Statewide full load (2026-11-03)
 
-Release `data-2026-11-03-41618090881` (draft, maintainers only) of `9mp96ygnbk-alt/factlot`: 21 jurisdiction CSVs (`md-sdat-real-property__<sha16>__ed4q-f8tm.csv`, 18,527,445 bytes in all) and the source's manifest, downloaded with `gh release download` into an empty directory and read as untrusted data (`python3 -I`, scripts kept outside the directory). Each file's sha256 was checked against the manifest (and its byte size and document id), and its first 16 hex characters against the name: 21 of 21 matched. The manifest also lists 3 archived entries that are in the earlier release `data-2026-11-03-41603209834` (the Full load above), not in this one. A file's document id is `fl:document:sha256-` plus its sha256; its first 16 characters are the `sha16` column. Loaded into the same Tier 2 scratch registry as the Full load, after it; `purge_person_owners()` and `link_owners()` were then run once for all five statewide sources together.
+Release `data-2026-11-03-41618090881` (draft, maintainers only) of `factlot/factlot`: 21 jurisdiction CSVs (`md-sdat-real-property__<sha16>__ed4q-f8tm.csv`, 18,527,445 bytes in all) and the source's manifest, downloaded with `gh release download` into an empty directory and read as untrusted data (`python3 -I`, scripts kept outside the directory). Each file's sha256 was checked against the manifest (and its byte size and document id), and its first 16 hex characters against the name: 21 of 21 matched. The manifest also lists 3 archived entries that are in the earlier release `data-2026-11-03-41603209834` (the Full load above), not in this one. A file's document id is `fl:document:sha256-` plus its sha256; its first 16 characters are the `sha16` column. Loaded into the same Tier 2 scratch registry as the Full load, after it; `purge_person_owners()` and `link_owners()` were then run once for all five statewide sources together.
 
 Command, once per file (no `--full-roll`):
 

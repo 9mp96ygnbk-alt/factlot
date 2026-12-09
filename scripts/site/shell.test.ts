@@ -162,7 +162,7 @@ describe("the page shell", () => {
       assert.doesNotMatch(html, /<style\b|\sstyle=/);
       assert.doesNotMatch(
         html,
-        /(?:src|href)="https?:\/\/(?!factlot\.com|factlease\.com|github\.com\/9mp96ygnbk-alt\/factlot)/,
+        /(?:src|href)="https?:\/\/(?!factlot\.com|factlease\.com|github\.com\/factlot\/factlot)/,
       );
     }
   });
@@ -588,7 +588,7 @@ const LEGAL_TEXT = {
 // words. Only the chrome outside <main> was meant to change when the pages took the shell.
 const LEGAL_MAIN = {
   "privacy.html":
-    "03062d62fee64a619a78d025cccae61525fdef2851af4d5e70aef08325ee5ad6",
+    "d2c5ead67e45f46890990636a4163bfcadc7ed7264e7270075205a44e940a46f",
   "terms.html":
     "91e6c61d2632a142bfe5420f1191d2738251aeed55371fbdfce65e5c0ace24fe",
 };

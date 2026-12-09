@@ -5,8 +5,8 @@ port of [`@factlot/calc`](../packages/calc) and [`@factlot/id`](../packages/id).
 same [conformance vectors](../spec) as the TypeScript packages. Requires Python 3.10 or newer.
 
 ```bash
-pip install "git+https://github.com/9mp96ygnbk-alt/factlot.git#subdirectory=python"
-# or a release wheel: pip install https://github.com/9mp96ygnbk-alt/factlot/releases/download/v0.1.0/factlot-0.1.0-py3-none-any.whl
+pip install "git+https://github.com/factlot/factlot.git#subdirectory=python"
+# or a release wheel: pip install https://github.com/factlot/factlot/releases/download/v0.1.0/factlot-0.1.0-py3-none-any.whl
 # after first publish to PyPI: pip install factlot
 ```
 

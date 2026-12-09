@@ -16,7 +16,7 @@ import {
   tools,
 } from "@factlot/tools";
 
-const REPO = "https://github.com/9mp96ygnbk-alt/factlot/blob/main";
+const REPO = "https://github.com/factlot/factlot/blob/main";
 
 export interface KnowledgeDoc {
   id: string;

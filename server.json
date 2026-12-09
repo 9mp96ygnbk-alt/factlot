@@ -1,19 +1,19 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.9mp96ygnbk-alt/factlot",
+  "name": "com.factlot/factlot",
   "title": "FactLot",
   "description": "Houston & US CRE fact layer and 26 deterministic calculators: HCAD, NER, CAM, DSCR, IRR, tax math.",
   "version": "0.5.0",
   "websiteUrl": "https://factlot.com",
   "repository": {
-    "url": "https://github.com/9mp96ygnbk-alt/factlot",
+    "url": "https://github.com/factlot/factlot",
     "source": "github",
     "id": "1443562321"
   },
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/9mp96ygnbk-alt/factlot:0.5.0",
+      "identifier": "ghcr.io/factlot/factlot:0.5.0",
       "runtimeHint": "docker",
       "transport": {
         "type": "stdio"
@@ -33,7 +33,7 @@
     },
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/9mp96ygnbk-alt/factlot/releases/download/v0.5.0/factlot-0.5.0.mcpb",
+      "identifier": "https://github.com/factlot/factlot/releases/download/v0.5.0/factlot-0.5.0.mcpb",
       "fileSha256": "c6874dae4334890a4a9df16e571388ed713dd7eec1103007c55185a175e4e157",
       "transport": {
         "type": "stdio"

@@ -131,7 +131,7 @@ scratch run are not published.
 
 ## Full load (2026-11-03)
 
-Release `data-2026-11-03-41603209834` (draft, maintainers only) of `9mp96ygnbk-alt/factlot`. Each asset's sha256 was checked against the manifest and its first 16 hex characters against the name. Loaded into the Tier 2 scratch registry (one SQLite file shared by every Tier 2 source, `ct-sos-entities` first).
+Release `data-2026-11-03-41603209834` (draft, maintainers only) of `factlot/factlot`. Each asset's sha256 was checked against the manifest and its first 16 hex characters against the name. Loaded into the Tier 2 scratch registry (one SQLite file shared by every Tier 2 source, `ct-sos-entities` first).
 
 Assets (document id from the manifest):
 
@@ -248,7 +248,7 @@ Commercial` 301, `MIXED USE` 154, `Multi-Family` 152, `Apartments` 94, `DEFAULT`
 
 ## Statewide full load (2026-11-03)
 
-Release `data-2026-11-03-41618090881` (draft, maintainers only) of `9mp96ygnbk-alt/factlot`: 23 county layer CSVs (`ut-ugrc-lir__<sha16>__csv`, 334,569,204 bytes in all) and the source's manifest, downloaded with `gh release download` into an empty directory and read as untrusted data (`python3 -I`, scripts kept outside the directory). Each file's sha256 was checked against the manifest (and its byte size and document id), and its first 16 hex characters against the name: 23 of 23 matched. The manifest also lists 2 archived entries that are in the earlier release `data-2026-11-03-41603209834` (the Full load above), not in this one. A file's document id is `fl:document:sha256-` plus its sha256; its first 16 characters are the `sha16` column. Loaded into the same Tier 2 scratch registry as the Full load, after it; `purge_person_owners()` and `link_owners()` were then run once for all five statewide sources together.
+Release `data-2026-11-03-41618090881` (draft, maintainers only) of `factlot/factlot`: 23 county layer CSVs (`ut-ugrc-lir__<sha16>__csv`, 334,569,204 bytes in all) and the source's manifest, downloaded with `gh release download` into an empty directory and read as untrusted data (`python3 -I`, scripts kept outside the directory). Each file's sha256 was checked against the manifest (and its byte size and document id), and its first 16 hex characters against the name: 23 of 23 matched. The manifest also lists 2 archived entries that are in the earlier release `data-2026-11-03-41603209834` (the Full load above), not in this one. A file's document id is `fl:document:sha256-` plus its sha256; its first 16 characters are the `sha16` column. Loaded into the same Tier 2 scratch registry as the Full load, after it; `purge_person_owners()` and `link_owners()` were then run once for all five statewide sources together.
 
 **Garfield was not loaded.** Its layer answered `not_ready` (HTTP 202, "export being generated") when the collector ran, so it is not in this release; the weekly collector archives it next time. Utah is therefore loaded for 25 of its 29 counties: Salt Lake and Utah County (Full load), the 23 below, and not Garfield (197 in-scope rows, 188 parcels expected), Carbon, Emery or San Juan (left out in the statewide extension).
 

@@ -150,7 +150,7 @@ date comes from the file's fiscal year) into a fresh SQLite file:
 
 ## Full load (2026-11-03)
 
-Release `data-2026-11-03-41603209834` (draft, maintainers only) of `9mp96ygnbk-alt/factlot`: 176 town zips (`ma-massgis-parcels__<sha16>__L3_SHP_M###_NAME.zip`, 514,571,679 bytes in all) for Middlesex, Worcester, Essex and Norfolk. Each asset's sha256 was checked against the manifest and its first 16 hex characters against the name. The document id of a town is `fl:document:sha256-` plus the file's sha256; its first 16 characters are in the table. Loaded into the Tier 2 scratch registry.
+Release `data-2026-11-03-41603209834` (draft, maintainers only) of `factlot/factlot`: 176 town zips (`ma-massgis-parcels__<sha16>__L3_SHP_M###_NAME.zip`, 514,571,679 bytes in all) for Middlesex, Worcester, Essex and Norfolk. Each asset's sha256 was checked against the manifest and its first 16 hex characters against the name. The document id of a town is `fl:document:sha256-` plus the file's sha256; its first 16 characters are in the table. Loaded into the Tier 2 scratch registry.
 
 Command, once per town zip (the as-of date comes from each file's fiscal year, so a town on FY2025 is dated 2024-01-01 and one on FY2027 2026-01-01; no `--full-roll`, because the source is 176 files):
 
@@ -593,7 +593,7 @@ Added towns (bucket date, Assess member, dBase record count):
 
 ## Statewide full load (2026-11-03)
 
-Release `data-2026-11-03-41618090881` (draft, maintainers only) of `9mp96ygnbk-alt/factlot`: 174 town zips (`ma-massgis-parcels__<sha16>__L3_SHP_M###_NAME.zip`, 388,562,456 bytes in all) and the source's manifest, downloaded with `gh release download` into an empty directory and read as untrusted data (`python3 -I`, scripts kept outside the directory). Each file's sha256 was checked against the manifest (and its byte size and document id), and its first 16 hex characters against the name: 174 of 174 matched. The manifest also lists 176 archived entries that are in the earlier release `data-2026-11-03-41603209834` (the Full load above), not in this one. A file's document id is `fl:document:sha256-` plus its sha256; its first 16 characters are the `sha16` column. Loaded into the same Tier 2 scratch registry as the Full load, after it; `purge_person_owners()` and `link_owners()` were then run once for all five statewide sources together.
+Release `data-2026-11-03-41618090881` (draft, maintainers only) of `factlot/factlot`: 174 town zips (`ma-massgis-parcels__<sha16>__L3_SHP_M###_NAME.zip`, 388,562,456 bytes in all) and the source's manifest, downloaded with `gh release download` into an empty directory and read as untrusted data (`python3 -I`, scripts kept outside the directory). Each file's sha256 was checked against the manifest (and its byte size and document id), and its first 16 hex characters against the name: 174 of 174 matched. The manifest also lists 176 archived entries that are in the earlier release `data-2026-11-03-41603209834` (the Full load above), not in this one. A file's document id is `fl:document:sha256-` plus its sha256; its first 16 characters are the `sha16` column. Loaded into the same Tier 2 scratch registry as the Full load, after it; `purge_person_owners()` and `link_owners()` were then run once for all five statewide sources together.
 
 Command, once per town zip (the as-of date comes from each file's fiscal year, so a town on FY2026 is dated 2025-01-01; no `--full-roll`, because the source is 350 files):
 

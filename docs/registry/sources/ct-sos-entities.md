@@ -76,7 +76,7 @@ MB).
 
 ## Full load (2026-11-03)
 
-Release `data-2026-11-03-41603209834` (draft, maintainers only) of `9mp96ygnbk-alt/factlot`. The asset's sha256 was checked against the manifest and its first 16 hex characters against the name. This is the first source loaded into the Tier 2 scratch registry.
+Release `data-2026-11-03-41603209834` (draft, maintainers only) of `factlot/factlot`. The asset's sha256 was checked against the manifest and its first 16 hex characters against the name. This is the first source loaded into the Tier 2 scratch registry.
 
 Asset (document id from the manifest):
 

@@ -32,7 +32,7 @@ including Python's `urllib`, are accepted.
 
 > **What works today.** FactLot is not on npm or PyPI yet. Each section
 > below lists the commands that work now first: from a clone, from git, or from the files
-> attached to each [GitHub release](https://github.com/9mp96ygnbk-alt/factlot/releases). The
+> attached to each [GitHub release](https://github.com/factlot/factlot/releases). The
 > `npx -y @factlot/mcp` and `pip install factlot` forms are marked **after first publish**.
 > The latest release is `v0.5.0`. The next release brings what the hosted server already runs: the tools `registry_lookup_batch`, `registry_recorded_facts`, `audit_expense_statement`, `audit_expense_portfolio`, `estoppel_prepare`, `rent_roll_certify`, `fact_package_send` and `fact_package_status`, new inputs on existing tools (`registry_search_address` `address`, `city`, `state`, `postal_code` and `county_fips`; `registry_coverage` `fields`; `same_building_class`, `same_local_use_code` and `local_use_codes` on the equity-candidate tools; `address` and `label` on the subject and comparables of `calc_tx_unequal_appraisal`; `as_of` on the Texas deadline rules), and MCP resources and prompts. `report_create`, the account tools and the model-backed tools are hosted only.
 > On every release tag the release
@@ -90,7 +90,7 @@ can take up to a minute to work everywhere.
 Build and run the remote connector from the repository root:
 
 ```bash
-git clone https://github.com/9mp96ygnbk-alt/factlot.git && cd factlot
+git clone https://github.com/factlot/factlot.git && cd factlot
 docker build -t factlot . && docker run --rm -p 8787:8787 factlot
 ```
 
@@ -98,11 +98,11 @@ Or pull the prebuilt image (linux/amd64 and linux/arm64), published to the GitHu
 Registry for each release:
 
 ```bash
-docker run --rm -p 8787:8787 ghcr.io/9mp96ygnbk-alt/factlot:0.5.0
+docker run --rm -p 8787:8787 ghcr.io/factlot/factlot:0.5.0
 ```
 
 The same image also runs the stdio MCP server, for MCP clients that start servers with Docker:
-`docker run --rm -i ghcr.io/9mp96ygnbk-alt/factlot:0.5.0 node packages/mcp/dist/bin.js`.
+`docker run --rm -i ghcr.io/factlot/factlot:0.5.0 node packages/mcp/dist/bin.js`.
 
 It listens on port **8787** and serves:
 
@@ -151,7 +151,7 @@ The server runs locally, needs no API key, and makes no network calls. Node.js 2
 `factlot-mcp-standalone-X.Y.Z.tgz`, the stdio server in one file with its dependencies bundled:
 
 ```bash
-claude mcp add factlot -- npx -y https://github.com/9mp96ygnbk-alt/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz
+claude mcp add factlot -- npx -y https://github.com/factlot/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz
 ```
 
 ```json
@@ -161,7 +161,7 @@ claude mcp add factlot -- npx -y https://github.com/9mp96ygnbk-alt/factlot/relea
       "command": "npx",
       "args": [
         "-y",
-        "https://github.com/9mp96ygnbk-alt/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz"
+        "https://github.com/factlot/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz"
       ]
     }
   }
@@ -171,7 +171,7 @@ claude mcp add factlot -- npx -y https://github.com/9mp96ygnbk-alt/factlot/relea
 **From source:**
 
 ```bash
-git clone https://github.com/9mp96ygnbk-alt/factlot.git && cd factlot
+git clone https://github.com/factlot/factlot.git && cd factlot
 npm install && npm run build
 claude mcp add factlot -- node "$PWD/packages/mcp/dist/bin.js"
 ```
@@ -214,7 +214,7 @@ release as the tarballs `npm pack` produces. Install the ones you need **in one 
 each depends on the others at the exact version:
 
 ```bash
-base=https://github.com/9mp96ygnbk-alt/factlot/releases/download/v0.5.0
+base=https://github.com/factlot/factlot/releases/download/v0.5.0
 npm install $base/factlot-schema-0.5.0.tgz $base/factlot-id-0.5.0.tgz \
   $base/factlot-calc-0.5.0.tgz $base/factlot-tools-0.5.0.tgz
 # add $base/factlot-mcp-0.5.0.tgz and $base/factlot-server-0.5.0.tgz for the servers
@@ -229,11 +229,11 @@ npm install $base/factlot-schema-0.5.0.tgz $base/factlot-id-0.5.0.tgz \
 
 ```bash
 # From git (once the repository is public):
-pip install "git+https://github.com/9mp96ygnbk-alt/factlot.git#subdirectory=python"
+pip install "git+https://github.com/factlot/factlot.git#subdirectory=python"
 # Pin a release:
-pip install "factlot @ git+https://github.com/9mp96ygnbk-alt/factlot.git@v0.5.0#subdirectory=python"
+pip install "factlot @ git+https://github.com/factlot/factlot.git@v0.5.0#subdirectory=python"
 # Or the wheel attached to a release:
-pip install https://github.com/9mp96ygnbk-alt/factlot/releases/download/v0.5.0/factlot-0.5.0-py3-none-any.whl
+pip install https://github.com/factlot/factlot/releases/download/v0.5.0/factlot-0.5.0-py3-none-any.whl
 # From a clone:
 pip install ./python           # or: pip install -e ./python
 
@@ -268,7 +268,7 @@ model can correct its arguments. A complete Messages API loop is in
 
 ## Claude Code plugin
 
-In Claude Code, `/plugin marketplace add 9mp96ygnbk-alt/factlot` then `/plugin install factlot@factlot` adds the hosted
+In Claude Code, `/plugin marketplace add factlot/factlot` then `/plugin install factlot@factlot` adds the hosted
 MCP server plus twelve CRE skills that call the calculators. See [plugins/factlot/README.md](../plugins/factlot/README.md).
 
 ## Next

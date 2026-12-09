@@ -6,7 +6,7 @@
   "signin_url": "https://api.factlot.com/mcp/signin",
   "openapi_url": "https://api.factlot.com/openapi.json",
   "openapi_gpt_actions_url": "https://api.factlot.com/openapi-3.0.json",
-  "repository": "https://github.com/9mp96ygnbk-alt/factlot",
+  "repository": "https://github.com/factlot/factlot",
   "release_assets": {
     "standalone_mcp": "factlot-mcp-standalone-{VERSION}.tgz",
     "claude_desktop_extension": "factlot-{VERSION}.mcpb"
@@ -63,7 +63,7 @@
           "snippet": {
             "format": "url",
             "lines": [
-              "https://github.com/9mp96ygnbk-alt/factlot/releases/download/v{VERSION}/factlot-{VERSION}.mcpb"
+              "https://github.com/factlot/factlot/releases/download/v{VERSION}/factlot-{VERSION}.mcpb"
             ]
           },
           "guide": "connectors/claude/README.md",
@@ -97,7 +97,7 @@
               "claude mcp add --scope user --transport http factlot https://api.factlot.com/mcp --header \"Authorization: Bearer <key>\"",
               "",
               "# plugin with skills",
-              "/plugin marketplace add 9mp96ygnbk-alt/factlot",
+              "/plugin marketplace add factlot/factlot",
               "/plugin install factlot@factlot"
             ]
           },
@@ -353,7 +353,7 @@
           "snippet": {
             "format": "url",
             "lines": [
-              "https://github.com/9mp96ygnbk-alt/factlot/blob/main/connectors/microsoft/copilot-studio-connector.swagger.yaml"
+              "https://github.com/factlot/factlot/blob/main/connectors/microsoft/copilot-studio-connector.swagger.yaml"
             ]
           },
           "guide": "connectors/microsoft/README.md",
@@ -613,7 +613,7 @@
           "snippet": {
             "format": "shell",
             "lines": [
-              "npx -y https://github.com/9mp96ygnbk-alt/factlot/releases/download/v{VERSION}/factlot-mcp-standalone-{VERSION}.tgz"
+              "npx -y https://github.com/factlot/factlot/releases/download/v{VERSION}/factlot-mcp-standalone-{VERSION}.tgz"
             ]
           },
           "guide": "docs/getting-started.md",

@@ -155,7 +155,7 @@ must come from site-packages, not the checkout. It checks `__version__`, `anthro
 packaged schemas load (`factlot.openapi()`).
 
 Result: wheel, sdist, `git+file://`, and `git+file://…@main` all pass. The command shape
-`pip install "git+https://github.com/9mp96ygnbk-alt/factlot.git#subdirectory=python"` is
+`pip install "git+https://github.com/factlot/factlot.git#subdirectory=python"` is
 therefore correct; it works over HTTPS once the repository is public.
 
 ## 8 to 10. npm tarballs and `npx` before the npm registry
@@ -206,7 +206,7 @@ npx treats a path as a command to execute, not a package. Use a URL, or
 deliberately broken copy produced the expected 2 errors). The `jq` rewrite in
 `mcp-registry.yml` was run locally for a sample version and the result also validated.
 `mcp-publisher validate` itself was not run locally; the workflow runs it before publishing.
-`GET https://registry.modelcontextprotocol.io/v0.1/servers/io.github.9mp96ygnbk-alt%2Ffactlot/versions/0.1.0`
+`GET https://registry.modelcontextprotocol.io/v0.1/servers/io.github.factlot%2Ffactlot/versions/0.1.0`
 returns 404 today, as expected before the first publish.
 
 ## 12. Workflow files

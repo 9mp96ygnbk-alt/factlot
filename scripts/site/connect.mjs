@@ -1,7 +1,7 @@
 // The /connect/ page and /connect.json are both generated from site/_data/connect.json, so the
 import { Buffer } from "node:buffer";
 // page and the machine-readable file cannot drift. Install links are built here, not stored.
-const REPO = "https://github.com/9mp96ygnbk-alt/factlot";
+const REPO = "https://github.com/factlot/factlot";
 
 const esc = (s) =>
   String(s)

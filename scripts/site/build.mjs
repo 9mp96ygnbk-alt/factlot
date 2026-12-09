@@ -101,7 +101,7 @@ const out = path.resolve(
   process.argv[2] ?? path.join(root, "deploy/cloudflare/public"),
 );
 const SITE = "https://factlot.com";
-const REPO = "https://github.com/9mp96ygnbk-alt/factlot";
+const REPO = "https://github.com/factlot/factlot";
 const TODAY = new Date().toISOString().slice(0, 10);
 
 const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
@@ -521,7 +521,7 @@ addPage(
     figure: `${spec([
       ["Remote URL", "<code>https://api.factlot.com/mcp</code>"],
       ["Transport", "Streamable HTTP, stateless"],
-      ["Registry name", "<code>io.github.9mp96ygnbk-alt/factlot</code>"],
+      ["Registry name", "<code>com.factlot/factlot</code>"],
     ])}
 <ul class="families" aria-label="Tool families">
 ${["calc_*", "doc_*", "id_*", "fact_*", "rules_*", "registry_*", "report_create", "search", "fetch", "schema_get"].map((f) => `<li><code>${f}</code></li>`).join("\n")}
@@ -2039,8 +2039,8 @@ ${Object.keys(byState)
             },
             sameAs: [
               REPO,
-              "https://github.com/9mp96ygnbk-alt/factlot-core",
-              "https://github.com/9mp96ygnbk-alt/factlot-os",
+              "https://github.com/factlot/factlot-core",
+              "https://github.com/factlot/factlot-os",
               "https://record.factlot.com",
             ],
             address: {

@@ -12,7 +12,7 @@
 
 ```bash
 npx -y @factlot/server               # run directly from npm
-docker run --rm -p 8787:8787 ghcr.io/9mp96ygnbk-alt/factlot:0.5.0   # prebuilt image
+docker run --rm -p 8787:8787 ghcr.io/factlot/factlot:0.5.0   # prebuilt image
 node packages/server/dist/bin.js     # from a source build (npm install && npm run build)
 # PORT=8787; OPEN (no auth) and no request log until configured
 ```
@@ -22,7 +22,7 @@ node packages/server/dist/bin.js     # from a source build (npm install && npm r
 > `"auth": "none"`, and the server prints a warning on stderr at startup. That is the right default
 > for a laptop or a private network; configure a key before exposing the port.
 
-See [connectors/](https://github.com/9mp96ygnbk-alt/factlot/blob/main/connectors/README.md) and [factlot.com/connect](https://factlot.com/connect/) for per-platform setup.
+See [connectors/](https://github.com/factlot/factlot/blob/main/connectors/README.md) and [factlot.com/connect](https://factlot.com/connect/) for per-platform setup.
 
 ## Configuration
 
@@ -245,4 +245,4 @@ createFactLotServer({ ...optionsFromEnv(), usage }).listen(8787);
 - **Shared limits**: per-key and per-IP counts are per instance; with N instances a client can
   reach N × limit. Limit at the edge when the number must be exact.
 
-Part of [FactLot](https://github.com/9mp96ygnbk-alt/factlot). License: Apache-2.0.
+Part of [FactLot](https://github.com/factlot/factlot). License: Apache-2.0.

@@ -22,7 +22,7 @@
     "mcp_houston_pack": "https://api.factlot.com/mcp?pack=houston",
     "mcp_oauth_signin": "https://api.factlot.com/mcp/signin",
     "mcp_server_card": "https://factlot.com/.well-known/mcp/server-card.json",
-    "mcp_stdio_local": "npx -y https://github.com/9mp96ygnbk-alt/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz",
+    "mcp_stdio_local": "npx -y https://github.com/factlot/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz",
     "rest_api": "https://api.factlot.com/v1",
     "openapi": "https://api.factlot.com/openapi.json",
     "openapi_gpt_actions": "https://api.factlot.com/openapi-3.0.json",
@@ -40,9 +40,9 @@
     "platform_os_live": "https://record.factlot.com"
   },
   "repositories": {
-    "core_apache_2": "https://github.com/9mp96ygnbk-alt/factlot-core",
-    "os_fsl_1_1": "https://github.com/9mp96ygnbk-alt/factlot-os",
-    "reference": "https://github.com/9mp96ygnbk-alt/factlot"
+    "core_apache_2": "https://github.com/factlot/factlot-core",
+    "os_fsl_1_1": "https://github.com/factlot/factlot-os",
+    "reference": "https://github.com/factlot/factlot"
   },
   "defaultInputModes": ["application/json", "text/plain"],
   "defaultOutputModes": ["application/json", "text/plain", "text/csv", "application/pdf"],

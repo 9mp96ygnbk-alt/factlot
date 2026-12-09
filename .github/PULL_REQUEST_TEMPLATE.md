@@ -5,8 +5,8 @@ convention, standard, or statute it encodes. -->
 
 ## Checklist
 
-Mirrors [AGENTS.md](https://github.com/9mp96ygnbk-alt/factlot/blob/main/AGENTS.md) and
-[CONTRIBUTING.md](https://github.com/9mp96ygnbk-alt/factlot/blob/main/CONTRIBUTING.md).
+Mirrors [AGENTS.md](https://github.com/factlot/factlot/blob/main/AGENTS.md) and
+[CONTRIBUTING.md](https://github.com/factlot/factlot/blob/main/CONTRIBUTING.md).
 Tick what applies; delete lines that do not.
 
 - [ ] `npm run check` passes locally.

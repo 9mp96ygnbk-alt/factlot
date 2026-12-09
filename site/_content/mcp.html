@@ -29,9 +29,9 @@
     <tr>
       <th scope="row">Registry name</th>
       <td>
-        <code>io.github.9mp96ygnbk-alt/factlot</code> in the
+        <code>com.factlot/factlot</code> in the
         <a
-          href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.9mp96ygnbk-alt/factlot"
+          href="https://registry.modelcontextprotocol.io/v0.1/servers?search=com.factlot/factlot"
           >official MCP Registry</a
         >
       </td>
@@ -86,7 +86,7 @@
           >claude mcp add --transport http factlot
           https://api.factlot.com/mcp</code
         >, or install the plugin with CRE skills:
-        <code>/plugin marketplace add 9mp96ygnbk-alt/factlot</code> then
+        <code>/plugin marketplace add factlot/factlot</code> then
         <code>/plugin install factlot@factlot</code>.
       </td>
     </tr>
@@ -135,7 +135,7 @@
       <td>
         <code
           >npx -y
-          https://github.com/9mp96ygnbk-alt/factlot/releases/download/v{{VERSION}}/factlot-mcp-standalone-{{VERSION}}.tgz</code
+          https://github.com/factlot/factlot/releases/download/v{{VERSION}}/factlot-mcp-standalone-{{VERSION}}.tgz</code
         >
         (Node.js 22.6 or newer; the local server makes no network calls). This
         is release v{{VERSION}}. Its next release brings what the hosted server
@@ -158,7 +158,7 @@
         prompts. <code>report_create</code>, the account tools and the
         model-backed tools are hosted only. More options:
         <a
-          href="https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/getting-started.md"
+          href="https://github.com/factlot/factlot/blob/main/docs/getting-started.md"
           >getting started</a
         >.
       </td>
@@ -168,7 +168,7 @@
       <td>
         <code
           >docker run -p 8787:8787
-          ghcr.io/9mp96ygnbk-alt/factlot:{{VERSION}}</code
+          ghcr.io/factlot/factlot:{{VERSION}}</code
         >
         serves MCP at <code>/mcp</code> and REST at <code>/v1</code>.
       </td>
@@ -179,7 +179,7 @@
   Menu names change between client releases; the URL stays the same. Per-client
   guides:
   <a
-    href="https://github.com/9mp96ygnbk-alt/factlot/blob/main/connectors/README.md"
+    href="https://github.com/factlot/factlot/blob/main/connectors/README.md"
     >connectors</a
   >.
 </p>
@@ -224,7 +224,7 @@
     model. It returns a download link that works 24 hours, after which the file
     is deleted. 3 a month free per IP address, 50 on Pro, 1,000 on Team. See the
     <a
-      href="https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/reports.md"
+      href="https://github.com/factlot/factlot/blob/main/docs/reports.md"
       >reports guide</a
     >.
   </li>
@@ -286,7 +286,7 @@
 <p class="small">
   Full definitions with every input described:
   <a
-    href="https://github.com/9mp96ygnbk-alt/factlot/blob/main/spec/schemas/tools.json"
+    href="https://github.com/factlot/factlot/blob/main/spec/schemas/tools.json"
     >tools.json</a
   >
   · REST and OpenAPI:
@@ -299,7 +299,7 @@
   Agents SDK, CrewAI, the MCP Python and TypeScript SDKs and the Vercel AI SDK
   connect with their standard MCP clients. The
   <a
-    href="https://github.com/9mp96ygnbk-alt/factlot/blob/main/connectors/frameworks/README.md"
+    href="https://github.com/factlot/factlot/blob/main/connectors/frameworks/README.md"
     >framework guide</a
   >
   has tested recipes: loading only some tools, backing off on HTTP 429, naming
@@ -331,7 +331,7 @@
     <a href="/pricing/">pricing page</a>. Call <code>registry_coverage</code>
     first: it lists what is hosted. The
     <a
-      href="https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/coverage.md"
+      href="https://github.com/factlot/factlot/blob/main/docs/registry/coverage.md"
       >coverage page</a
     >
     lists what the registry holds and the downloadable samples.

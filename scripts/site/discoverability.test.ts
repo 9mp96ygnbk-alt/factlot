@@ -54,7 +54,7 @@ describe("glama.json (Glama ownership claim)", () => {
     assert.equal(g.$schema, "https://glama.ai/mcp/schemas/server.json");
     const owner = json("server.json")
       .name.split("/")[0]
-      .replace("io.github.", "");
+      .replace(/^(?:io\.github\.|com\.)/, "");
     assert.ok(g.maintainers.includes(owner));
     assert.deepEqual(Object.keys(g).sort(), ["$schema", "maintainers"]);
   });

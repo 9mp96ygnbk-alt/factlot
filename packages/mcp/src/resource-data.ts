@@ -2101,9 +2101,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://gis.arkansas.gov/metadata/HTML/asdi.planning_cadastre.PARCEL_POLYGON_CAMP_export.html",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ar-gis-parcels.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ar-gis-parcels.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ar/ar-gis-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ar/ar-gis-parcels.json",
       hosted_counties: [],
     },
     {
@@ -2120,9 +2120,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://mcassessor.maricopa.gov/page/data_sales/",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/az-maricopa-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/az-maricopa-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/az/az-maricopa-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/az/az-maricopa-assessor.json",
       hosted_counties: [],
     },
     {
@@ -2140,9 +2140,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.pima.gov/itd-gis-disclaimer-use-restrictions",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/az-pima-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/az-pima-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/az/az-pima-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/az/az-pima-assessor.json",
       hosted_counties: [],
     },
     {
@@ -2161,9 +2161,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.azcc.gov/docs/default-source/corps-files/forms/m027-database-extraction-request4afa009930ae4583a9310593ba4c65ce.pdf?sfvrsn=73637fee_6",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/az-sos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/az-sos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/az/az-sos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/az/az-sos-entities.json",
       hosted_counties: [],
     },
     {
@@ -2181,9 +2181,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.acgov.org/government/geospatial.htm",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ca-alameda-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ca-alameda-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ca/ca-alameda-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ca/ca-alameda-assessor.json",
       hosted_counties: [],
     },
     {
@@ -2201,9 +2201,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://gis.cccounty.us/Downloads/Assessor/Data%20Disclaimer.pdf",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ca-contra-costa-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ca-contra-costa-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ca/ca-contra-costa-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ca/ca-contra-costa-assessor.json",
       hosted_counties: [],
     },
     {
@@ -2220,9 +2220,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.fresnocountyca.gov/Departments/Assessor/Assessment-Roll",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ca-fresno-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ca-fresno-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ca/ca-fresno-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ca/ca-fresno-assessor.json",
       hosted_counties: [],
     },
     {
@@ -2241,9 +2241,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.arcgis.com/sharing/rest/content/items/b5758bf53b3d40bd824eb606057f7389?f=json",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ca-kern-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ca-kern-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ca/ca-kern-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ca/ca-kern-assessor.json",
       hosted_counties: [],
     },
     {
@@ -2263,9 +2263,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://egis-lacounty.hub.arcgis.com/pages/terms-of-use",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ca-los-angeles-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ca-los-angeles-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ca/ca-los-angeles-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ca/ca-los-angeles-assessor.json",
       hosted_counties: ["06037"],
     },
     {
@@ -2283,9 +2283,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.ocassessor.gov/news-information/privacy-statement",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ca-orange-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ca-orange-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ca/ca-orange-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ca/ca-orange-assessor.json",
       hosted_counties: [],
     },
     {
@@ -2304,9 +2304,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://gisopendata-countyofriverside.opendata.arcgis.com/",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ca-riverside-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ca-riverside-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ca/ca-riverside-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ca/ca-riverside-assessor.json",
       hosted_counties: [],
     },
     {
@@ -2325,9 +2325,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://data.saccounty.gov/",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ca-sacramento-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ca-sacramento-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ca/ca-sacramento-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ca/ca-sacramento-assessor.json",
       hosted_counties: ["06067"],
     },
     {
@@ -2344,9 +2344,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://main.sbcounty.gov/policy/",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ca-san-bernardino-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ca-san-bernardino-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ca/ca-san-bernardino-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ca/ca-san-bernardino-assessor.json",
       hosted_counties: [],
     },
     {
@@ -2364,9 +2364,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://sangis.org/Legal_Notice.htm",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ca-san-diego-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ca-san-diego-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ca/ca-san-diego-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ca/ca-san-diego-assessor.json",
       hosted_counties: [],
     },
     {
@@ -2384,9 +2384,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.sf.gov/reports--april-2017--datasf-terms-use",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ca-san-francisco-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ca-san-francisco-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ca/ca-san-francisco-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ca/ca-san-francisco-assessor.json",
       hosted_counties: ["06075"],
     },
     {
@@ -2404,9 +2404,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://sjmap.org/files/SjcGisAgreementP2.pdf",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ca-san-joaquin-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ca-san-joaquin-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ca/ca-san-joaquin-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ca/ca-san-joaquin-assessor.json",
       hosted_counties: [],
     },
     {
@@ -2424,9 +2424,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://smcacre.gov/assessor/assessment-data-fees",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ca-san-mateo-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ca-san-mateo-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ca/ca-san-mateo-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ca/ca-san-mateo-assessor.json",
       hosted_counties: [],
     },
     {
@@ -2444,9 +2444,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://asr.santaclaracounty.gov/about-us/purchase-data/bulk-data",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ca-santa-clara-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ca-santa-clara-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ca/ca-santa-clara-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ca/ca-santa-clara-assessor.json",
       hosted_counties: [],
     },
     {
@@ -2466,9 +2466,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.sos.ca.gov/business-programs/business-entities/business-entities-records-request",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ca-sos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ca-sos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ca/ca-sos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ca/ca-sos-entities.json",
       hosted_counties: [],
     },
     {
@@ -2486,9 +2486,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.arcgis.com/sharing/rest/content/items/e0721a09a7214788be60dc7f0834ea91?f=json",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ca-ventura-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ca-ventura-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ca/ca-ventura-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ca/ca-ventura-assessor.json",
       hosted_counties: [],
     },
     {
@@ -2507,9 +2507,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Technology-Services/Functions/GIS",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/co-denver-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/co-denver-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/co/co-denver-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/co/co-denver-assessor.json",
       hosted_counties: ["08031"],
     },
     {
@@ -2528,9 +2528,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Technology-Services/Functions/GIS",
       reviewed: "2026-11-04",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/co-denver-energize-benchmarking.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/co-denver-energize-benchmarking.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/co/co-denver-energize-benchmarking.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/co/co-denver-energize-benchmarking.json",
       hosted_counties: ["08031"],
     },
     {
@@ -2547,9 +2547,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.elpasoco.com/general-disclaimer/",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/co-elpaso-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/co-elpaso-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/co/co-elpaso-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/co/co-elpaso-assessor.json",
       hosted_counties: [],
     },
     {
@@ -2568,9 +2568,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://data.colorado.gov/terms",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/co-sos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/co-sos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/co/co-sos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/co/co-sos-entities.json",
       hosted_counties: [],
     },
     {
@@ -2588,9 +2588,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://data.ct.gov/terms",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ct-parcel-cama.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ct-parcel-cama.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ct/ct-parcel-cama.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ct/ct-parcel-cama.json",
       hosted_counties: [],
     },
     {
@@ -2610,9 +2610,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.arcgis.com/home/item.html?id=82a733423a244c43a9d4bf552954cea9",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ct-parcel-cama-layer.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ct-parcel-cama-layer.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ct/ct-parcel-cama-layer.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ct/ct-parcel-cama-layer.json",
       hosted_counties: [
         "09001",
         "09003",
@@ -2639,9 +2639,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://data.ct.gov/terms",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ct-sos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ct-sos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ct/ct-sos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ct/ct-sos-entities.json",
       hosted_counties: [],
     },
     {
@@ -2661,9 +2661,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://dc.gov/page/terms-and-conditions-use-district-data",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/dc-dcgis-zoning.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/dc-dcgis-zoning.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/dc/dc-dcgis-zoning.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/dc/dc-dcgis-zoning.json",
       hosted_counties: ["11001"],
     },
     {
@@ -2682,9 +2682,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://dc.gov/page/terms-and-conditions-use-district-data",
       reviewed: "2026-11-04",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/dc-dcgis-zoning-standards.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/dc-dcgis-zoning-standards.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/dc/dc-dcgis-zoning-standards.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/dc/dc-dcgis-zoning-standards.json",
       hosted_counties: [],
     },
     {
@@ -2704,9 +2704,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://opendata.dc.gov/pages/terms-and-conditions",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/dc-dlcp-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/dc-dlcp-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/dc/dc-dlcp-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/dc/dc-dlcp-entities.json",
       hosted_counties: [],
     },
     {
@@ -2725,9 +2725,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://dc.gov/page/terms-and-conditions-use-district-data",
       reviewed: "2026-11-04",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/dc-doee-energy-benchmarking.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/dc-doee-energy-benchmarking.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/dc/dc-doee-energy-benchmarking.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/dc/dc-doee-energy-benchmarking.json",
       hosted_counties: [],
     },
     {
@@ -2747,9 +2747,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://opendata.dc.gov/pages/terms-and-conditions",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/dc-otr-real-property.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/dc-otr-real-property.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/dc/dc-otr-real-property.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/dc/dc-otr-real-property.json",
       hosted_counties: ["11001"],
     },
     {
@@ -2766,9 +2766,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://floridarevenue.com/Pages/conditions.aspx",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/fl-dor-nal.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/fl-dor-nal.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/fl/fl-dor-nal.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/fl/fl-dor-nal.json",
       hosted_counties: [],
     },
     {
@@ -2785,9 +2785,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://dos.fl.gov/sunbiz/other-services/data-downloads/",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/fl-dos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/fl-dos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/fl/fl-dos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/fl/fl-dos-entities.json",
       hosted_counties: [],
     },
     {
@@ -2804,9 +2804,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://downloads.hcpafl.org/",
       reviewed: null,
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/fl-hillsborough-pa.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/fl-hillsborough-pa.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/fl/fl-hillsborough-pa.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/fl/fl-hillsborough-pa.json",
       hosted_counties: [],
     },
     {
@@ -2825,9 +2825,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.arcgis.com/sharing/rest/content/items/fb8303c577c24ea386a91be7329842be?f=json",
       reviewed: null,
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/fl-miamidade-commercial.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/fl-miamidade-commercial.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/fl/fl-miamidade-commercial.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/fl/fl-miamidade-commercial.json",
       hosted_counties: [],
     },
     {
@@ -2843,9 +2843,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://geo-cobbcountyga.hub.arcgis.com/pages/get-data",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ga-cobb-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ga-cobb-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ga/ga-cobb-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ga/ga-cobb-assessor.json",
       hosted_counties: [],
     },
     {
@@ -2863,9 +2863,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://dcgis-dekalbgis.hub.arcgis.com/datasets/DeKalbGIS::tax-parcels-current/about",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ga-dekalb-parcels.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ga-dekalb-parcels.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ga/ga-dekalb-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ga/ga-dekalb-parcels.json",
       hosted_counties: ["13089"],
     },
     {
@@ -2884,9 +2884,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://gisdata.fultoncountyga.gov/datasets/fulcogis::tax-parcels-2025/about",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ga-fulton-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ga-fulton-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ga/ga-fulton-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ga/ga-fulton-assessor.json",
       hosted_counties: [],
     },
     {
@@ -2905,9 +2905,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.arcgis.com/sharing/rest/content/items/c76183c341cd4e0495c4faa781f9f270?f=json",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ga-gwinnett-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ga-gwinnett-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ga/ga-gwinnett-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ga/ga-gwinnett-assessor.json",
       hosted_counties: [],
     },
     {
@@ -2926,9 +2926,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://georgia.gov/document/document/bulk-corporations-data-sales-agreement/download",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ga-sos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ga-sos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ga/ga-sos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ga/ga-sos-entities.json",
       hosted_counties: [],
     },
     {
@@ -2946,9 +2946,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://creativecommons.org/publicdomain/zero/1.0/",
       reviewed: "2026-11-04",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/gsa/gsa-iolp.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/gsa/gsa-iolp.json",
       hosted_counties: [],
     },
     {
@@ -2967,9 +2967,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.gsa.gov/website-information/website-policies",
       reviewed: "2026-11-04",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/gsa-lease-inventory.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/gsa-lease-inventory.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/gsa/gsa-iolp.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/gsa/gsa-iolp.json",
       hosted_counties: [],
     },
     {
@@ -2986,9 +2986,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://data.honolulu.gov/api/views/9k54-ztb8.json",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/hi-breg-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/hi-breg-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/hi/hi-breg-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/hi/hi-breg-entities.json",
       hosted_counties: [],
     },
     {
@@ -3006,9 +3006,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.arcgis.com/sharing/rest/content/items/fb6c49f86f474b2782e954b339655060?f=json",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/hi-honolulu-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/hi-honolulu-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/hi/hi-honolulu-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/hi/hi-honolulu-assessor.json",
       hosted_counties: [],
     },
     {
@@ -3026,9 +3026,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.cookcountyil.gov/terms-use",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/il-cook-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/il-cook-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/il/il-cook-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/il/il-cook-assessor.json",
       hosted_counties: [],
     },
     {
@@ -3048,9 +3048,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.arcgis.com/home/item.html?id=b47d0bd9cef14b2fbeec45bc0df50935",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/il-dupage-parcels.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/il-dupage-parcels.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/il/il-dupage-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/il/il-dupage-parcels.json",
       hosted_counties: [],
     },
     {
@@ -3067,9 +3067,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.lakecountyil.gov/3942/Data-Extract",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/il-lake-parcels.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/il-lake-parcels.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/il/il-lake-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/il/il-lake-parcels.json",
       hosted_counties: [],
     },
     {
@@ -3086,9 +3086,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.ilsos.gov/data/bus-serv-home.html",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/il-sos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/il-sos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/il/il-sos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/il/il-sos-entities.json",
       hosted_counties: [],
     },
     {
@@ -3107,9 +3107,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://gis.willcountyillinois.com/server/rest/services/Basemap/Parcels_20/MapServer/0/iteminfo?f=pjson",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/il-will-parcels.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/il-will-parcels.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/il/il-will-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/il/il-will-parcels.json",
       hosted_counties: [],
     },
     {
@@ -3129,9 +3129,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.arcgis.com/home/item.html?id=0d28e222479743baa97f8f4456da7bb4",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/in-marion-parcels.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/in-marion-parcels.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/in/in-marion-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/in/in-marion-parcels.json",
       hosted_counties: ["18097"],
     },
     {
@@ -3148,9 +3148,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://inbiz.in.gov/Inbiz/BulkDataServices/Index",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/in-sos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/in-sos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/in/in-sos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/in/in-sos-entities.json",
       hosted_counties: [],
     },
     {
@@ -3169,9 +3169,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://gisdata.in.gov/server/rest/services/Hosted/Parcel_Boundaries_of_Indiana_Current/FeatureServer/info/iteminfo?f=json",
       reviewed: null,
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/in-statewide-parcels.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/in-statewide-parcels.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/in/in-statewide-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/in/in-statewide-parcels.json",
       hosted_counties: [],
     },
     {
@@ -3190,9 +3190,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://louisville-metro-opendata-lojic.hub.arcgis.com/pages/terms-of-use-and-license",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ky-jefferson-pva.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ky-jefferson-pva.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ky/ky-jefferson-pva.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ky/ky-jefferson-pva.json",
       hosted_counties: [],
     },
     {
@@ -3209,9 +3209,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.sos.ky.gov/bus/Pages/Bulk-Data-Service.aspx",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ky-sos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ky-sos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ky/ky-sos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ky/ky-sos-entities.json",
       hosted_counties: [],
     },
     {
@@ -3229,9 +3229,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://data.boston.gov/dataset/property-assessment",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ma-boston-assessing.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ma-boston-assessing.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ma/ma-boston-assessing.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ma/ma-boston-assessing.json",
       hosted_counties: ["25025"],
     },
     {
@@ -3251,9 +3251,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.mass.gov/info-details/massgis-data-property-tax-parcels",
       reviewed: "2026-11-06",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ma-massgis-parcels.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ma-massgis-parcels.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ma/ma-massgis-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ma/ma-massgis-parcels.json",
       hosted_counties: [],
     },
     {
@@ -3270,9 +3270,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.law.cornell.edu/regulations/massachusetts/department-950-CMR/title-950-CMR-113.00/part-1",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ma-sos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ma-sos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ma/ma-sos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ma/ma-sos-entities.json",
       hosted_counties: [],
     },
     {
@@ -3289,9 +3289,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://dat.maryland.gov/Pages/Services.aspx",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/md-sdat-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/md-sdat-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/md/md-sdat-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/md/md-sdat-entities.json",
       hosted_counties: [],
     },
     {
@@ -3310,9 +3310,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://opendata.maryland.gov/d/ed4q-f8tm",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/md-sdat-real-property.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/md-sdat-real-property.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/md/md-sdat-real-property.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/md/md-sdat-real-property.json",
       hosted_counties: [
         "24001",
         "24003",
@@ -3354,9 +3354,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://macomb-county-open-data-portal-mcmap.hub.arcgis.com/",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/mi-macomb-parcels.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/mi-macomb-parcels.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/mi/mi-macomb-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/mi/mi-macomb-parcels.json",
       hosted_counties: [],
     },
     {
@@ -3375,9 +3375,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.arcgis.com/home/item.html?id=e2910cc3a8f84549ab7f0f8e8f99817b",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/mi-oakland-parcels.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/mi-oakland-parcels.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/mi/mi-oakland-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/mi/mi-oakland-parcels.json",
       hosted_counties: ["26125"],
     },
     {
@@ -3393,9 +3393,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.michigan.gov/lara/bureau-list/cscl/corps",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/mi-sos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/mi-sos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/mi/mi-sos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/mi/mi-sos-entities.json",
       hosted_counties: [],
     },
     {
@@ -3414,9 +3414,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.waynecountymi.gov/Government/About-Wayne-County/Privacy-Policy",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/mi-wayne-parcels.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/mi-wayne-parcels.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/mi/mi-wayne-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/mi/mi-wayne-parcels.json",
       hosted_counties: [],
     },
     {
@@ -3435,9 +3435,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.arcgis.com/sharing/rest/content/items/7975aabf6e1e42998a40a4b085ffefdf?f=json",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/mn-hennepin-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/mn-hennepin-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/mn/mn-hennepin-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/mn/mn-hennepin-assessor.json",
       hosted_counties: [],
     },
     {
@@ -3455,9 +3455,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://creativecommons.org/publicdomain/zero/1.0/",
       reviewed: "2026-11-04",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/mn-minneapolis-planning-zoning.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/mn-minneapolis-planning-zoning.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/mn/mn-minneapolis-planning-zoning.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/mn/mn-minneapolis-planning-zoning.json",
       hosted_counties: [],
     },
     {
@@ -3475,9 +3475,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://gisdata.mn.gov/dataset/plan-parcels-open",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/mn-opt-in-parcels.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/mn-opt-in-parcels.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/mn/mn-opt-in-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/mn/mn-opt-in-parcels.json",
       hosted_counties: [],
     },
     {
@@ -3494,9 +3494,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.sos.mn.gov/media/5125/business-bulk-la.pdf",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/mn-sos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/mn-sos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/mn/mn-sos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/mn/mn-sos-entities.json",
       hosted_counties: [],
     },
     {
@@ -3511,9 +3511,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.jacksongov.org/Government/Departments/Assessment",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/mo-jackson-assessment.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/mo-jackson-assessment.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/mo/mo-jackson-assessment.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/mo/mo-jackson-assessment.json",
       hosted_counties: [],
     },
     {
@@ -3529,9 +3529,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.sos.mo.gov/business/corporations",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/mo-sos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/mo-sos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/mo/mo-sos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/mo/mo-sos-entities.json",
       hosted_counties: [],
     },
     {
@@ -3549,9 +3549,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://gis.stlouiscountymo.gov/",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/mo-stlouis-county-parcels.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/mo-stlouis-county-parcels.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/mo/mo-stlouis-county-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/mo/mo-stlouis-county-parcels.json",
       hosted_counties: [],
     },
     {
@@ -3570,9 +3570,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://mslservices.mt.gov/Geographic_Information/Data/DataList/datalist_Details.aspx?did={b2b3c906-8c40-4a9f-980e-48680a23c165}",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/mt-msl-cadastral.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/mt-msl-cadastral.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/mt/mt-msl-cadastral.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/mt/mt-msl-cadastral.json",
       hosted_counties: [],
     },
     {
@@ -3592,9 +3592,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://gis.mecknc.gov/data-center",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/nc-mecklenburg-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/nc-mecklenburg-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/nc/nc-mecklenburg-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/nc/nc-mecklenburg-assessor.json",
       hosted_counties: [],
     },
     {
@@ -3613,9 +3613,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.nconemap.gov/pages/terms",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/nc/nc-onemap-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/nc/nc-onemap-parcels.json",
       hosted_counties: [],
     },
     {
@@ -3634,9 +3634,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.nconemap.gov/pages/terms",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/nc/nc-onemap-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/nc/nc-onemap-parcels.json",
       hosted_counties: [],
     },
     {
@@ -3655,9 +3655,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.nconemap.gov/pages/terms",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/nc/nc-onemap-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/nc/nc-onemap-parcels.json",
       hosted_counties: [],
     },
     {
@@ -3676,9 +3676,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.nconemap.gov/pages/terms",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/nc/nc-onemap-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/nc/nc-onemap-parcels.json",
       hosted_counties: [],
     },
     {
@@ -3697,9 +3697,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.nconemap.gov/pages/terms",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/nc/nc-onemap-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/nc/nc-onemap-parcels.json",
       hosted_counties: [],
     },
     {
@@ -3718,9 +3718,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.nconemap.gov/pages/terms",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/nc/nc-onemap-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/nc/nc-onemap-parcels.json",
       hosted_counties: [],
     },
     {
@@ -3739,9 +3739,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.nconemap.gov/pages/terms",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/nc/nc-onemap-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/nc/nc-onemap-parcels.json",
       hosted_counties: [],
     },
     {
@@ -3760,9 +3760,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.nconemap.gov/pages/terms",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/nc/nc-onemap-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/nc/nc-onemap-parcels.json",
       hosted_counties: [],
     },
     {
@@ -3779,9 +3779,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.sosnc.gov/Home/Disclaimer",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/nc-sos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/nc-sos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/nc/nc-sos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/nc/nc-sos-entities.json",
       hosted_counties: [],
     },
     {
@@ -3800,9 +3800,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.nconemap.gov/pages/terms",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/nc-wake-parcels.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/nc-wake-parcels.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/nc/nc-wake-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/nc/nc-wake-parcels.json",
       hosted_counties: ["37183"],
     },
     {
@@ -3820,9 +3820,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.njportal.com/errorpages/disclaimer.aspx",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/nj-dores-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/nj-dores-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/nj/nj-dores-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/nj/nj-dores-entities.json",
       hosted_counties: [],
     },
     {
@@ -3840,9 +3840,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.nj.gov/nj/legal.shtml",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/nj-modiv-parcels.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/nj-modiv-parcels.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/nj/nj-modiv-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/nj/nj-modiv-parcels.json",
       hosted_counties: [],
     },
     {
@@ -3860,9 +3860,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.clarkcountynv.gov/government/assessor/datafiles.php",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/nv-clark-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/nv-clark-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/nv/nv-clark-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/nv/nv-clark-assessor.json",
       hosted_counties: [],
     },
     {
@@ -3877,9 +3877,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.nvsos.gov/sos/commercial-recordings",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/nv-sos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/nv-sos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/nv/nv-sos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/nv/nv-sos-entities.json",
       hosted_counties: [],
     },
     {
@@ -3897,9 +3897,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ny-dos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ny-dos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ny/ny-dos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ny/ny-dos-entities.json",
       hosted_counties: [],
     },
     {
@@ -3918,9 +3918,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.nyc.gov/opendata/get-started/FAQs",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ny-nyc-dcp-pluto.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ny-nyc-dcp-pluto.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ny/ny-nyc-dcp-pluto.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ny/ny-nyc-dcp-pluto.json",
       hosted_counties: ["36005", "36047", "36061", "36081", "36085"],
     },
     {
@@ -3939,9 +3939,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.nyc.gov/opendata/get-started/FAQs",
       reviewed: "2026-11-04",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ny-nyc-dob-ll84.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ny-nyc-dob-ll84.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ny/ny-nyc-dob-ll84.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ny/ny-nyc-dob-ll84.json",
       hosted_counties: ["36005", "36047", "36061", "36081", "36085"],
     },
     {
@@ -3959,9 +3959,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.nyc.gov/opendata/get-started/FAQs",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ny-nyc-dof.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ny-nyc-dof.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ny/ny-nyc-dof.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ny/ny-nyc-dof.json",
       hosted_counties: ["36005", "36047", "36061", "36081", "36085"],
     },
     {
@@ -3979,9 +3979,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.nyc.gov/opendata/get-started/FAQs",
       reviewed: "2026-11-04",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ny-nyc-dof-acris.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ny-nyc-dof-acris.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ny/ny-nyc-dof-acris.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ny/ny-nyc-dof-acris.json",
       hosted_counties: ["36005", "36047", "36061", "36081"],
     },
     {
@@ -4000,9 +4000,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.nyc.gov/opendata/get-started/FAQs",
       reviewed: "2026-11-04",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ny-nyc-dof-condo.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ny-nyc-dof-condo.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ny/ny-nyc-dof-condo.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ny/ny-nyc-dof-condo.json",
       hosted_counties: ["36005", "36047", "36061", "36081", "36085"],
     },
     {
@@ -4020,9 +4020,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.nyc.gov/opendata/get-started/FAQs",
       reviewed: "2026-11-04",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ny-nyc-dof-sales.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ny-nyc-dof-sales.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ny/ny-nyc-dof-sales.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ny/ny-nyc-dof-sales.json",
       hosted_counties: ["36005", "36047", "36061", "36081", "36085"],
     },
     {
@@ -4040,9 +4040,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ny-orpts-rolls.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ny-orpts-rolls.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ny/ny-orpts-rolls.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ny/ny-orpts-rolls.json",
       hosted_counties: [],
     },
     {
@@ -4059,9 +4059,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://cuyahogacounty.gov/disclaimer",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/oh-cuyahoga-parcels.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/oh-cuyahoga-parcels.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/oh/oh-cuyahoga-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/oh/oh-cuyahoga-parcels.json",
       hosted_counties: [],
     },
     {
@@ -4077,9 +4077,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://auditor.franklincountyohio.gov/Auditor/Disclaimer",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/oh-franklin-auditor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/oh-franklin-auditor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/oh/oh-franklin-auditor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/oh/oh-franklin-auditor.json",
       hosted_counties: [],
     },
     {
@@ -4095,9 +4095,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://hcauditor.org/revalue.asp",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/oh-hamilton-auditor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/oh-hamilton-auditor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/oh/oh-hamilton-auditor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/oh/oh-hamilton-auditor.json",
       hosted_counties: [],
     },
     {
@@ -4112,9 +4112,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.ohiosos.gov/businesses/business-reports/",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/oh-sos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/oh-sos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/oh/oh-sos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/oh/oh-sos-entities.json",
       hosted_counties: [],
     },
     {
@@ -4130,9 +4130,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.oklahomacounty.org/elected-offices/assessor",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ok-oklahoma-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ok-oklahoma-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ok/ok-oklahoma-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ok/ok-oklahoma-assessor.json",
       hosted_counties: [],
     },
     {
@@ -4148,9 +4148,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.sos.ok.gov/corp/bulkorder/bulkDefault.aspx",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ok-sos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ok-sos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ok/ok-sos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ok/ok-sos-entities.json",
       hosted_counties: [],
     },
     {
@@ -4167,9 +4167,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://assessor.tulsacounty.org/Resources/DataRequest",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ok-tulsa-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ok-tulsa-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ok/ok-tulsa-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ok/ok-tulsa-assessor.json",
       hosted_counties: [],
     },
     {
@@ -4190,9 +4190,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://rlisdiscovery.oregonmetro.gov/pages/open-database-license",
       reviewed: "2026-11-06",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/or-metro-rlis-taxlots.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/or-metro-rlis-taxlots.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/or/or-metro-rlis-taxlots.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/or/or-metro-rlis-taxlots.json",
       hosted_counties: [],
     },
     {
@@ -4208,9 +4208,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://data.oregon.gov/api/views/tckn-sxa6",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/or-sos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/or-sos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/or/or-sos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/or/or-sos-entities.json",
       hosted_counties: [],
     },
     {
@@ -4229,9 +4229,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://data.wprdc.org/dataset/property-assessments",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/pa-allegheny-assessments.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/pa-allegheny-assessments.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/pa/pa-allegheny-assessments.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/pa/pa-allegheny-assessments.json",
       hosted_counties: ["42003"],
     },
     {
@@ -4250,9 +4250,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://gis-montcopa.hub.arcgis.com/datasets/montcopa::montgomery-county-parcels",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/pa-montgomery-parcels.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/pa-montgomery-parcels.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/pa/pa-montgomery-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/pa/pa-montgomery-parcels.json",
       hosted_counties: [],
     },
     {
@@ -4271,9 +4271,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://metadata.phila.gov/#help/help-faqs/what-are-the-terms-of-use/",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/pa-philadelphia-opa.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/pa-philadelphia-opa.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/pa/pa-philadelphia-opa.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/pa/pa-philadelphia-opa.json",
       hosted_counties: [],
     },
     {
@@ -4292,9 +4292,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://data.pa.gov/data-policy",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/pa-sos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/pa-sos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/pa/pa-sos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/pa/pa-sos-entities.json",
       hosted_counties: [],
     },
     {
@@ -4313,9 +4313,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://comptroller.tn.gov/office-functions/pa/gisredistricting/redistricting-and-land-use-maps/parcel-data.html",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/tn-comptroller-assessment.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/tn-comptroller-assessment.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tn/tn-comptroller-assessment.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tn/tn-comptroller-assessment.json",
       hosted_counties: [],
     },
     {
@@ -4334,9 +4334,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.nashville.gov/departments/government/terms-service",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/tn-davidson-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/tn-davidson-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tn/tn-davidson-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tn/tn-davidson-assessor.json",
       hosted_counties: [],
     },
     {
@@ -4353,9 +4353,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.assessor.shelbycountytn.gov/gis",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/tn-shelby-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/tn-shelby-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tn/tn-shelby-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tn/tn-shelby-assessor.json",
       hosted_counties: [],
     },
     {
@@ -4372,9 +4372,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://tnbear.tn.gov/Ecommerce/DBDownloadWizard.aspx",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/tn-sos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/tn-sos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tn/tn-sos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tn/tn-sos-entities.json",
       hosted_counties: [],
     },
     {
@@ -4390,9 +4390,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://bellcad.org/data-portal/",
       reviewed: "2026-11-12",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/tx-bell-cad.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/tx-bell-cad.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-bell-cad.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-bell-cad.json",
       hosted_counties: ["48027"],
     },
     {
@@ -4407,9 +4407,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: null,
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/texas.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/texas.json",
       hosted_counties: [],
     },
     {
@@ -4425,9 +4425,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://brazoriacad.org/public-gis-and-property-data-downloads/",
       reviewed: "2026-11-07",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-brazoria-cad.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-brazoria-cad.json",
       hosted_counties: [],
     },
     {
@@ -4443,9 +4443,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://brazoscad.org/certified-data-downloads/",
       reviewed: "2026-11-07",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-brazos-cad.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-brazos-cad.json",
       hosted_counties: ["48041"],
     },
     {
@@ -4461,9 +4461,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.cameroncad.org/Pages/Data",
       reviewed: "2026-11-07",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-cameron-cad.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-cameron-cad.json",
       hosted_counties: ["48061"],
     },
     {
@@ -4479,9 +4479,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://collincad.org/open-data-portal/",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/tx-collin-cad.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/tx-collin-cad.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/texas.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/texas.json",
       hosted_counties: ["48085"],
     },
     {
@@ -4499,9 +4499,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://collincad.org/open-data-portal/",
       reviewed: "2026-11-07",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-collin-cad-prior-years.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-collin-cad-prior-years.json",
       hosted_counties: [],
     },
     {
@@ -4519,9 +4519,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://collincad.org/open-data-portal/",
       reviewed: "2026-11-07",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-collin-cad-prior-years.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-collin-cad-prior-years.json",
       hosted_counties: [],
     },
     {
@@ -4539,9 +4539,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://collincad.org/open-data-portal/",
       reviewed: "2026-11-07",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-collin-cad-prior-years.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-collin-cad-prior-years.json",
       hosted_counties: [],
     },
     {
@@ -4559,9 +4559,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://collincad.org/open-data-portal/",
       reviewed: "2026-11-07",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-collin-cad-prior-years.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-collin-cad-prior-years.json",
       hosted_counties: [],
     },
     {
@@ -4579,9 +4579,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://comptroller.texas.gov/about/policies/privacy.php",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/texas.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/texas.json",
       hosted_counties: [],
     },
     {
@@ -4597,9 +4597,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.dallascad.org/DataProducts.aspx",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/texas.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/texas.json",
       hosted_counties: ["48113"],
     },
     {
@@ -4615,9 +4615,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.dallascad.org/DataProducts.aspx",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-dallas-cad-prior-years.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-dallas-cad-prior-years.json",
       hosted_counties: [],
     },
     {
@@ -4633,9 +4633,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.dallascad.org/DataProducts.aspx",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-dallas-cad-prior-years.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-dallas-cad-prior-years.json",
       hosted_counties: [],
     },
     {
@@ -4651,9 +4651,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.dallascad.org/DataProducts.aspx",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-dallas-cad-prior-years.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-dallas-cad-prior-years.json",
       hosted_counties: [],
     },
     {
@@ -4669,9 +4669,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.dallascad.org/DataProducts.aspx",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-dallas-cad-prior-years.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-dallas-cad-prior-years.json",
       hosted_counties: [],
     },
     {
@@ -4689,9 +4689,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://data-dentoncounty.hub.arcgis.com/api/search/v1/collections/all/items?q=parcel&limit=20",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/tx-denton-cad.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/tx-denton-cad.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-denton-cad.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-denton-cad.json",
       hosted_counties: ["48121"],
     },
     {
@@ -4706,9 +4706,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.ectorcad.org/home/downloads",
       reviewed: "2026-11-07",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-ector-cad.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-ector-cad.json",
       hosted_counties: ["48135"],
     },
     {
@@ -4726,9 +4726,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://epcad.org/AcceptableUsePolicy",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/tx-elpaso-cad.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/tx-elpaso-cad.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-elpaso-cad.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-elpaso-cad.json",
       hosted_counties: [],
     },
     {
@@ -4745,9 +4745,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.fbcad.org/gis-data/",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/tx-fortbend-cad.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/tx-fortbend-cad.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-fortbend-cad.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-fortbend-cad.json",
       hosted_counties: [],
     },
     {
@@ -4763,9 +4763,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://galvestoncad.org/public-data/",
       reviewed: "2026-11-07",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-galveston-cad.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-galveston-cad.json",
       hosted_counties: ["48167"],
     },
     {
@@ -4780,9 +4780,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://graysonappraisal.org/public-information/",
       reviewed: "2026-11-07",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-grayson-cad.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-grayson-cad.json",
       hosted_counties: ["48181"],
     },
     {
@@ -4797,9 +4797,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://guadalupead.org/certified-appraisal-roll/",
       reviewed: "2026-11-07",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-guadalupe-cad.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-guadalupe-cad.json",
       hosted_counties: ["48187"],
     },
     {
@@ -4815,9 +4815,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://hcad.org/hcad-privacy-policy",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/texas.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/texas.json",
       hosted_counties: ["48201"],
     },
     {
@@ -4833,9 +4833,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://hcad.org/hcad-privacy-policy",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-harris-cad-prior-years.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-harris-cad-prior-years.json",
       hosted_counties: [],
     },
     {
@@ -4851,9 +4851,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://hcad.org/hcad-privacy-policy",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-harris-cad-prior-years.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-harris-cad-prior-years.json",
       hosted_counties: [],
     },
     {
@@ -4869,9 +4869,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://hcad.org/hcad-privacy-policy",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-harris-cad-prior-years.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-harris-cad-prior-years.json",
       hosted_counties: [],
     },
     {
@@ -4887,9 +4887,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://hcad.org/hcad-privacy-policy",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-harris-cad-prior-years.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-harris-cad-prior-years.json",
       hosted_counties: [],
     },
     {
@@ -4904,9 +4904,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.hidalgoad.org/data-downloads",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/tx-hidalgo-cad.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/tx-hidalgo-cad.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-hidalgo-cad.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-hidalgo-cad.json",
       hosted_counties: [],
     },
     {
@@ -4922,9 +4922,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://jcad.org/data-download/",
       reviewed: "2026-11-07",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-jefferson-cad.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-jefferson-cad.json",
       hosted_counties: ["48245"],
     },
     {
@@ -4940,9 +4940,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://johnsoncad.com/downloads/",
       reviewed: "2026-11-12",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/tx-johnson-cad.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/tx-johnson-cad.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-johnson-cad.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-johnson-cad.json",
       hosted_counties: ["48251"],
     },
     {
@@ -4958,9 +4958,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://kaufman-cad.org/public-info/",
       reviewed: "2026-11-07",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-kaufman-cad.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-kaufman-cad.json",
       hosted_counties: ["48257"],
     },
     {
@@ -4976,9 +4976,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://midcad.org/open-records/",
       reviewed: "2026-11-07",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-midland-cad.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-midland-cad.json",
       hosted_counties: ["48329"],
     },
     {
@@ -4993,9 +4993,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://mcad-tx.org/appraisal-data-exports",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/tx-montgomery-cad.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/tx-montgomery-cad.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-montgomery-cad.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-montgomery-cad.json",
       hosted_counties: [],
     },
     {
@@ -5011,9 +5011,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://nuecescad.net/downloads-reports/",
       reviewed: "2026-11-07",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-nueces-cad.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-nueces-cad.json",
       hosted_counties: ["48355"],
     },
     {
@@ -5030,9 +5030,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.tad.org/robots.txt",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/texas.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/texas.json",
       hosted_counties: [],
     },
     {
@@ -5048,9 +5048,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://traviscad.org/privacy-policy/",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/tx-travis-cad.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/tx-travis-cad.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/texas.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/texas.json",
       hosted_counties: ["48453"],
     },
     {
@@ -5066,9 +5066,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://traviscad.org/privacy-policy/",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-travis-cad-prior-years.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-travis-cad-prior-years.json",
       hosted_counties: [],
     },
     {
@@ -5084,9 +5084,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://traviscad.org/privacy-policy/",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-travis-cad-prior-years.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-travis-cad-prior-years.json",
       hosted_counties: [],
     },
     {
@@ -5102,9 +5102,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://traviscad.org/privacy-policy/",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-travis-cad-prior-years.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-travis-cad-prior-years.json",
       hosted_counties: [],
     },
     {
@@ -5120,9 +5120,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://traviscad.org/privacy-policy/",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-travis-cad-prior-years.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-travis-cad-prior-years.json",
       hosted_counties: [],
     },
     {
@@ -5138,9 +5138,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://spdx.org/licenses/CC0-1.0.html",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/texas.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/texas.json",
       hosted_counties: [],
     },
     {
@@ -5156,9 +5156,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.tylertech.com/terms",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/tx-williamson-cad.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/tx-williamson-cad.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-williamson-cad.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-williamson-cad.json",
       hosted_counties: ["48491"],
     },
     {
@@ -5174,9 +5174,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.tylertech.com/terms",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-williamson-cad-prior-years.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-williamson-cad-prior-years.json",
       hosted_counties: [],
     },
     {
@@ -5192,9 +5192,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.tylertech.com/terms",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/tx/tx-williamson-cad-prior-years.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/tx/tx-williamson-cad-prior-years.json",
       hosted_counties: [],
     },
     {
@@ -5212,9 +5212,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.sec.gov/about/privacy-information",
       reviewed: "2026-11-04",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/sec-edgar-cmbs-abs-ee.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/sec-edgar-cmbs-abs-ee.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/us/sec-edgar-cmbs-abs-ee.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/us/sec-edgar-cmbs-abs-ee.json",
       hosted_counties: [],
     },
     {
@@ -5232,9 +5232,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.sec.gov/about/privacy-information",
       reviewed: "2026-11-04",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/sec-edgar-exhibit-21.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/sec-edgar-exhibit-21.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/us/sec-edgar-exhibit-21.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/us/sec-edgar-exhibit-21.json",
       hosted_counties: [],
     },
     {
@@ -5251,9 +5251,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://commerce.utah.gov/?p=32972",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ut-sos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ut-sos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ut/ut-sos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ut/ut-sos-entities.json",
       hosted_counties: [],
     },
     {
@@ -5270,9 +5270,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://gis.utah.gov/products/sgid/cadastre/parcels/",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/ut-ugrc-lir.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/ut-ugrc-lir.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/ut/ut-ugrc-lir.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/ut/ut-ugrc-lir.json",
       hosted_counties: [
         "49001",
         "49005",
@@ -5312,9 +5312,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.fairfaxcounty.gov/maps/disclaimer",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/va-fairfax-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/va-fairfax-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/va/va-fairfax-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/va/va-fairfax-assessor.json",
       hosted_counties: [],
     },
     {
@@ -5332,9 +5332,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://www.scc.virginia.gov/businesses/about-the-clerks-office/",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/va-scc-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/va-scc-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/va/va-scc-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/va/va-scc-entities.json",
       hosted_counties: [],
     },
     {
@@ -5353,9 +5353,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://maps.vcgi.vermont.gov/gisdata/metadata/CadastralParcels_VTPARCELS.htm",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/vt-vcgi-parcels.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/vt-vcgi-parcels.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/vt/vt-vcgi-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/vt/vt-vcgi-parcels.json",
       hosted_counties: [],
     },
     {
@@ -5373,9 +5373,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://info.kingcounty.gov/assessor/DataDownload/default.aspx",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/wa-king-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/wa-king-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/wa/wa-king-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/wa/wa-king-assessor.json",
       hosted_counties: [],
     },
     {
@@ -5391,9 +5391,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.piercecountywa.gov/736/Data-Downloads",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/wa-pierce-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/wa-pierce-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/wa/wa-pierce-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/wa/wa-pierce-assessor.json",
       hosted_counties: [],
     },
     {
@@ -5412,9 +5412,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://snohomish-county-open-data-portal-snoco-gis.hub.arcgis.com/datasets/assessor-roll-csv-collection/about",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/wa-snohomish-assessor.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/wa-snohomish-assessor.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/wa/wa-snohomish-assessor.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/wa/wa-snohomish-assessor.json",
       hosted_counties: [],
     },
     {
@@ -5431,9 +5431,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://data.wa.gov/api/views/f9jk-mm39.json",
       reviewed: "2026-11-02",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/wa-sos-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/wa-sos-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/wa/wa-sos-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/wa/wa-sos-entities.json",
       hosted_counties: [],
     },
     {
@@ -5452,9 +5452,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://watech.wa.gov/sites/default/files/2023-11/Washington%20State%20Data%20Disclaimer%202016.pdf",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/wa-state-parcels.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/wa-state-parcels.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/wa/wa-state-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/wa/wa-state-parcels.json",
       hosted_counties: [],
     },
     {
@@ -5471,9 +5471,9 @@ export const RESOURCE_DATA: ResourceData = {
         "https://dfi.wi.gov/Pages/BusinessServices/BusinessEntities/CorpDataServices.aspx",
       reviewed: "2026-11-03",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/wi-dfi-entities.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/wi-dfi-entities.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/wi/wi-dfi-entities.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/wi/wi-dfi-entities.json",
       hosted_counties: [],
     },
     {
@@ -5492,9 +5492,9 @@ export const RESOURCE_DATA: ResourceData = {
       terms_url: "https://www.sco.wisc.edu/parcels/data/",
       reviewed: "2026-11-06",
       review_record:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/sources/wi-statewide-parcels.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/sources/wi-statewide-parcels.md",
       config:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/wi/wi-statewide-parcels.json",
+        "https://github.com/factlot/factlot/blob/main/registry/sources/wi/wi-statewide-parcels.json",
       hosted_counties: [],
     },
   ],

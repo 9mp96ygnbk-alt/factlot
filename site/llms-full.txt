@@ -84,9 +84,9 @@ All 26 calculators run deterministically in TypeScript and Python (with differen
 
 ## 4. Open-Core Ecosystem & Connections
 
-- **Layer 1 (`factlot-core`, Apache-2.0):** Canonical IDs, deterministic calculators, RFC 6962 custody proofs, MCP server — https://github.com/9mp96ygnbk-alt/factlot-core
-- **Layer 2 (`factlot-os`, FSL-1.1):** Multi-tenant PostgreSQL 17 RLS CRE operating system for Houston brokers, owners, and asset managers — https://github.com/9mp96ygnbk-alt/factlot-os
-- **Reference Monorepo & Hosted Registry (`factlot`, Apache-2.0 / MIT):** https://github.com/9mp96ygnbk-alt/factlot
+- **Layer 1 (`factlot-core`, Apache-2.0):** Canonical IDs, deterministic calculators, RFC 6962 custody proofs, MCP server — https://github.com/factlot/factlot-core
+- **Layer 2 (`factlot-os`, FSL-1.1):** Multi-tenant PostgreSQL 17 RLS CRE operating system for Houston brokers, owners, and asset managers — https://github.com/factlot/factlot-os
+- **Reference Monorepo & Hosted Registry (`factlot`, Apache-2.0 / MIT):** https://github.com/factlot/factlot
 - **Hosted MCP Endpoint (Claude, ChatGPT, Cursor, Gemini, Windsurf):** `https://api.factlot.com/mcp` (Streamable HTTP, OAuth connector: `https://api.factlot.com/mcp/signin`, free tier requires no API key: 60 req/min, unlimited calculator calls, 25 registry lookups/day).
 - **REST API:** Tool catalog at `GET https://api.factlot.com/v1/tools`; execute tools via `POST https://api.factlot.com/v1/calc/<name>`, `/v1/registry/<name>`, and `/v1/rules/<name>` (full OpenAPI 3.1 schema at `https://api.factlot.com/openapi.json`).
 

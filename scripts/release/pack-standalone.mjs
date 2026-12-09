@@ -2,7 +2,7 @@
 // Packs the stdio MCP server as one self-contained npm tarball with no dependencies, so it runs
 // from a URL before (or without) the npm registry:
 //
-//   npx -y https://github.com/9mp96ygnbk-alt/factlot/releases/download/vX.Y.Z/factlot-mcp-standalone-X.Y.Z.tgz
+//   npx -y https://github.com/factlot/factlot/releases/download/vX.Y.Z/factlot-mcp-standalone-X.Y.Z.tgz
 //
 // It reuses the esbuild bundle that `npm run build:mcpb` writes to dist/mcpb/server/index.mjs
 // (the same file the Claude Desktop extension runs), so run that first.
@@ -62,10 +62,10 @@ writeFileSync(
     "are published:",
     "",
     "```bash",
-    `npx -y https://github.com/9mp96ygnbk-alt/factlot/releases/download/v${mcp.version}/factlot-mcp-standalone-${mcp.version}.tgz`,
+    `npx -y https://github.com/factlot/factlot/releases/download/v${mcp.version}/factlot-mcp-standalone-${mcp.version}.tgz`,
     "```",
     "",
-    "Source and documentation: https://github.com/9mp96ygnbk-alt/factlot",
+    "Source and documentation: https://github.com/factlot/factlot",
     "",
   ].join("\n"),
 );

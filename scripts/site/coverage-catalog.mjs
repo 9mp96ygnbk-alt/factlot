@@ -188,7 +188,7 @@ export function buildCoverageCatalog({
         rights_record:
           cfg === undefined
             ? null
-            : `https://github.com/9mp96ygnbk-alt/factlot/blob/main/registry/sources/${cfg.dir}/${cfg.file}`,
+            : `https://github.com/factlot/factlot/blob/main/registry/sources/${cfg.dir}/${cfg.file}`,
       };
     });
     const idSystems = [];
@@ -263,7 +263,7 @@ export function buildCoverageCatalog({
       coverage_page: "https://factlot.com/coverage/",
       coverage_by_county: "https://factlot.com/coverage/counties.json",
       rights_table:
-        "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/registry/rights.md",
+        "https://github.com/factlot/factlot/blob/main/docs/registry/rights.md",
       pricing: "https://factlot.com/pricing/",
     },
     totals: hosted.totals,

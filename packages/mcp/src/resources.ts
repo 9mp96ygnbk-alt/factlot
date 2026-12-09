@@ -186,7 +186,7 @@ export interface ResourceContext {
 
 export const HOSTED_MCP_URL = "https://api.factlot.com/mcp";
 const SITE = "https://factlot.com";
-const REPO = "https://github.com/9mp96ygnbk-alt/factlot/blob/main";
+const REPO = "https://github.com/factlot/factlot/blob/main";
 /** JSON-RPC error for a resource that does not exist (MCP specification, resources). */
 export const RESOURCE_NOT_FOUND = -32002;
 

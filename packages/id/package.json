@@ -26,11 +26,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/9mp96ygnbk-alt/factlot.git",
+    "url": "git+https://github.com/factlot/factlot.git",
     "directory": "packages/id"
   },
   "bugs": {
-    "url": "https://github.com/9mp96ygnbk-alt/factlot/issues"
+    "url": "https://github.com/factlot/factlot/issues"
   },
   "homepage": "https://factlot.com",
   "publishConfig": {

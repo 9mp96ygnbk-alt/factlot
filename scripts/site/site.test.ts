@@ -1007,7 +1007,7 @@ describe("connect page and connect.json", async () => {
     const text = JSON.stringify(data);
     for (const [u] of text.matchAll(/https?:\/\/[^\s"\\)<>']+/g))
       assert.ok(
-        /^https:\/\/(api\.factlot\.com|factlot\.com|github\.com\/9mp96ygnbk-alt\/factlot)(\/|$)/.test(
+        /^https:\/\/(api\.factlot\.com|factlot\.com|github\.com\/factlot\/factlot)(\/|$)/.test(
           u,
         ),
         u,
@@ -1090,7 +1090,7 @@ describe("connect page and connect.json", async () => {
         u.startsWith("#") ||
           u.startsWith("/") ||
           /^(cursor|vscode|vscode-insiders):/.test(u) ||
-          u.startsWith("https://github.com/9mp96ygnbk-alt/factlot/"),
+          u.startsWith("https://github.com/factlot/factlot/"),
         u,
       );
   });

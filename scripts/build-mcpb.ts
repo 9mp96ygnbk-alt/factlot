@@ -60,8 +60,8 @@ const manifest = {
   author: { name: "FactLot contributors", url: "https://factlot.com" },
   homepage: "https://factlot.com",
   documentation:
-    "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/agents.md",
-  repository: { type: "git", url: "https://github.com/9mp96ygnbk-alt/factlot" },
+    "https://github.com/factlot/factlot/blob/main/docs/agents.md",
+  repository: { type: "git", url: "https://github.com/factlot/factlot" },
   license: "Apache-2.0",
   keywords: [
     "commercial real estate",

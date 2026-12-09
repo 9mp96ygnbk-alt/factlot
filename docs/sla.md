@@ -72,7 +72,7 @@ not offered; the [versioning rules](#versions-changes-and-deprecation) below are
 - **IDs do not change.** `@factlot/id` returns the same ID for the same input forever.
 - **Older versions today.** The hosted API runs the current formula only. To reproduce an older
   result, run the release that produced it: releases are kept on the
-  [releases page](https://github.com/9mp96ygnbk-alt/factlot/releases) and as tags in the repository,
+  [releases page](https://github.com/factlot/factlot/releases) and as tags in the repository,
   and each result names its formula version.
 - **Removing features or lowering limits.** Before removing a feature or lowering a limit in a way
   that materially reduces a paid plan, FactLot emails paid subscribers at least 30 days ahead (Terms,

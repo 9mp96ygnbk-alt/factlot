@@ -38,7 +38,7 @@ them without a confirmation step, depending on your settings. The exception is t
 ## Claude Desktop: one-click extension (local, no server)
 
 Download `factlot-X.Y.Z.mcpb` from the
-[latest release](https://github.com/9mp96ygnbk-alt/factlot/releases), or build it from a clone:
+[latest release](https://github.com/factlot/factlot/releases), or build it from a clone:
 
 ```bash
 npm run build:mcpb    # → dist/factlot.mcpb
@@ -54,7 +54,7 @@ no account, no API key, and no network access.
 # Remote (free, keyless)
 claude mcp add --transport http factlot https://api.factlot.com/mcp
 # Local, from a GitHub release (no npm account needed)
-claude mcp add factlot -- npx -y https://github.com/9mp96ygnbk-alt/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz
+claude mcp add factlot -- npx -y https://github.com/factlot/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz
 # Local, from a source build
 claude mcp add factlot -- node "$PWD/packages/mcp/dist/bin.js"
 # Local, after first publish to npm

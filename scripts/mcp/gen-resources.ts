@@ -38,7 +38,7 @@ import { MARKETS } from "../site/market-pages.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 export const DATA_FILE = "packages/mcp/src/resource-data.ts";
-const REPO = "https://github.com/9mp96ygnbk-alt/factlot/blob/main";
+const REPO = "https://github.com/factlot/factlot/blob/main";
 
 const readJson = (rel: string): unknown =>
   JSON.parse(readFileSync(join(root, rel), "utf8"));

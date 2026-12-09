@@ -9,9 +9,9 @@ from. Free to use hosted, free to run yourself, open source.
   <img src="docs/assets/readme-hero-light.svg" width="100%" alt="FactLot: every number has a source. An open fact layer for commercial real estate AI agents. A parcel record from the Harris County worked example, each value with the file and record it was read from.">
 </picture>
 
-[![CI](https://github.com/9mp96ygnbk-alt/factlot/actions/workflows/ci.yml/badge.svg)](https://github.com/9mp96ygnbk-alt/factlot/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/9mp96ygnbk-alt/factlot?sort=semver)](https://github.com/9mp96ygnbk-alt/factlot/releases/latest)
-[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.9mp96ygnbk--alt%2Ffactlot-blue)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.9mp96ygnbk-alt/factlot)
+[![CI](https://github.com/factlot/factlot/actions/workflows/ci.yml/badge.svg)](https://github.com/factlot/factlot/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/factlot/factlot?sort=semver)](https://github.com/factlot/factlot/releases/latest)
+[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.9mp96ygnbk--alt%2Ffactlot-blue)](https://registry.modelcontextprotocol.io/v0.1/servers?search=com.factlot/factlot)
 [![Hosted MCP](https://img.shields.io/badge/hosted%20MCP-api.factlot.com%2Fmcp-brightgreen)](https://api.factlot.com/)
 [![License](https://img.shields.io/badge/license-Apache--2.0%20%2F%20MIT-lightgrey)](LICENSE)
 
@@ -40,7 +40,7 @@ numbers with a difference column of 0.00 (synthetic inputs; ARGUS parity is unte
 claimed). What the registry holds, county by county, and the licence and AI-use rights of every
 source: [coverage](docs/registry/coverage.md) and [rights](docs/registry/rights.md).
 
-**Lease comps, free:** [6,994 federal (GSA) lease comps](https://github.com/9mp96ygnbk-alt/factlot/releases/tag/lease-comps-gsa-2026-11-04) (5.3 MB, public domain) as cited public-record facts, and an open
+**Lease comps, free:** [6,994 federal (GSA) lease comps](https://github.com/factlot/factlot/releases/tag/lease-comps-gsa-2026-11-04) (5.3 MB, public domain) as cited public-record facts, and an open
 format with `lease_comp_validate` so firms can share comps with each other, each with stated rights,
 no names, and a derived net effective rent ([lease comps](docs/lease-comps.md)). GSA leases are
 government-tenant leases, not market comps for every use. Search them from any agent, hosted, with
@@ -50,30 +50,30 @@ government-tenant leases, not market comps for every use. Search them from any a
 
 | Client                         | How                                                                                                                                                                                                                                        |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Claude Code plugin             | `/plugin marketplace add 9mp96ygnbk-alt/factlot`, then `/plugin install factlot@factlot`: twelve CRE skills (loan sizing, lease economics, CAM, ASC 842, returns and more) wired to the hosted tools ([plugin](plugins/factlot/README.md)) |
+| Claude Code plugin             | `/plugin marketplace add factlot/factlot`, then `/plugin install factlot@factlot`: twelve CRE skills (loan sizing, lease economics, CAM, ASC 842, returns and more) wired to the hosted tools ([plugin](plugins/factlot/README.md)) |
 | Claude Code                    | `claude mcp add --transport http factlot https://api.factlot.com/mcp`                                                                                                                                                                      |
-| Claude (web and Desktop)       | Customize, then Connectors, then + Add, then Add custom connector: `https://api.factlot.com/mcp`. Or open [`factlot-0.5.0.mcpb`](https://github.com/9mp96ygnbk-alt/factlot/releases/download/v0.5.0/factlot-0.5.0.mcpb)                    |
+| Claude (web and Desktop)       | Customize, then Connectors, then + Add, then Add custom connector: `https://api.factlot.com/mcp`. Or open [`factlot-0.5.0.mcpb`](https://github.com/factlot/factlot/releases/download/v0.5.0/factlot-0.5.0.mcpb)                    |
 | ChatGPT                        | Developer mode app with `https://api.factlot.com/mcp`, or a Custom GPT Action importing `https://api.factlot.com/openapi-3.0.json`                                                                                                         |
 | Cursor, VS Code, other clients | Remote MCP URL `https://api.factlot.com/mcp` ([guides](connectors/README.md))                                                                                                                                                              |
-| Any MCP client, run locally    | `npx -y https://github.com/9mp96ygnbk-alt/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz` (Node.js 22.6+, no network calls)                                                                                             |
-| Python agents                  | `pip install "git+https://github.com/9mp96ygnbk-alt/factlot.git@v0.5.0#subdirectory=python"`                                                                                                                                               |
-| Self-hosted REST and MCP       | `docker run -p 8787:8787 ghcr.io/9mp96ygnbk-alt/factlot:0.5.0`                                                                                                                                                                             |
+| Any MCP client, run locally    | `npx -y https://github.com/factlot/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz` (Node.js 22.6+, no network calls)                                                                                             |
+| Python agents                  | `pip install "git+https://github.com/factlot/factlot.git@v0.5.0#subdirectory=python"`                                                                                                                                               |
+| Self-hosted REST and MCP       | `docker run -p 8787:8787 ghcr.io/factlot/factlot:0.5.0`                                                                                                                                                                             |
 
 The hosted endpoint is free with no key at 60 requests a minute. The local package, the Desktop extension, the Python install and the Docker image above are release v0.5.0. Their next release brings what the hosted server already runs: the tools `registry_lookup_batch`, `registry_recorded_facts`, `audit_expense_statement`, `estoppel_prepare`, `rent_roll_certify`, `fact_package_send` and `fact_package_status`, new inputs on existing tools (`registry_search_address` `address`, `city`, `state`, `postal_code` and `county_fips`; `registry_coverage` `fields`; `same_building_class`, `same_local_use_code` and `local_use_codes` on the equity-candidate tools; `address` and `label` on the subject and comparables of `calc_tx_unequal_appraisal`; `as_of` on the Texas deadline rules), and MCP resources and prompts. `report_create`, the account tools and the model-backed tools are hosted only. It is listed in the
-[official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.9mp96ygnbk-alt/factlot)
-as `io.github.9mp96ygnbk-alt/factlot`. Runnable examples for REST, Python and agent SDKs are in
+[official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=com.factlot/factlot)
+as `com.factlot/factlot`. Runnable examples for REST, Python and agent SDKs are in
 [`examples/`](examples/).
 
-**Try the registry tools on real data:** the [DC registry sample](https://github.com/9mp96ygnbk-alt/factlot/releases/tag/registry-sample-dc-2026-11-07) (23.5 MB, CC BY 4.0) holds
+**Try the registry tools on real data:** the [DC registry sample](https://github.com/factlot/factlot/releases/tag/registry-sample-dc-2026-11-07) (23.5 MB, CC BY 4.0) holds
 18,077 District of Columbia commercial parcels, 5,513 owning entities, 7,931 cited ownership links, 396
 buildings, zoning districts for 16,648 parcels and the latest recorded sale for 12,594.
 
 ```bash
-curl -fLO https://github.com/9mp96ygnbk-alt/factlot/releases/download/registry-sample-dc-2026-11-07/factlot-registry-sample-dc-2026-11-07.db.gz && gunzip factlot-registry-sample-dc-2026-11-07.db.gz
-FACTLOT_REGISTRY_DB="$PWD/factlot-registry-sample-dc-2026-11-07.db" npx -y https://github.com/9mp96ygnbk-alt/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz
+curl -fLO https://github.com/factlot/factlot/releases/download/registry-sample-dc-2026-11-07/factlot-registry-sample-dc-2026-11-07.db.gz && gunzip factlot-registry-sample-dc-2026-11-07.db.gz
+FACTLOT_REGISTRY_DB="$PWD/factlot-registry-sample-dc-2026-11-07.db" npx -y https://github.com/factlot/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz
 ```
 
-**Plans:** the hosted endpoint is free with no key: every calculator, ID, fact and rules tool, and every document tool except six, at 60 requests a minute per IP address, 25 registry lookups a day per IP address, and 3 reports a month per IP address. The six: without a Pro or Team key, `audit_expense_statement`, `audit_expense_portfolio`, `estoppel_prepare` and `rent_roll_certify` return a summary (a free key verified by email gets one full document in total across `audit_expense_statement`, `estoppel_prepare` and `rent_roll_certify`), and `doc_extract_lease` and `report_narrative` need a Pro or Team key. An optional free key by email counts requests and registry lookups on its own meter (the free keys used from one IP address share 60 requests a minute and 100 lookups a day), and reports stay counted per IP address too. <!-- plans:paid-only -->Eight things on the hosted API need a Pro or Team key: value history before the current roll year and superseded facts (`registry_get`, and the subject of `registry_tx_equity_candidates`); `registry_get` with `as_of` (a record on an earlier date); `registry_tx_equity_candidates` with `tax_year` (a roll year you name); a parcel's recorded sales, deeds and mortgages beyond the newest sale or deed (`registry_get`), and `registry_recorded_facts`; an owner's parcels beyond the first three (`registry_owned_by`, and `registry_get` on an entity); the registry batch tools `registry_lookup_batch` and `registry_tx_equity_candidates_batch`; the model-backed tools `doc_extract_lease` and `report_narrative`; and the account tools `account_status` and `account_usage`.<!-- /plans:paid-only --> [Pro, $49 a month or $490 a year](https://factlot.com/pricing/): 1 API key, 600 requests a minute, 5,000 registry lookups a month, 50 reports a month, email support. [Team, $599 a month](https://factlot.com/pricing/): up to 5 API keys, 3,000 requests a minute, 100,000 registry lookups a month, 1,000 reports a month, priority support, and a vote on which regions open next. <!-- plans:counted -->A lookup is one call to a `registry_*` tool that finds something: a record, a resolved ID, owners or search results. Not counted: a call that finds nothing (an empty list, urn null or a NotFound inside loaded coverage; up to an hourly limit), `registry_coverage`, input errors, misses outside loaded coverage (county, state, entity registry or ID system not loaded) and calls the registry could not answer.<!-- /plans:counted --> Limits are hard caps with no overage charges; at a cap the call returns HTTP 429 with the reset time. Paid plans renew until cancelled (monthly, or yearly on Pro yearly); cancel any time. Enterprise (private deployment and invoicing) is by quote; a signed data-processing agreement and SSO are not available yet: [contact@factlot.com](mailto:contact@factlot.com?subject=FactLot%20Enterprise). [Terms](https://factlot.com/terms) · [Privacy](https://factlot.com/privacy). Questions and bug reports go in [GitHub Discussions](https://github.com/9mp96ygnbk-alt/factlot/discussions) and Issues.
+**Plans:** the hosted endpoint is free with no key: every calculator, ID, fact and rules tool, and every document tool except six, at 60 requests a minute per IP address, 25 registry lookups a day per IP address, and 3 reports a month per IP address. The six: without a Pro or Team key, `audit_expense_statement`, `audit_expense_portfolio`, `estoppel_prepare` and `rent_roll_certify` return a summary (a free key verified by email gets one full document in total across `audit_expense_statement`, `estoppel_prepare` and `rent_roll_certify`), and `doc_extract_lease` and `report_narrative` need a Pro or Team key. An optional free key by email counts requests and registry lookups on its own meter (the free keys used from one IP address share 60 requests a minute and 100 lookups a day), and reports stay counted per IP address too. <!-- plans:paid-only -->Eight things on the hosted API need a Pro or Team key: value history before the current roll year and superseded facts (`registry_get`, and the subject of `registry_tx_equity_candidates`); `registry_get` with `as_of` (a record on an earlier date); `registry_tx_equity_candidates` with `tax_year` (a roll year you name); a parcel's recorded sales, deeds and mortgages beyond the newest sale or deed (`registry_get`), and `registry_recorded_facts`; an owner's parcels beyond the first three (`registry_owned_by`, and `registry_get` on an entity); the registry batch tools `registry_lookup_batch` and `registry_tx_equity_candidates_batch`; the model-backed tools `doc_extract_lease` and `report_narrative`; and the account tools `account_status` and `account_usage`.<!-- /plans:paid-only --> [Pro, $49 a month or $490 a year](https://factlot.com/pricing/): 1 API key, 600 requests a minute, 5,000 registry lookups a month, 50 reports a month, email support. [Team, $599 a month](https://factlot.com/pricing/): up to 5 API keys, 3,000 requests a minute, 100,000 registry lookups a month, 1,000 reports a month, priority support, and a vote on which regions open next. <!-- plans:counted -->A lookup is one call to a `registry_*` tool that finds something: a record, a resolved ID, owners or search results. Not counted: a call that finds nothing (an empty list, urn null or a NotFound inside loaded coverage; up to an hourly limit), `registry_coverage`, input errors, misses outside loaded coverage (county, state, entity registry or ID system not loaded) and calls the registry could not answer.<!-- /plans:counted --> Limits are hard caps with no overage charges; at a cap the call returns HTTP 429 with the reset time. Paid plans renew until cancelled (monthly, or yearly on Pro yearly); cancel any time. Enterprise (private deployment and invoicing) is by quote; a signed data-processing agreement and SSO are not available yet: [contact@factlot.com](mailto:contact@factlot.com?subject=FactLot%20Enterprise). [Terms](https://factlot.com/terms) · [Privacy](https://factlot.com/privacy). Questions and bug reports go in [GitHub Discussions](https://github.com/factlot/factlot/discussions) and Issues.
 
 ## Hosted registry
 
@@ -164,7 +164,7 @@ Be clear about scope before adopting it:
 - **Hosted, but not yet on npm or PyPI.** The hosted endpoint at `https://api.factlot.com` serves
   the calculators, IDs, fact tools, reports and registry lookups for the regions above (free at 60
   requests a minute); registry regions not hosted need a self-hosted copy with a registry file. To run it yourself, install from the
-  [v0.5.0 release](https://github.com/9mp96ygnbk-alt/factlot/releases/tag/v0.5.0), from git, from
+  [v0.5.0 release](https://github.com/factlot/factlot/releases/tag/v0.5.0), from git, from
   source, or with Docker ([getting started](docs/getting-started.md)).
 
 ## Connect FactLot to any AI platform
@@ -190,19 +190,19 @@ hand-run pass over every install path was made on version 0.1.0
 
 ```bash
 # From the GitHub release: one file, dependencies bundled
-claude mcp add factlot -- npx -y https://github.com/9mp96ygnbk-alt/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz
+claude mcp add factlot -- npx -y https://github.com/factlot/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz
 
 # From a clone
-git clone https://github.com/9mp96ygnbk-alt/factlot.git && cd factlot
+git clone https://github.com/factlot/factlot.git && cd factlot
 npm install && npm run build
 claude mcp add factlot -- node "$PWD/packages/mcp/dist/bin.js"
 
 # Remote connector (Streamable HTTP MCP at /mcp, REST at /v1, OpenAPI)
-docker run --rm -p 8787:8787 ghcr.io/9mp96ygnbk-alt/factlot:0.5.0
+docker run --rm -p 8787:8787 ghcr.io/factlot/factlot:0.5.0
 ```
 
 Claude Desktop users can install `factlot-0.5.0.mcpb` from the
-[release](https://github.com/9mp96ygnbk-alt/factlot/releases). For any other MCP client, use the
+[release](https://github.com/factlot/factlot/releases). For any other MCP client, use the
 same command in its config:
 
 ```json
@@ -255,7 +255,7 @@ The server provides these tools:
 ## Quick start: Python agents
 
 ```bash
-pip install "git+https://github.com/9mp96ygnbk-alt/factlot.git@v0.5.0#subdirectory=python"
+pip install "git+https://github.com/factlot/factlot.git@v0.5.0#subdirectory=python"
 ```
 
 ```python

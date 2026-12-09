@@ -101,7 +101,7 @@ Collector `snapshot` on 2026-11-03 (7 files, 8,925,795 bytes, about 53 s at 2 s 
 
 ## Full load (2026-11-03)
 
-Release `data-2026-11-03-41603209834` (draft, maintainers only) of `9mp96ygnbk-alt/factlot`. Each asset's sha256 was checked against the manifest and its first 16 hex characters against the name. Loaded into the Tier 2 scratch registry (one SQLite file shared by every Tier 2 source, `ct-sos-entities` first).
+Release `data-2026-11-03-41603209834` (draft, maintainers only) of `factlot/factlot`. Each asset's sha256 was checked against the manifest and its first 16 hex characters against the name. Loaded into the Tier 2 scratch registry (one SQLite file shared by every Tier 2 source, `ct-sos-entities` first).
 
 Assets (document id from the manifest):
 

@@ -1,5 +1,5 @@
 # The site lives at https://factlot.com (Cloudflare, `npm run deploy:cloudflare`). The old GitHub
-# Pages address, 9mp96ygnbk-alt.github.io/factlot, now serves only a redirect to it, so search
+# Pages address, factlot.github.io/factlot, now serves only a redirect to it, so search
 # engines and old links do not find a second, stale copy of the site.
 name: Pages
 

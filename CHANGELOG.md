@@ -681,7 +681,7 @@ release should be run through `python -m factlot.registry.maintain <db> --purge-
 - Document verification: `doc_verify_facts`, `doc_abstract_lease`, `doc_compare` and `doc_verify_claim` (MCP, REST `/v1/doc/*`, every provider format, Python SDK). Your agent extracts each value with a verbatim quote and page; FactLot checks deterministically that the quote is on that page and states the value, and returns cited facts with character spans, review items and rejections with reasons. No model runs and nothing is stored ([guide](docs/document-verification.md)).
 - Registry misses now say whether the county, entity registry or crosswalk system is loaded: a `coverage` object comes with empty results and with `registry_get` NotFound, and a malformed URN is a format error. New tool `registry_coverage` lists what a registry file holds.
 - ID spec 0.2: `id_building`, a deterministic building ID from county, ZIP and street line (`fl:building:us-11001:20002:208-massachusetts-ave-ne`), shared by every unit at the address; `id_space` accepts it. Registry building roll-up groups condo units and other parcels at one street address under a building with unit and parcel counts, each grouping labelled with how it was inferred (DC or NYC condo lot numbering, or the shared address); `registry_get` and `registry_owned_by` show it.
-- Claude Code plugin and marketplace (`/plugin marketplace add 9mp96ygnbk-alt/factlot`, then `/plugin install factlot@factlot`): eight CRE skills (loan sizing, lease economics, CAM reconciliation, ASC 842, lease vs own and renewals, investment returns, hotel metrics, Texas protest deadline) that call the hosted FactLot tools and cite formula IDs.
+- Claude Code plugin and marketplace (`/plugin marketplace add factlot/factlot`, then `/plugin install factlot@factlot`): eight CRE skills (loan sizing, lease economics, CAM reconciliation, ASC 842, lease vs own and renewals, investment returns, hotel metrics, Texas protest deadline) that call the hosted FactLot tools and cite formula IDs.
 - `examples/` (curl, Python REST, MCP client, offline SDK, Claude API and OpenAI Responses remote MCP) and `npm run test:hosted`, a live end-to-end check of the hosted service: every conformance vector over REST, every MCP tool against REST, every site page and link, and the checkout paths.
 - Registry Tier 2 expansion: statewide Vermont, Arkansas and Connecticut (CC0 layer) parcels, 24 Minnesota opt-in counties, Montana apartments and industrial parcels, five more North Carolina counties (Guilford, Forsyth, Cumberland, Johnston, New Hanover) and Garfield County, Utah: 228,453 more commercial parcels in 182 counties, with review records and adapters ([expansion notes](docs/registry/tier2/expansion.md)).
 - Registry quality audit (`python -m factlot.registry.audit`): per source and snapshot, parcel and entity counts, field completeness, conflicting and implausible facts, person-like owner names (policy: zero), owner link rate by confidence and rule with the reasons the rest are unlinked, review queue, snapshot age and citation gaps; `--reread` runs each adapter on its archived file and compares counts. `python -m factlot.registry.maintain` re-applies the person rule, re-keys the name index and review queue, relinks and queues fuzzy candidates on a built file. The Tier 1 audit is in `docs/registry/quality/tier1-2026-11-03.md`.
@@ -935,10 +935,10 @@ From the security review of 2026-11-03:
   ended (dissolved, revoked, merged, withdrawn), the one still in existence is linked at
   confidence 0.85 (`linked_by_standing`); an unknown status anywhere leaves the name ambiguous.
 
-[Unreleased]: https://github.com/9mp96ygnbk-alt/factlot/compare/v0.5.0...HEAD
-[0.5.0]: https://github.com/9mp96ygnbk-alt/factlot/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/9mp96ygnbk-alt/factlot/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/9mp96ygnbk-alt/factlot/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/9mp96ygnbk-alt/factlot/compare/v0.1.1...v0.2.0
-[0.1.1]: https://github.com/9mp96ygnbk-alt/factlot/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/9mp96ygnbk-alt/factlot/releases/tag/v0.1.0
+[Unreleased]: https://github.com/factlot/factlot/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/factlot/factlot/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/factlot/factlot/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/factlot/factlot/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/factlot/factlot/compare/v0.1.1...v0.2.0
+[0.1.1]: https://github.com/factlot/factlot/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/factlot/factlot/releases/tag/v0.1.0

@@ -611,7 +611,7 @@ export function protectedResourceMetadata(env: Env, signIn = false) {
     bearer_methods_supported: ["header"],
     resource_name: "FactLot",
     resource_documentation:
-      "https://github.com/9mp96ygnbk-alt/factlot/blob/main/docs/getting-started.md",
+      "https://github.com/factlot/factlot/blob/main/docs/getting-started.md",
   };
 }
 

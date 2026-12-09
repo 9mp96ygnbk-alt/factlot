@@ -1422,7 +1422,7 @@ async function route(
         checkout,
         onboarding: `${apiBase}/v1/onboarding`,
         account: `${site}/account`,
-        source: "https://github.com/9mp96ygnbk-alt/factlot",
+        source: "https://github.com/factlot/factlot",
         docs: "https://factlot.com/llms.txt",
         docs_full: "https://factlot.com/llms-full.txt",
         houston_cre: "https://factlot.com/houston/",

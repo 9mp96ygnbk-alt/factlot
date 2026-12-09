@@ -4,7 +4,7 @@
 // cannot carry a different header, footer or font than the rest. Plain strings in, HTML out; every
 // label here is a constant, and callers escape anything they pass in.
 
-export const REPO = "https://github.com/9mp96ygnbk-alt/factlot";
+export const REPO = "https://github.com/factlot/factlot";
 export const CONTACT = "contact@factlot.com";
 
 /** Who runs FactLot, in the words the terms and the privacy notice name the operator with. */

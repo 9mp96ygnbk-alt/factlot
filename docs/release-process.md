@@ -12,9 +12,9 @@ is configured:
 | Workflow                                                        | Trigger                                  | What it does                                                                                                                                                                                                                                                                      |
 | --------------------------------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`release-assets.yml`](../.github/workflows/release-assets.yml) | `v*` tag, or by hand on an existing tag  | Builds the `.mcpb`, the six npm tarballs, `factlot-mcp-standalone-X.Y.Z.tgz` (for `npx -y <url>`), the Python wheel and sdist; installs and tests each one; attaches them and `SHA256SUMS` to the GitHub release `vX.Y.Z`, creating it with the changelog notes if it is missing. |
-| [`container.yml`](../.github/workflows/container.yml)           | `v*` tag, or by hand on an existing tag  | Builds the Dockerfile, runs the end-to-end test against the container (HTTP and stdio), then pushes `ghcr.io/9mp96ygnbk-alt/factlot:X.Y.Z`, `:X.Y`, and `:latest` for linux/amd64 and linux/arm64 with OCI labels and the MCP Registry ownership label.                           |
+| [`container.yml`](../.github/workflows/container.yml)           | `v*` tag, or by hand on an existing tag  | Builds the Dockerfile, runs the end-to-end test against the container (HTTP and stdio), then pushes `ghcr.io/factlot/factlot:X.Y.Z`, `:X.Y`, and `:latest` for linux/amd64 and linux/arm64 with OCI labels and the MCP Registry ownership label.                           |
 | [`pages.yml`](../.github/workflows/pages.yml)                   | Push to `main` that changes the workflow | Publishes a redirect from the old GitHub Pages address to factlot.com.                                                                                                                                                                                                            |
-| [`mcp-registry.yml`](../.github/workflows/mcp-registry.yml)     | By hand only; dry run unless unticked    | Publishes [`server.json`](../server.json) to the official MCP Registry as `io.github.9mp96ygnbk-alt/factlot`, logging in with GitHub OIDC. See [MCP Registry](#mcp-registry).                                                                                                     |
+| [`mcp-registry.yml`](../.github/workflows/mcp-registry.yml)     | By hand only; dry run unless unticked    | Publishes [`server.json`](../server.json) to the official MCP Registry as `com.factlot/factlot`, logging in with GitHub OIDC. See [MCP Registry](#mcp-registry).                                                                                                     |
 
 Every action in these workflows is pinned to a full commit SHA with the version in a comment, and
 each job declares only the permissions it needs (`contents: read` by default; `contents: write`
@@ -45,9 +45,9 @@ only to attach release assets; `packages: write` only to push the image; `pages:
    `factlot-*-X.Y.Z.tgz`, the wheel, the sdist, and `SHA256SUMS`. Then, from any machine:
 
    ```bash
-   npx -y https://github.com/9mp96ygnbk-alt/factlot/releases/download/vX.Y.Z/factlot-mcp-standalone-X.Y.Z.tgz < /dev/null
-   pip install "git+https://github.com/9mp96ygnbk-alt/factlot.git@vX.Y.Z#subdirectory=python"
-   docker run --rm -p 8787:8787 ghcr.io/9mp96ygnbk-alt/factlot:X.Y.Z
+   npx -y https://github.com/factlot/factlot/releases/download/vX.Y.Z/factlot-mcp-standalone-X.Y.Z.tgz < /dev/null
+   pip install "git+https://github.com/factlot/factlot.git@vX.Y.Z#subdirectory=python"
+   docker run --rm -p 8787:8787 ghcr.io/factlot/factlot:X.Y.Z
    ```
 
 3. **Publish to the MCP Registry:** Actions, **MCP Registry**, Run workflow, version `X.Y.Z`,
@@ -70,7 +70,7 @@ workflow skips npm and PyPI in its first job, so a tag cannot half-publish.
    provenance for private repositories at the time of the release.
 2. **PyPI project `factlot` with trusted publishing.** On pypi.org, Account settings, Publishing,
    add a _pending publisher_ (or, once the project exists, a publisher on the project):
-   owner `9mp96ygnbk-alt`, repository `factlot`, workflow `release.yml`, environment `pypi`.
+   owner `factlot`, repository `factlot`, workflow `release.yml`, environment `pypi`.
    In GitHub, create the environment **`pypi`** (Settings, Environments) and, optionally, require
    a reviewer on it so a tag push waits for a click before uploading. Then set the repository
    variable **`PYPI_TRUSTED_PUBLISHING`** to `ready`. The variable is the switch the workflow
@@ -177,12 +177,12 @@ manager).
 (<https://registry.modelcontextprotocol.io>), from which MCP clients and other registries discover
 servers. It lists the packages that exist without npm or PyPI accounts:
 
-- **`oci`**: `ghcr.io/9mp96ygnbk-alt/factlot:X.Y.Z`, run as a stdio server
+- **`oci`**: `ghcr.io/factlot/factlot:X.Y.Z`, run as a stdio server
   (`docker run -i --rm <image> node packages/mcp/dist/bin.js`). Ownership is proven by the image
-  label `io.modelcontextprotocol.server.name=io.github.9mp96ygnbk-alt/factlot`, which
+  label `io.modelcontextprotocol.server.name=com.factlot/factlot`, which
   `container.yml` sets; the registry reads the image config anonymously, so the GHCR package
   must be public. OCI entries must not carry `version`, `registryBaseUrl`, or `fileSha256`.
-- **`mcpb`**: `https://github.com/9mp96ygnbk-alt/factlot/releases/download/vX.Y.Z/factlot-X.Y.Z.mcpb`
+- **`mcpb`**: `https://github.com/factlot/factlot/releases/download/vX.Y.Z/factlot-X.Y.Z.mcpb`
   with its `fileSha256`. The URL must be a GitHub or GitLab release and contain "mcp" (the
   `.mcpb` extension does). The registry does not check the hash, but clients do before installing.
 
@@ -196,7 +196,7 @@ both identifiers, and `fileSha256` (from the downloaded release asset, cross-che
 
 **Namespace.** `io.github.<owner>/<name>` requires GitHub authentication as that owner. From
 Actions, `mcp-publisher login github-oidc` with `id-token: write` proves the repository owner
-with no secret. `9mp96ygnbk-alt` is a user account, so this is a personal namespace; publishing
+with no secret. `factlot` is a user account, so this is a personal namespace; publishing
 under an organization namespace would need an org Owner.
 
 **Follow-ups after first publish** (not in `server.json` today, because those packages do not
@@ -204,11 +204,11 @@ exist yet):
 
 - npm: add
   `{"registryType": "npm", "identifier": "@factlot/mcp", "version": "X.Y.Z", "transport": {"type": "stdio"}}`.
-  The registry checks that the published `package.json` has `"mcpName": "io.github.9mp96ygnbk-alt/factlot"`;
+  The registry checks that the published `package.json` has `"mcpName": "com.factlot/factlot"`;
   `packages/mcp/package.json` already has it. Have `mcp-registry.yml` set `version` with the
   others.
 - PyPI: none. The Python package is an SDK, not an MCP server. If one is added, its README needs
-  a line `<!-- mcp-name: io.github.9mp96ygnbk-alt/factlot -->`.
+  a line `<!-- mcp-name: com.factlot/factlot -->`.
 - A `remotes` entry for the hosted endpoint (`{"type": "streamable-http", "url": "https://api.factlot.com/mcp"}`).
 
 **Interaction with `release.yml`.** Once npm and PyPI publishing is configured, `release.yml`'s `github-release` job uploads
@@ -219,7 +219,7 @@ rewrites the `.mcpb` and `SHA256SUMS` together) **before** running `mcp-registry
 workflow refuses to publish when the asset and `SHA256SUMS` disagree.
 
 Published registry versions are immutable; to withdraw one, use
-`mcp-publisher status --status deprecated --message "…" io.github.9mp96ygnbk-alt/factlot X.Y.Z`
+`mcp-publisher status --status deprecated --message "…" com.factlot/factlot X.Y.Z`
 after `mcp-publisher login github`.
 
 **Sources** (read 2026-11-03, registry repository at commit `a75c727`):
