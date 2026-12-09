@@ -48,8 +48,8 @@ export const TEXAS_HUBS = [
     sub: "Gulf Coast",
     x: 509.1,
     y: 507.5,
-    lx: 522,
-    ly: 506.5,
+    lx: 526,
+    ly: 510,
     anchor: "start",
     major: true,
   },
@@ -69,7 +69,7 @@ export const TEXAS_HUBS = [
     x: 463.4,
     y: 496.1,
     lx: 453,
-    ly: 494,
+    ly: 493.5,
     anchor: "end",
     major: true,
   },
@@ -78,8 +78,8 @@ export const TEXAS_HUBS = [
     name: "San Antonio",
     x: 449.3,
     y: 515.9,
-    lx: 439,
-    ly: 519.5,
+    lx: 442,
+    ly: 525,
     anchor: "end",
     major: true,
   },
@@ -89,7 +89,7 @@ export const TEXAS_HUBS = [
     x: 382.4,
     y: 457.6,
     lx: 382.4,
-    ly: 448,
+    ly: 470,
     anchor: "middle",
     major: false,
   },
@@ -108,9 +108,9 @@ export const TEXAS_HUBS = [
     name: "El Paso",
     x: 301.5,
     y: 454.6,
-    lx: 302,
-    ly: 468,
-    anchor: "middle",
+    lx: 291,
+    ly: 457,
+    anchor: "end",
     major: false,
   },
   {
@@ -118,7 +118,7 @@ export const TEXAS_HUBS = [
     name: "Coastal Bend",
     x: 467.9,
     y: 553.9,
-    lx: 476.5,
+    lx: 477.5,
     ly: 556.5,
     anchor: "start",
     major: false,
@@ -128,7 +128,7 @@ export const TEXAS_HUBS = [
     name: "Rio Grande Valley",
     x: 467.0,
     y: 591.2,
-    lx: 475.5,
+    lx: 476.5,
     ly: 593.5,
     anchor: "start",
     major: false,
@@ -187,8 +187,9 @@ const STANDALONE_STYLE = `<style>
 .txov-halo{fill:none;stroke:#b83707;stroke-width:.9;stroke-dasharray:2.2 2;opacity:.7}
 .txov-dot{fill:#3a424a;stroke:#fcfbf7;stroke-width:.9}
 .is-major .txov-dot{fill:#b83707}
-.txov-lbl{fill:#12171c;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;font-size:6.8px;font-weight:600;paint-order:stroke;stroke:#fcfbf7;stroke-width:2.4px;stroke-linejoin:round}
+.txov-lbl{fill:#12171c;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;font-size:6.8px;font-weight:600;paint-order:stroke;stroke:#fcfbf7;stroke-width:2.6px;stroke-linejoin:round}
 .is-major .txov-lbl{font-size:7.5px;font-weight:700}
+.txov-sub{paint-order:stroke;stroke:#fcfbf7;stroke-width:2.4px;stroke-linejoin:round}
 .txov-sub,.txov-meta,.txov-coord{fill:#5b636b;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:5.3px}
 .txov-coord{font-size:4.6px;opacity:.75}
 .txov-kicker{fill:#12171c;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:6px;font-weight:600;letter-spacing:.08em}
@@ -206,6 +207,7 @@ const STANDALONE_STYLE = `<style>
 .txov-dot{fill:#c6cacd;stroke:#161c21}
 .is-major .txov-dot{fill:#ff7d45}
 .txov-lbl{fill:#ece8df;stroke:#161c21}
+.txov-sub{stroke:#161c21}
 .txov-sub,.txov-meta,.txov-coord{fill:#9ba4ac}
 .txov-kicker{fill:#ece8df}
 .txov-rule{stroke:#3d4852}
