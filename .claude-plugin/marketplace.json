@@ -10,7 +10,7 @@
     {
       "name": "factlot",
       "source": "./plugins/factlot",
-      "description": "Twelve commercial real estate skills (loan sizing and amortization, lease economics, CAM reconciliation, ASC 842, lease vs own, returns, valuation and waterfalls, 1031 exchanges, multifamily rent rolls, hotel metrics, Texas protest deadline, Texas unequal-appraisal arithmetic) backed by the free hosted FactLot MCP server and its audited calculators.",
+      "description": "Twelve commercial real estate skills backed by the free hosted FactLot MCP server: audited read-only calculators and cited US parcel lookups, plus optional confirmed counterparty package sending (fact_package_send) and downloadable report generation (report_create). No tool deletes data, pays, or changes access.",
       "category": "finance",
       "tags": [
         "commercial-real-estate",

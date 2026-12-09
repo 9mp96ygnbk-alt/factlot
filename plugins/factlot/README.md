@@ -38,6 +38,15 @@ Every skill follows the same rules: never compute the figures in-context, report
 
 `.mcp.json` registers one remote server, `factlot`, at `https://api.factlot.com/mcp` (Streamable HTTP). It is free, needs no key, and is limited to 60 requests per minute. In Claude Code its tools appear as `mcp__plugin_factlot_factlot__<tool>`.
 
+### What the server's tools can do (read-only vs. sending external records)
+
+In plain terms, here is every action the hosted MCP server (`https://api.factlot.com/mcp`) can and cannot take:
+
+- **Send (`fact_package_send`):** Can send a verified fact package (a CAM expense audit, tenant estoppel, or rent roll certification) to an external counterparty through the FactLot Record, creating a persistent exchange link that cannot be recalled once sent. It requires explicit confirmation (`confirm: true`) and deletes or overwrites nothing. `fact_package_status` reads counterparty responses from the FactLot Record.
+- **Create downloadable files (`report_create`):** Generates a downloadable PDF/Excel workbook report on `api.factlot.com` (counted against the IP/account monthly report quota).
+- **Read-only tools (all other tools):** Every calculator (`calc_*`), parcel/entity registry lookup (`registry_*`), ID helper (`id_*`), Texas deadline rule (`rules_*`), lease verification (`doc_*`), lease comp search (`lease_comp_*`), audit/estoppel/rent-roll preparation (`audit_*`, `estoppel_prepare`, `rent_roll_certify`), usage readout (`account_status`, `account_usage`), and reference tool (`search`, `fetch`, `schema_get`) is strictly read-only.
+- **No delete, publish, pay, or access-change tools:** No tool on the FactLot MCP server deletes records, publishes public content without your action, charges money or initiates payments, or modifies account permissions, credentials, or API access.
+
 - **Data leaves your machine.** Each tool call sends its arguments (rents, NOI, loan terms, and so on) to `api.factlot.com`. If that is a problem, run the local server instead: `claude mcp add --scope user factlot -- npx -y https://github.com/factlot/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz` (Node 22.6 or newer, no network calls), and disable the plugin's hosted server in `/mcp`.
 - **No MCP?** The same calculators are plain REST: `POST https://api.factlot.com/v1/calc/<name>`. `GET https://api.factlot.com/v1/tools` lists them with their input schemas.
 
