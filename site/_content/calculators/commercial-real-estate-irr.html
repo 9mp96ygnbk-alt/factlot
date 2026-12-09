@@ -1,0 +1,28 @@
+<h2>What it computes</h2>
+<p>
+  Computes the Internal Rate of Return (IRR) for a commercial real estate cash
+  flow series — acquisition equity out, annual or monthly operating cash flows,
+  and net disposition proceeds — with deterministic root-finding and an audit
+  trail showing the verified NPV check at the solved rate.
+</p>
+
+<h2>Inputs that matter</h2>
+<ul>
+  <li>
+    <code>cash_flows</code>: ordered period cash flows starting with initial
+    investment (negative) followed by operating distributions and exit proceeds.
+  </li>
+  <li>
+    <code>periods_per_year</code> (optional): annualizes monthly or quarterly
+    cash flows consistently with institutional CRE underwriting models.
+  </li>
+</ul>
+
+<h2>Limits</h2>
+<ul>
+  <li>
+    Cash-flow series with multiple sign changes can admit more than one
+    mathematical root; FactLot flags non-standard sign changes in its warnings
+    output.
+  </li>
+</ul>

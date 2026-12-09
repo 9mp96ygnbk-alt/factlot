@@ -164,5 +164,93 @@
     "vector_file": "compare_proposals.json",
     "workbook": null,
     "related": ["net-effective-rent", "renew-vs-relocate", "cam-reconciliation"]
+  },
+  {
+    "slug": "commercial-mortgage-amortization",
+    "tool": "calc_amortization_schedule",
+    "title": "Commercial mortgage amortization calculator",
+    "h1": "Commercial mortgage amortization & balloon calculator",
+    "description": "Commercial mortgage amortization calculator: monthly payment, principal vs interest, IO periods, 30/360 or Act/360 accrual, and exact balloon payoff with full audit trail.",
+    "example_case": "30-year fully amortizing at 6%, monthly, 30/360: payment 5,995.51 (standard annuity tables); the final payment trues up the cents",
+    "vector_file": "amortization_schedule.json",
+    "workbook": null,
+    "related": ["debt-sizing", "yield-maintenance-defeasance", "direct-capitalization"]
+  },
+  {
+    "slug": "commercial-real-estate-irr",
+    "tool": "calc_irr",
+    "title": "Commercial real estate IRR calculator",
+    "h1": "Commercial real estate IRR calculator",
+    "description": "Deterministic commercial real estate IRR calculator: internal rate of return for acquisition, development, and value-add cash flows with verified NPV audit proof.",
+    "example_case": "simple bond-like flows",
+    "vector_file": "irr.json",
+    "workbook": null,
+    "related": ["commercial-real-estate-npv", "dcf-pro-forma", "equity-waterfall"]
+  },
+  {
+    "slug": "commercial-real-estate-npv",
+    "tool": "calc_npv",
+    "title": "Commercial real estate NPV calculator",
+    "h1": "Commercial real estate NPV calculator",
+    "description": "Commercial real estate Net Present Value (NPV) calculator: discounted cash flow valuation and profitability checks for CRE acquisitions and leases with step-by-step math.",
+    "example_case": "NPV at the IRR is zero",
+    "vector_file": "npv.json",
+    "workbook": null,
+    "related": ["commercial-real-estate-irr", "dcf-pro-forma", "lease-vs-own"]
+  },
+  {
+    "slug": "hotel-revpar-goppar",
+    "tool": "calc_hotel_metrics",
+    "title": "Hotel RevPAR, ADR & GOPPAR calculator (USALI)",
+    "h1": "Hotel RevPAR, ADR & GOPPAR calculator",
+    "description": "Hospitality CRE calculator following USALI standards: occupancy, ADR, RevPAR, TRevPAR, GOP, GOPPAR, management fees, FF&E reserve, and Hotel NOI with audit trail.",
+    "example_case": "full year statement",
+    "vector_file": "hotel_metrics.json",
+    "workbook": null,
+    "related": ["direct-capitalization", "debt-sizing", "dcf-pro-forma"]
+  },
+  {
+    "slug": "multifamily-rent-roll",
+    "tool": "calc_multifamily_rent_roll",
+    "title": "Multifamily rent roll & loss-to-lease calculator",
+    "h1": "Multifamily rent roll & GPR calculator",
+    "description": "Multifamily commercial rent roll calculator: Gross Potential Rent (GPR), loss-to-lease, concessions, effective rent income, economic occupancy, and monthly rollover schedule.",
+    "example_case": "rent roll: GPR to effective rent income, occupancy, expirations by month, unit types",
+    "vector_file": "multifamily_rent_roll.json",
+    "workbook": null,
+    "related": ["direct-capitalization", "debt-sizing", "walt"]
+  },
+  {
+    "slug": "retail-percentage-rent",
+    "tool": "calc_percentage_rent",
+    "title": "Retail percentage rent & breakpoint calculator",
+    "h1": "Retail percentage rent calculator",
+    "description": "Commercial retail percentage rent calculator: natural and artificial breakpoints, overage sales, percentage rent due, and total effective retail rent with audit trail.",
+    "example_case": "natural breakpoint",
+    "vector_file": "percentage_rent.json",
+    "workbook": null,
+    "related": ["cam-reconciliation", "net-effective-rent", "commercial-rent-schedule"]
+  },
+  {
+    "slug": "capex-amortization-recovery",
+    "tool": "calc_capex_recovery",
+    "title": "CRE CapEx amortization & recovery calculator",
+    "h1": "Commercial CapEx amortization & tenant recovery calculator",
+    "description": "Commercial lease CapEx amortization calculator: useful-life recovery schedules with interest on unamortized balance and pro-rata tenant allocations.",
+    "example_case": "straight-line over 5 years with 8% interest on the declining balance, two tenants",
+    "vector_file": "capex_recovery.json",
+    "workbook": null,
+    "related": ["cam-reconciliation", "commercial-rent-schedule", "net-effective-rent"]
+  },
+  {
+    "slug": "commercial-rent-schedule",
+    "tool": "calc_rent_schedule",
+    "title": "Commercial lease rent schedule calculator",
+    "h1": "Commercial lease rent schedule & escalation calculator",
+    "description": "Commercial lease rent schedule calculator: month-by-month base rent with annual percentage or fixed escalations and abated free-rent months.",
+    "example_case": "3% annual bumps, 3 months abated",
+    "vector_file": "rent_schedule.json",
+    "workbook": null,
+    "related": ["net-effective-rent", "lease-proposal-comparison", "walt"]
   }
 ]

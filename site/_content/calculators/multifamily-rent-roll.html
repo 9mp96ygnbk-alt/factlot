@@ -1,0 +1,30 @@
+<h2>What it computes</h2>
+<p>
+  Audits a multifamily apartment rent roll from unit-level records: Gross
+  Potential Rent (GPR), Loss-to-Lease, vacancy and concession adjustments,
+  Effective Rent Income, physical and economic occupancy, unit-mix averages, and
+  monthly lease expiration rollover schedules.
+</p>
+
+<h2>Inputs that matter</h2>
+<ul>
+  <li>
+    <code>as_of</code>: valuation or underwriting date used to classify active,
+    vacant, and upcoming expiring leases.
+  </li>
+  <li>
+    <code>units</code>: unit-level array of unit type, square footage, occupancy
+    status, market rent, in-place lease rent, lease dates, and free-rent
+    concessions.
+  </li>
+</ul>
+
+<h2>Limits</h2>
+<ul>
+  <li>
+    Focuses on residential rental income and rollover; ancillary income (RUBS,
+    parking, pet fees) and operating expenses feed downstream into
+    <a href="/calculators/direct-capitalization/">direct capitalization</a> and
+    <a href="/calculators/debt-sizing/">debt sizing</a>.
+  </li>
+</ul>

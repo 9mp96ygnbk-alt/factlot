@@ -1,0 +1,29 @@
+<h2>What it computes</h2>
+<p>
+  Calculates retail percentage rent above either a natural breakpoint
+  (annual base rent divided by the percentage rent rate) or an artificial
+  breakpoint stated in the lease, with exact overage sales, percentage rent due,
+  and total effective retail rent.
+</p>
+
+<h2>Inputs that matter</h2>
+<ul>
+  <li>
+    <code>gross_sales</code>: tenant reportable annual gross sales after lease
+    exclusions.
+  </li>
+  <li>
+    <code>rate</code> and <code>base_rent_annual</code>: contractual overage
+    percentage and annual minimum rent (defining the natural breakpoint unless
+    an explicit <code>breakpoint</code> is supplied).
+  </li>
+</ul>
+
+<h2>Limits</h2>
+<ul>
+  <li>
+    Pair with the
+    <a href="/calculators/cam-reconciliation/">CAM reconciliation calculator</a>
+    to audit total retail NNN occupancy cost.
+  </li>
+</ul>

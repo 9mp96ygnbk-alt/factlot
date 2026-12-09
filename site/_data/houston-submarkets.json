@@ -224,8 +224,36 @@
         "other": 15
       }
     },
-    "flagshipParcels": [],
-    "hcadContext": "Industrial properties spanning Southeast Harris County (Pasadena, Deer Park, La Porte, Baytown, Channelview) and adjacent Galveston County are covered in FactLot's hosted 5-year HCAD (87,717 parcels) and 4-year Galveston (10,088 parcels) commercial rolls with land-to-building ratios and improvement history.",
+    "flagshipParcels": [
+      {
+        "label": "12620 Woodforest Blvd, Houston TX 77015",
+        "urn": "fl:parcel:us-48201:1149370040007",
+        "account": "1149370040007",
+        "appraisedValue": 8444507,
+        "areaSf": 70624,
+        "psf": 119.57,
+        "neighborhood": "9429.00"
+      },
+      {
+        "label": "9361 Winkler Dr, Houston TX 77017",
+        "urn": "fl:parcel:us-48201:1042950000013",
+        "account": "1042950000013",
+        "appraisedValue": 1406839,
+        "areaSf": 45749,
+        "psf": 30.75,
+        "neighborhood": "5981.17"
+      },
+      {
+        "label": "5411 Brookglen Dr, Houston TX 77017",
+        "urn": "fl:parcel:us-48201:1043040000010",
+        "account": "1043040000010",
+        "appraisedValue": 724140,
+        "areaSf": 17826,
+        "psf": 40.62,
+        "neighborhood": "5981.17"
+      }
+    ],
+    "hcadContext": "Industrial and flex corridors spanning Southeast Harris County (East Houston, Hobby/Gulf Fwy, Pasadena, Deer Park, La Porte, Baytown) and Galveston County carry cited 5-year HCAD rolls — e.g. $30.75/SF at 9361 Winkler Dr (45,749 SF, nbhd 5981.17), $40.62/SF at 5411 Brookglen Dr (17,826 SF), and $119.57/SF at 12620 Woodforest Blvd (70,624 SF, nbhd 9429.00).",
     "brokerWorkflow": "Underwrite NNN industrial leases, evaluate multi-tenant warehouse WALT rollover risk, and compare build-to-suit versus existing cross-dock occupancy costs.",
     "ownerWorkflow": "Model IRC §1031 industrial exchanges with exact 45-day/180-day deadlines, size acquisition or refinance loans across DSCR/LTV/debt yield, and audit industrial HCAD tax assessments.",
     "relatedCalculators": [
@@ -265,9 +293,18 @@
         "areaSf": 370308,
         "psf": 90.58,
         "neighborhood": "5930.00"
+      },
+      {
+        "label": "6624 Fannin St, Houston TX 77030",
+        "urn": "fl:parcel:us-48201:1381470000009",
+        "account": "1381470000009",
+        "appraisedValue": 6026000,
+        "areaSf": 21474,
+        "psf": 280.62,
+        "neighborhood": "5999.35"
       }
     ],
-    "hcadContext": "Texas Medical Center (HCAD neighborhood code 5930.00) and adjacent Mid-Main / Braeswood commercial parcels carry cited 2022–2026 Harris County (HCAD) appraisal roll records — e.g. 6410 Fannin St (370,308 SF, $33.54M appraised, $90.58/SF) — with building SF and entity ownership provenance.",
+    "hcadContext": "Texas Medical Center (HCAD neighborhood codes 5930.00 and 5999.35) commercial medical office and clinical parcels carry cited 2022–2026 Harris County (HCAD) rolls — ranging from $90.58/SF at 6410 Fannin St (370,308 SF, $33.54M) to $280.62/SF at 6624 Fannin St (21,474 SF, $6.03M).",
     "brokerWorkflow": "Underwrite long-term MOB and lab leases with heavy specialized TI buildouts using deterministic NER, ASC 842 lease modification schedules, and WALT credit rollover checks.",
     "ownerWorkflow": "Size institutional healthcare refinancing under DSCR and debt yield constraints, evaluate yield maintenance or defeasance payoff costs, and verify HCAD appraisal history.",
     "relatedCalculators": [
@@ -310,8 +347,27 @@
         "other": 59
       }
     },
-    "flagshipParcels": [],
-    "hcadContext": "West Houston commercial corridors inside Harris County — from Memorial City (77024) and Spring Branch (77043) west through Harris County Katy (77084, 77094, 77449, 77493) — are indexed in FactLot's 5-year (2022–2026) HCAD roll with cited building SF, land area, and annual valuations. (Adjacent Fort Bend County parcels such as ZIP 77494 are covered in Fact Lease asking-rent data and on the appraisal-roll roadmap.)",
+    "flagshipParcels": [
+      {
+        "label": "820 Gessner Rd, Houston TX 77024",
+        "urn": "fl:parcel:us-48201:0960180000001",
+        "account": "0960180000001",
+        "appraisedValue": 70897379,
+        "areaSf": 772874,
+        "psf": 91.73,
+        "neighborhood": "9854.13"
+      },
+      {
+        "label": "800 Gessner Rd, Houston TX 77024",
+        "urn": "fl:parcel:us-48201:0960180000004",
+        "account": "0960180000004",
+        "appraisedValue": 46799107,
+        "areaSf": 502216,
+        "psf": 93.19,
+        "neighborhood": "9854.13"
+      }
+    ],
+    "hcadContext": "West Houston and Memorial City commercial corridors inside Harris County (HCAD neighborhood code 9854.13) carry tightly clustered Class-A valuations — e.g. $91.73/SF at 820 Gessner Rd (772,874 SF, $70.90M) and $93.19/SF at 800 Gessner Rd (502,216 SF, $46.80M). Adjacent Fort Bend County parcels such as ZIP 77494 are covered in Fact Lease asking-rent data and on the appraisal-roll roadmap.",
     "brokerWorkflow": "Pair live West Houston asking-rent benchmarks ($24.00/SF/yr median across 101 stated suites) with FactLot's proposal comparison, NER, and lease-vs-own calculators for growing industrial and suburban office occupiers.",
     "ownerWorkflow": "Model ground-up or value-add equity waterfalls, run 10-year DCF pro formas, and benchmark rapid West Houston appraisal increases against HCAD neighborhood peers.",
     "relatedCalculators": [
@@ -342,8 +398,36 @@
       "medianSuiteSf": 1998,
       "byUse": { "office": 356, "retail": 5, "other": 209 }
     },
-    "flagshipParcels": [],
-    "hcadContext": "Westchase District is one of the highest-volume office leasing submarkets in Houston (570 observed suites, $18.01/SF/yr median asking rent across n=363 stated quotes) with pronounced valuation dispersion across recent 2022–2026 HCAD rolls. Use the live lookup below to inspect any Westchase parcel and run §42.26 equity comps.",
+    "flagshipParcels": [
+      {
+        "label": "2500 CityWest Blvd, Houston TX 77042",
+        "urn": "fl:parcel:us-48201:1151720000005",
+        "account": "1151720000005",
+        "appraisedValue": 93402664,
+        "areaSf": 1082545,
+        "psf": 86.28,
+        "neighborhood": "5910.12"
+      },
+      {
+        "label": "10777 Westheimer Rd, Houston TX 77042",
+        "urn": "fl:parcel:us-48201:1145970010004",
+        "account": "1145970010004",
+        "appraisedValue": 48347408,
+        "areaSf": 1080757,
+        "psf": 44.73,
+        "neighborhood": "9250.00"
+      },
+      {
+        "label": "10375 Richmond Ave, Houston TX 77042",
+        "urn": "fl:parcel:us-48201:1113780000009",
+        "account": "1113780000009",
+        "appraisedValue": 30679223,
+        "areaSf": 760836,
+        "psf": 40.32,
+        "neighborhood": "9250.00"
+      }
+    ],
+    "hcadContext": "Westchase District is Houston's highest-volume suburban office leasing submarket (570 observed suites, $18.01/SF/yr median asking rent across n=363 stated quotes) with sharp 2026 HCAD dispersion between CityWest Class-A ($86.28/SF at 2500 CityWest Blvd, 1.08M SF, nbhd 5910.12) and Westheimer/Richmond value-add towers ($40.32/SF at 10375 Richmond Ave and $44.73/SF at 10777 Westheimer Rd, nbhd 9250.00).",
     "brokerWorkflow": "Compare Westchase value-add office lease offers against Energy Corridor ($19.50/SF) and Galleria ($23.32/SF) alternatives using deterministic NER, free-rent, and renew-vs-relocate modeling.",
     "ownerWorkflow": "Run Texas Tax Code §41.43(b)(3) and §42.26(a)(3) unequal-appraisal median arithmetic against same-neighborhood HCAD comparables and track the statutory §41.44 protest deadline.",
     "relatedCalculators": [
@@ -383,8 +467,27 @@
         "other": 83
       }
     },
-    "flagshipParcels": [],
-    "hcadContext": "North Harris County industrial and corporate parks around IAH, Greenspoint, and Aldine span 353 observed commercial suites ($16.61/SF/yr median asking rent, P25–P75 $13.50–$18.18/SF) and carry 5-year (2022–2026) certified HCAD market and appraised values in FactLot.",
+    "flagshipParcels": [
+      {
+        "label": "15600 John F Kennedy Blvd, Houston TX 77032",
+        "urn": "fl:parcel:us-48201:1143580150012",
+        "account": "1143580150012",
+        "appraisedValue": 9881274,
+        "areaSf": 421800,
+        "psf": 23.43,
+        "neighborhood": "9330.07"
+      },
+      {
+        "label": "16825 Northchase Dr, Houston TX 77060",
+        "urn": "fl:parcel:us-48201:1121140000006",
+        "account": "1121140000006",
+        "appraisedValue": 8731697,
+        "areaSf": 342200,
+        "psf": 25.52,
+        "neighborhood": "9330.01"
+      }
+    ],
+    "hcadContext": "North Harris County logistics and corporate office parks around IAH and Greenspoint (HCAD neighborhood codes 9330.07 and 9330.01) trade at Houston's lowest assessed basis — e.g. $23.43/SF at 15600 John F Kennedy Blvd (421,800 SF, $9.88M) and $25.52/SF at 16825 Northchase Dr (342,200 SF, $8.73M) — paired with $16.61/SF/yr median asking rents across 204 stated suites.",
     "brokerWorkflow": "Evaluate North Houston logistics and air-cargo leases with exact NNN CAM reconciliations, area-weighted WALT analysis, and side-by-side proposal rankings.",
     "ownerWorkflow": "Underwrite bulk industrial acquisitions with deterministic DCF pro formas, DSCR/LTV debt sizing, and IRC §1031 exchange deadline tracking.",
     "relatedCalculators": [

@@ -1341,7 +1341,9 @@ async function route(
   // Serve agent, MCP, and LLM discovery documents on BOTH factlot.com and api.factlot.com with CORS & preflight.
   if (
     path === "/.well-known/agent.json" ||
+    path === "/.well-known/agent-card.json" ||
     path === "/.well-known/mcp.json" ||
+    path === "/.well-known/mcp/server-card.json" ||
     path === "/llms.txt" ||
     path === "/llms-full.txt"
   ) {
@@ -1395,12 +1397,16 @@ async function route(
         name: "FactLot",
         description: "An open fact layer for commercial real estate AI agents.",
         mcp: `${apiBase}/mcp`,
+        mcp_core: `${apiBase}/mcp?pack=core`,
+        mcp_houston: `${apiBase}/mcp?pack=houston`,
         mcp_signin: `${apiBase}/mcp/signin`,
         openapi: `${apiBase}/openapi.json`,
         openapi_3_0: `${apiBase}/openapi-3.0.json`,
         openapi_3_0_bedrock: `${apiBase}/openapi-3.0.json?profile=bedrock`,
         agent_card: `${apiBase}/.well-known/agent.json`,
+        agent_card_v03: `${apiBase}/.well-known/agent-card.json`,
         mcp_card: `${apiBase}/.well-known/mcp.json`,
+        mcp_server_card: `${apiBase}/.well-known/mcp/server-card.json`,
         tools: `${apiBase}/v1/tools`,
         auth: "none for the free tier; Authorization: Bearer <FactLot key> for paid plans",
         plans,
@@ -1413,6 +1419,8 @@ async function route(
         docs: "https://factlot.com/llms.txt",
         docs_full: "https://factlot.com/llms-full.txt",
         houston_cre: "https://factlot.com/houston/",
+        houston_benchmark_report:
+          "https://factlot.com/houston/2026-hcad-commercial-valuations/",
         platform_os: "https://record.factlot.com/",
         contact: CONTACT,
       }),

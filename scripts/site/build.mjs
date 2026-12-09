@@ -836,6 +836,7 @@ const geo = readJson(geoRel);
 
 let houstonSummaryJson;
 let houstonSubmarketsCsv;
+let houstonFlagshipCsv;
 // --- /houston/ & /texas/ hubs -----------------------------------------------------------------------
 
 {
@@ -856,7 +857,7 @@ let houstonSubmarketsCsv;
   const houstonSubmarkets = readJson(houstonSubmarketsRel);
 
   const submarketBenchTable = `<h2 id="submarket-benchmarks">Greater Houston CRE submarket benchmarks (live asking rents &amp; HCAD)</h2>
-<p>Verified asking-rent medians across ${houstonSubmarkets.reduce((a, s) => a + (s.benchmarks?.observedSuites ?? 0), 0).toLocaleString("en-US")} observed commercial suites in FactLot &amp; Fact Lease's Greater Houston ledger, paired with 5-year Harris County (HCAD) commercial rolls. Download the open dataset as <a href="/houston/submarkets.csv">CSV</a> or <a href="/houston/summary.json">JSON</a>.</p>
+<p>Verified asking-rent medians across ${houstonSubmarkets.reduce((a, s) => a + (s.benchmarks?.observedSuites ?? 0), 0).toLocaleString("en-US")} observed commercial suites in FactLot &amp; Fact Lease's Greater Houston ledger, paired with 5-year Harris County (HCAD) commercial rolls. Read the full <a href="/houston/2026-hcad-commercial-valuations/"><strong>2026 Houston CRE Benchmark &amp; HCAD Valuation Report</strong></a>, grab a <a href="/houston/embed/">free brokerage embed</a>, or download the open datasets as <a href="/houston/submarkets.csv">submarkets CSV</a>, <a href="/houston/flagship-hcad-2026.csv">flagship HCAD CSV</a>, or <a href="/houston/summary.json">JSON</a>.</p>
 <table>
   <thead>
     <tr>
@@ -910,6 +911,11 @@ ${houstonSubmarkets
               "@type": "DataDownload",
               encodingFormat: "text/csv",
               contentUrl: `${SITE}/houston/submarkets.csv`,
+            },
+            {
+              "@type": "DataDownload",
+              encodingFormat: "text/csv",
+              contentUrl: `${SITE}/houston/flagship-hcad-2026.csv`,
             },
           ],
         },
@@ -982,7 +988,10 @@ ${houstonSubmarkets
     {
       name: "FactLot Greater Houston Commercial Real Estate Summary",
       url: `${SITE}/houston/`,
+      report_url: `${SITE}/houston/2026-hcad-commercial-valuations/`,
       csv_url: `${SITE}/houston/submarkets.csv`,
+      flagship_hcad_csv_url: `${SITE}/houston/flagship-hcad-2026.csv`,
+      embed_url: `${SITE}/houston/embed/`,
       generated_at: TODAY,
       harris_county_hcad: {
         hosted_parcels: harrisCounty?.hosted_parcels ?? 87717,
@@ -1054,6 +1063,270 @@ ${houstonSubmarkets
           .join(","),
       ),
     ].join("\n") + "\n";
+
+  const allFlagships = houstonSubmarkets.flatMap((s) =>
+    (s.flagshipParcels ?? []).map((p) => ({
+      ...p,
+      submarketSlug: s.slug,
+      submarketName: s.shortName,
+      medianRentPsfYr: s.benchmarks.medianRentPsfYr,
+    })),
+  );
+  const flagshipsByPsf = [...allFlagships].sort((a, b) => b.psf - a.psf);
+  const totalFlagshipVal = allFlagships.reduce(
+    (sum, p) => sum + p.appraisedValue,
+    0,
+  );
+  const totalFlagshipSf = allFlagships.reduce((sum, p) => sum + p.areaSf, 0);
+  const totalObservedSuites = houstonSubmarkets.reduce(
+    (sum, s) => sum + s.benchmarks.observedSuites,
+    0,
+  );
+  const totalStatedRents = houstonSubmarkets.reduce(
+    (sum, s) => sum + s.benchmarks.statedRentN,
+    0,
+  );
+
+  houstonFlagshipCsv =
+    [
+      "submarket_slug,submarket,address,urn,hcad_account,appraised_value_usd,improvement_area_sf,assessed_psf,hcad_neighborhood,submarket_median_rent_psf_yr",
+      ...flagshipsByPsf.map((p) =>
+        [
+          p.submarketSlug,
+          p.submarketName,
+          p.label,
+          p.urn,
+          p.account,
+          p.appraisedValue,
+          p.areaSf,
+          p.psf.toFixed(2),
+          p.neighborhood,
+          p.medianRentPsfYr.toFixed(2),
+        ]
+          .map(csvEsc)
+          .join(","),
+      ),
+    ].join("\n") + "\n";
+
+  // Flagship citable Houston CRE Research Report (/houston/2026-hcad-commercial-valuations/).
+  addPage(
+    {
+      urlPath: "/houston/2026-hcad-commercial-valuations/",
+      title: "2026 Houston CRE Benchmarks & HCAD Valuations | FactLot",
+      description: `Open 2026 Houston commercial real estate benchmark report: asking-rent medians across ${totalObservedSuites.toLocaleString("en-US")} suites in 8 submarkets and ${allFlagships.length} cited Harris County (HCAD) flagship commercial appraisals ($${(totalFlagshipVal / 1e9).toFixed(2)}B across ${(totalFlagshipSf / 1e6).toFixed(1)}M SF) with free CSV download.`,
+      h1: "2026 Houston Commercial Real Estate Benchmark Report: Submarket Asking Rents & Cited HCAD Appraisals",
+      crumbs: [
+        ["/texas/", "Texas"],
+        ["/houston/", "Houston CRE"],
+        ["/houston/2026-hcad-commercial-valuations/", "2026 HCAD Benchmark Report"],
+      ],
+      figure: texasMap(geo, hubCounties, "harris"),
+      scripts: ["/try/hcad-lookup.js"],
+      jsonld: [
+        {
+          "@context": "https://schema.org",
+          "@type": "Report",
+          headline:
+            "2026 Houston Commercial Real Estate Benchmark Report: Submarket Asking Rents & Cited HCAD Appraisals",
+          description: `Primary-source 2026 Houston CRE benchmark study pairing ${totalObservedSuites.toLocaleString("en-US")} observed commercial suites (n=${totalStatedRents} stated rents) with ${allFlagships.length} cited Harris Central Appraisal District (HCAD) commercial assets totaling $${(totalFlagshipVal / 1e9).toFixed(2)}B across ${(totalFlagshipSf / 1e6).toFixed(1)}M SF.`,
+          url: `${SITE}/houston/2026-hcad-commercial-valuations/`,
+          datePublished: "2026-12-08",
+          dateModified: TODAY,
+          author: { "@id": `${SITE}/#organization` },
+          publisher: { "@id": `${SITE}/#organization` },
+          spatialCoverage: { "@type": "Place", name: "Greater Houston, Texas" },
+          isAccessibleForFree: true,
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "Dataset",
+          name: "2026 Houston Commercial Real Estate Flagship HCAD Valuations & Submarket Rents Dataset",
+          description: `Downloadable CSV and JSON tables of all 8 Greater Houston commercial submarkets and ${allFlagships.length} verified 2026 Harris County (HCAD) flagship commercial parcels with canonical fl:parcel:us-48201:* identifiers.`,
+          url: `${SITE}/houston/2026-hcad-commercial-valuations/`,
+          isAccessibleForFree: true,
+          license: "https://www.apache.org/licenses/LICENSE-2.0",
+          creator: { "@id": `${SITE}/#organization` },
+          spatialCoverage: { "@type": "Place", name: "Harris County, Houston, Texas" },
+          distribution: [
+            {
+              "@type": "DataDownload",
+              encodingFormat: "text/csv",
+              contentUrl: `${SITE}/houston/flagship-hcad-2026.csv`,
+            },
+            {
+              "@type": "DataDownload",
+              encodingFormat: "text/csv",
+              contentUrl: `${SITE}/houston/submarkets.csv`,
+            },
+            {
+              "@type": "DataDownload",
+              encodingFormat: "application/json",
+              contentUrl: `${SITE}/houston/summary.json`,
+            },
+          ],
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "Which Houston CRE submarket has the highest median commercial asking rent in 2026?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Across FactLot and Fact Lease's observed Greater Houston ledger, Texas Medical Center leads at $24.90/SF/yr (n=16 stated suites), followed by Katy / West Houston ($24.00/SF/yr, n=101), Galleria / Uptown ($23.32/SF/yr, n=141), and Downtown Houston CBD ($21.52/SF/yr, n=66).",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "How wide is the 2026 HCAD commercial appraisal spread per square foot in Houston?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: `Across ${allFlagships.length} verified 2026 Harris County (HCAD) flagship commercial assets spanning all 8 submarkets, assessed values range from $${flagshipsByPsf.at(-1).psf.toFixed(2)}/SF (${flagshipsByPsf.at(-1).label}) to $${flagshipsByPsf[0].psf.toFixed(2)}/SF (${flagshipsByPsf[0].label}).`,
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Can I download the 2026 Houston HCAD and asking-rent tables as CSV or query them via MCP?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Yes. Both CSV tables (/houston/flagship-hcad-2026.csv and /houston/submarkets.csv) and JSON summary (/houston/summary.json) are free under Apache 2.0, and AI agents can query live Harris County HCAD parcels directly via https://api.factlot.com/mcp?pack=houston.",
+              },
+            },
+          ],
+        },
+      ],
+      body: `<p class="lede">An open, primary-source Greater Houston commercial real estate benchmark combining dated public-web asking rents (${totalObservedSuites.toLocaleString("en-US")} suites across 8 submarkets; n=${totalStatedRents.toLocaleString("en-US")} stated quotes) with ${allFlagships.length} verified 2026 Harris Central Appraisal District (HCAD) flagship commercial parcels totaling $${(totalFlagshipVal / 1e9).toFixed(2)}B across ${(totalFlagshipSf / 1e6).toFixed(1)}M SF.</p>
+<div class="fl-kpis">
+  <div class="fl-kpi"><span class="fl-kpi-label">Houston Submarkets</span><strong class="fl-kpi-val">8 Covered</strong></div>
+  <div class="fl-kpi"><span class="fl-kpi-label">Observed Suites</span><strong class="fl-kpi-val">${totalObservedSuites.toLocaleString("en-US")} (n=${totalStatedRents.toLocaleString("en-US")})</strong></div>
+  <div class="fl-kpi"><span class="fl-kpi-label">Cited HCAD Flagships</span><strong class="fl-kpi-val">${allFlagships.length} Assets ($${(totalFlagshipVal / 1e9).toFixed(2)}B)</strong></div>
+  <div class="fl-kpi"><span class="fl-kpi-label">HCAD Basis Spread</span><strong class="fl-kpi-val">$${flagshipsByPsf.at(-1).psf.toFixed(2)}–$${flagshipsByPsf[0].psf.toFixed(2)}/SF</strong></div>
+</div>
+<p class="actions">
+  <a class="button primary" href="/houston/flagship-hcad-2026.csv">Download Flagship HCAD CSV</a>
+  <a class="button" href="/houston/submarkets.csv">Download Submarkets CSV</a>
+  <a class="button" href="/houston/summary.json">JSON Dataset</a>
+  <a class="button" href="/calculators/texas-unequal-appraisal/">Run §42.26 Tax Calculator</a>
+</p>
+
+<h2 id="key-findings">Key 2026 Houston CRE Findings</h2>
+<ul>
+  <li><strong>Submarket asking-rent spread (2.0× across Greater Houston):</strong> Texas Medical Center commands Houston's highest median asking rent at <strong>$24.90/SF/yr</strong> (P25–P75 $22.51–$25.30), followed by Katy / West Houston (<strong>$24.00/SF/yr</strong>, n=101), Galleria / Uptown (<strong>$23.32/SF/yr</strong>, n=141), Downtown CBD (<strong>$21.52/SF/yr</strong>, n=66), Energy Corridor (<strong>$19.50/SF/yr</strong>, n=111), Westchase (<strong>$18.01/SF/yr</strong>, n=363), North Houston / IAH (<strong>$16.61/SF/yr</strong>, n=204), and Port / Ship Channel industrial &amp; flex (<strong>$12.50/SF/yr</strong>, n=25).</li>
+  <li><strong>16.5× HCAD commercial assessment dispersion:</strong> Verified 2026 Harris County appraised values span <strong>$${flagshipsByPsf.at(-1).psf.toFixed(2)}/SF</strong> (${esc(flagshipsByPsf.at(-1).label)}, North Houston / IAH) and <strong>$26.14/SF</strong> (580 Westlake Park Blvd, Energy Corridor) up to <strong>$280.62/SF</strong> (6624 Fannin St, TMC) and <strong>$${flagshipsByPsf[0].psf.toFixed(2)}/SF</strong> (${esc(flagshipsByPsf[0].label)}, Downtown CBD).</li>
+  <li><strong>Sharp intra-submarket §42.26 tax equity gaps:</strong> Within the same or adjacent HCAD commercial neighborhood codes, 2026 appraisals diverge dramatically — Downtown CBD (<code>5900.00</code>/<code>5900.01</code>: <strong>$119.02 to $385.85/SF</strong>), Energy Corridor (<code>9650.20</code>: <strong>$26.14 to $68.20/SF</strong>), and Westchase (<code>9250.00</code> vs <code>5910.12</code>: <strong>$40.32 to $86.28/SF</strong>) — illustrating why Texas Tax Code §41.43(b)(3) and §42.26(a)(3) median-comp equity audits matter ahead of the statutory <a href="/texas/property-tax-protest-deadline/">May 15 (§41.44) protest deadline</a>.</li>
+</ul>
+
+<h2 id="submarket-summary">1. Greater Houston Submarket Asking Rents &amp; HCAD Spread</h2>
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Submarket</th>
+      <th scope="col">Observed suites</th>
+      <th scope="col">Median asking rent</th>
+      <th scope="col">P25–P75 range</th>
+      <th scope="col">Cited HCAD $/SF range</th>
+    </tr>
+  </thead>
+  <tbody>
+${houstonSubmarkets
+  .map((s) => {
+    const b = s.benchmarks;
+    const psfs = (s.flagshipParcels ?? []).map((p) => p.psf);
+    const minP = Math.min(...psfs);
+    const maxP = Math.max(...psfs);
+    const rangeStr =
+      psfs.length > 1
+        ? `$${minP.toFixed(2)}–$${maxP.toFixed(2)}/SF`
+        : `$${minP.toFixed(2)}/SF`;
+    return `    <tr><th scope="row"><a href="/houston/${s.slug}/">${esc(s.shortName)}</a></th><td>${b.observedSuites.toLocaleString("en-US")} (n=${b.statedRentN})</td><td><strong>$${b.medianRentPsfYr.toFixed(2)}/SF/yr</strong></td><td>$${b.p25RentPsfYr.toFixed(2)}–$${b.p75RentPsfYr.toFixed(2)}</td><td>${rangeStr}</td></tr>`;
+  })
+  .join("\n")}
+  </tbody>
+</table>
+
+<h2 id="flagship-table">2. All ${allFlagships.length} Cited 2026 Harris County (HCAD) Flagship Commercial Properties</h2>
+<p>Every figure below is cited directly from the Harris Central Appraisal District (HCAD) certified 2026 roll (<code>real_acct.txt</code>, as of 2026-11-01). Click <em>Run §42.26 math</em> on any asset to open the interactive Texas unequal-appraisal calculator pre-populated with its HCAD value and SF.</p>
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Property &amp; HCAD Account</th>
+      <th scope="col">Submarket</th>
+      <th scope="col">2026 HCAD Appraised</th>
+      <th scope="col">Improvement SF</th>
+      <th scope="col">Assessed $/SF</th>
+      <th scope="col">HCAD Nbhd</th>
+      <th scope="col">Tax Equity Check</th>
+    </tr>
+  </thead>
+  <tbody>
+${flagshipsByPsf
+  .map(
+    (p) =>
+      `    <tr><th scope="row">${esc(p.label)}<br /><span class="small"><code>${esc(p.account)}</code></span></th><td><a href="/houston/${p.submarketSlug}/">${esc(p.submarketName)}</a></td><td>$${p.appraisedValue.toLocaleString("en-US")}</td><td>${p.areaSf.toLocaleString("en-US")} SF</td><td><strong>$${p.psf.toFixed(2)}/SF</strong></td><td><code>${esc(p.neighborhood)}</code></td><td><a href="/calculators/texas-unequal-appraisal/?val=${p.appraisedValue}&amp;sf=${p.areaSf}&amp;label=${encodeURIComponent(p.label)}">Run §42.26 math →</a></td></tr>`,
+  )
+  .join("\n")}
+  </tbody>
+</table>
+
+<section class="fl-tool-box" data-fl-hcad-lookup="1"></section>
+
+<h2 id="methodology">3. Data Provenance, Open Citation &amp; AI Access</h2>
+<ul>
+  <li><strong>HCAD appraisal rolls:</strong> Harris Central Appraisal District (HCAD) 2022–2026 public rolls (${harrisCount} commercial parcels hosted on FactLot; canonical URN scheme <code>fl:parcel:us-48201:&lt;account&gt;</code>). Software and public-record data, not legal or tax advice.</li>
+  <li><strong>Asking-rent benchmarks:</strong> Aggregated from dated public-web broker listings tracked by FactLot's companion ledger <a href="https://factlease.com/houston" rel="noopener">Fact Lease</a>.</li>
+  <li><strong>Direct AI / MCP access:</strong> Connect Claude, ChatGPT, Gemini, or Cursor to <code>https://api.factlot.com/mcp?pack=houston</code> (13 Houston &amp; HCAD tools, zero API key required) or fetch <code>https://factlot.com/houston/summary.json</code>.</li>
+  <li><strong>How to cite this report:</strong> <code>FactLot (2026). "2026 Houston Commercial Real Estate Benchmark Report: Submarket Asking Rents &amp; Cited HCAD Appraisals." https://factlot.com/houston/2026-hcad-commercial-valuations/ (Data as of 2026-11-01; Apache 2.0 open data).</code></li>
+</ul>`,
+    },
+    [houstonSubmarketsRel, "site/_data/texas-counties.json"],
+  );
+
+  // Free embeddable Houston CRE widget & attribution badge for Houston brokerages & newsletters (/houston/embed/).
+  const embedSnippet = `<aside class="factlot-houston-card" aria-label="FactLot Houston CRE Tools">
+  <h3>Free Houston CRE Tools &amp; HCAD Benchmarks</h3>
+  <p>Cited 2022–2026 Harris County (HCAD) commercial rolls, 8 submarket benchmarks, and deterministic underwriting calculators.</p>
+  <p>
+    <a href="https://factlot.com/houston/" target="_blank" rel="noopener">Houston CRE Hub</a> &middot;
+    <a href="https://factlot.com/houston/2026-hcad-commercial-valuations/" target="_blank" rel="noopener">2026 HCAD Report</a> &middot;
+    <a href="https://factlot.com/calculators/texas-unequal-appraisal/" target="_blank" rel="noopener">§42.26 Tax Calculator</a> &middot;
+    <a href="https://factlot.com/calculators/net-effective-rent/" target="_blank" rel="noopener">NER Calculator</a>
+  </p>
+  <p><small>Open CRE data by <a href="https://factlot.com/houston/" target="_blank" rel="noopener">FactLot</a></small></p>
+</aside>`;
+
+  addPage(
+    {
+      urlPath: "/houston/embed/",
+      title: "Embed Free Houston CRE Tools & HCAD Data | FactLot",
+      description:
+        "Free, zero-script HTML embed snippets for Houston commercial real estate brokerages, property-tax consultants, and CRE newsletters linking to live HCAD lookups and calculators.",
+      h1: "Embed free Houston CRE calculators & HCAD benchmarks",
+      crumbs: [
+        ["/texas/", "Texas"],
+        ["/houston/", "Houston CRE"],
+        ["/houston/embed/", "Embed"],
+      ],
+      body: `<p class="lede">Houston commercial brokerages, property-tax consultants, and CRE market newsletters can embed FactLot's free zero-script Houston CRE resource card or link directly to any interactive calculator with pre-filled deal parameters — no API key, no cookies, and no external JavaScript required.</p>
+<h2 id="preview">Live preview</h2>
+<div class="fl-tool-box">
+  <p><strong>Free Houston CRE Tools &amp; HCAD Benchmarks</strong></p>
+  <p class="small">Cited 2022–2026 Harris County (HCAD) commercial rolls, 8 submarket benchmarks, and deterministic underwriting calculators.</p>
+  <p class="small"><a href="/houston/">Houston CRE Hub</a> &middot; <a href="/houston/2026-hcad-commercial-valuations/">2026 HCAD Report</a> &middot; <a href="/calculators/texas-unequal-appraisal/">§42.26 Tax Calculator</a> &middot; <a href="/calculators/net-effective-rent/">NER Calculator</a></p>
+</div>
+<h2 id="code">Copy-paste HTML snippet</h2>
+<pre><code>${esc(embedSnippet)}</code></pre>
+<h2 id="deep-links">Pre-filled Houston calculator links</h2>
+<p>Link clients directly into any interactive calculator with deal parameters in the URL query string:</p>
+<ul>
+  <li><strong>Downtown Houston §42.26 Tax Check (609 Main St):</strong> <code>https://factlot.com/calculators/texas-unequal-appraisal/?val=510444156&amp;sf=1322904&amp;label=609+Main+St</code></li>
+  <li><strong>2026 Houston CRE Benchmark Report:</strong> <code>https://factlot.com/houston/2026-hcad-commercial-valuations/</code></li>
+  <li><strong>Open Houston Submarkets CSV:</strong> <code>https://factlot.com/houston/submarkets.csv</code></li>
+  <li><strong>Open 2026 HCAD Flagships CSV:</strong> <code>https://factlot.com/houston/flagship-hcad-2026.csv</code></li>
+</ul>`,
+    },
+    [houstonSubmarketsRel],
+  );
 
   // 8 Greater Houston CRE submarket cluster pages (/houston/<slug>/).
   for (const s of houstonSubmarkets) {
@@ -1967,6 +2240,10 @@ fs.writeFileSync(path.join(out, "houston", "summary.json"), houstonSummaryJson);
 fs.writeFileSync(
   path.join(out, "houston", "submarkets.csv"),
   houstonSubmarketsCsv,
+);
+fs.writeFileSync(
+  path.join(out, "houston", "flagship-hcad-2026.csv"),
+  houstonFlagshipCsv,
 );
 
 // The catalog agents read: /coverage.json, from hosted.json, the source configs and the tool catalog.

@@ -4,16 +4,18 @@
 
 - **Homepage:** https://factlot.com/
 - **Houston CRE Hub:** https://factlot.com/houston/
-- **Houston Machine Summary JSON & CSV:** https://factlot.com/houston/summary.json · https://factlot.com/houston/submarkets.csv
+- **2026 Houston CRE Benchmark & HCAD Valuation Report:** https://factlot.com/houston/2026-hcad-commercial-valuations/
+- **Open Houston Datasets (JSON & CSV):** https://factlot.com/houston/summary.json · https://factlot.com/houston/submarkets.csv · https://factlot.com/houston/flagship-hcad-2026.csv
+- **Free Brokerage Embed Widget:** https://factlot.com/houston/embed/
 - **Harris County (HCAD) Appraisal Roll:** https://factlot.com/texas/harris/
 - **Texas 18-County CRE Hub:** https://factlot.com/texas/
-- **All 26 CRE Calculators (Interactive Browser + API):** https://factlot.com/calculators/
+- **All 26 CRE Calculators (22 Interactive Browser Pages + API):** https://factlot.com/calculators/
 - **Companion Live Asking-Rent Ledger (Fact Lease):** https://factlease.com/houston
-- **Hosted Remote MCP Server (Full 67 Tools):** https://api.factlot.com/mcp
+- **Hosted Remote MCP Server (Full 63 Tools):** https://api.factlot.com/mcp
 - **Scoped MCP Packs (Cursor / Copilot Studio Friendly):** `https://api.factlot.com/mcp?pack=core` (20 core CRE + HCAD tools) · `https://api.factlot.com/mcp?pack=houston` (13 Houston CRE & Texas tax protest tools)
 - **OpenAPI 3.1 Specification:** https://api.factlot.com/openapi.json
-- **A2A Agent Card:** https://factlot.com/.well-known/agent.json
-- **MCP Discovery Manifest:** https://factlot.com/.well-known/mcp.json
+- **A2A Agent Cards:** https://factlot.com/.well-known/agent-card.json · https://factlot.com/.well-known/agent.json
+- **MCP Server Card & Discovery Manifest:** https://factlot.com/.well-known/mcp/server-card.json · https://factlot.com/.well-known/mcp.json
 - **Concise LLMs Guide:** https://factlot.com/llms.txt
 
 ---
@@ -32,11 +34,11 @@ FactLot is built from the ground up for **Houston CRE** and **Texas commercial r
 1. **Downtown Houston CBD:** https://factlot.com/houston/downtown/ — `$21.52/SF/yr` median asking rent (`P25–P75: $18.00–$26.79`, `n=66` stated across `271` observed suites; median `5,127 SF`). Cited 2026 HCAD flagship office towers (`5900.00` / `5900.01`): 609 Main St (`$510.4M`, `1,322,904 SF`, `$385.85/SF`), 1000 Louisiana St (`$303.8M`, `1,871,418 SF`, `$162.31/SF`), 700 Louisiana St (`$214.4M`, `1,422,695 SF`, `$150.69/SF`), 1000 Main St (`$190.8M`, `1,181,384 SF`, `$161.47/SF`), 1200 Smith St (`$140.6M`, `1,181,743 SF`, `$119.02/SF`).
 2. **Energy Corridor (I-10 West):** https://factlot.com/houston/energy-corridor/ — `$19.50/SF/yr` median asking rent (`P25–P75: $17.50–$24.00`, `n=111` stated across `276` observed suites; median `2,558 SF`). Cited 2026 HCAD flagship campuses (`9650.20` / `9851.00`): 15375 Memorial Dr (`$51.9M`, `761,020 SF`, `$68.20/SF`), 11700 Katy Fwy (`$46.3M`, `761,817 SF`, `$60.75/SF`), 580 Westlake Park Blvd (`$30.9M`, `1,180,626 SF`, `$26.14/SF`).
 3. **Galleria & Uptown Houston:** https://factlot.com/houston/galleria-uptown/ — `$23.32/SF/yr` median asking rent (`P25–P75: $18.01–$25.86`, `n=141` stated across `456` observed suites; median `3,015 SF`). Cited 2026 HCAD flagship towers (`5906.01`): 2800 Post Oak Blvd (`$286.2M`, `3,103,256 SF`, `$92.22/SF`), 1700 Post Oak Blvd (`$135.0M`, `718,281 SF`, `$187.97/SF`).
-4. **Port of Houston & Ship Channel Industrial:** https://factlot.com/houston/port-ship-channel/ — `$12.50/SF/yr` median asking rent (`P25–P75: $12.50–$12.51`, `n=25` stated across `50` observed suites; median `2,559 SF`), backed by Harris (HCAD) & Galveston industrial rolls.
-5. **Texas Medical Center (TMC):** https://factlot.com/houston/texas-medical-center/ — `$24.90/SF/yr` median asking rent (`P25–P75: $22.51–$25.30`, `n=16` stated across `171` observed suites; median `1,853 SF`). Cited 2026 HCAD flagship MOB (`5930.00`): 6410 Fannin St (`$33.5M`, `370,308 SF`, `$90.58/SF`).
-6. **Katy Freeway & West Houston:** https://factlot.com/houston/katy-west-houston/ — `$24.00/SF/yr` median asking rent (`P25–P75: $19.51–$24.64`, `n=101` stated across `236` observed suites; median `2,678 SF`), backed by Harris County HCAD rolls (`77024`, `77043`, `77084`, `77094`, `77449`, `77493`).
-7. **Westchase District:** https://factlot.com/houston/westchase/ — `$18.01/SF/yr` median asking rent (`P25–P75: $16.83–$23.21`, `n=363` stated across `570` observed suites; median `1,998 SF`), HCAD 2022–2026 unequal-appraisal protest comps.
-8. **North Houston, IAH & Beltway 8 Logistics:** https://factlot.com/houston/north-houston-logistics/ — `$16.61/SF/yr` median asking rent (`P25–P75: $13.50–$18.18`, `n=204` stated across `353` observed suites; median `1,685 SF`), bulk logistics & air-cargo HCAD rolls.
+4. **Port of Houston & Ship Channel Industrial:** https://factlot.com/houston/port-ship-channel/ — `$12.50/SF/yr` median asking rent (`P25–P75: $12.50–$12.51`, `n=25` stated across `50` observed suites; median `2,559 SF`). Cited 2026 HCAD properties (`5981.17` / `9429.00`): 9361 Winkler Dr (`$1.41M`, `45,749 SF`, `$30.75/SF`), 5411 Brookglen Dr (`$724k`, `17,826 SF`, `$40.62/SF`), 12620 Woodforest Blvd (`$8.44M`, `70,624 SF`, `$119.57/SF`).
+5. **Texas Medical Center (TMC):** https://factlot.com/houston/texas-medical-center/ — `$24.90/SF/yr` median asking rent (`P25–P75: $22.51–$25.30`, `n=16` stated across `171` observed suites; median `1,853 SF`). Cited 2026 HCAD MOB assets (`5930.00` / `5999.35`): 6410 Fannin St (`$33.5M`, `370,308 SF`, `$90.58/SF`), 6624 Fannin St (`$6.03M`, `21,474 SF`, `$280.62/SF`).
+6. **Katy Freeway & West Houston:** https://factlot.com/houston/katy-west-houston/ — `$24.00/SF/yr` median asking rent (`P25–P75: $19.51–$24.64`, `n=101` stated across `236` observed suites; median `2,678 SF`). Cited 2026 HCAD Memorial City assets (`9854.13`): 820 Gessner Rd (`$70.9M`, `772,874 SF`, `$91.73/SF`), 800 Gessner Rd (`$46.8M`, `502,216 SF`, `$93.19/SF`).
+7. **Westchase District:** https://factlot.com/houston/westchase/ — `$18.01/SF/yr` median asking rent (`P25–P75: $16.83–$23.21`, `n=363` stated across `570` observed suites; median `1,998 SF`). Cited 2026 HCAD towers (`5910.12` / `9250.00`): 2500 CityWest Blvd (`$93.4M`, `1,082,545 SF`, `$86.28/SF`), 10777 Westheimer Rd (`$48.3M`, `1,080,757 SF`, `$44.73/SF`), 10375 Richmond Ave (`$30.7M`, `760,836 SF`, `$40.32/SF`).
+8. **North Houston, IAH & Beltway 8 Logistics:** https://factlot.com/houston/north-houston-logistics/ — `$16.61/SF/yr` median asking rent (`P25–P75: $13.50–$18.18`, `n=204` stated across `353` observed suites; median `1,685 SF`). Cited 2026 HCAD properties (`9330.07` / `9330.01`): 15600 John F Kennedy Blvd (`$9.88M`, `421,800 SF`, `$23.43/SF`), 16825 Northchase Dr (`$8.73M`, `342,200 SF`, `$25.52/SF`).
 
 ---
 
@@ -50,11 +52,11 @@ All 26 calculators run deterministically in TypeScript and Python (with differen
   - `calc_renew_vs_relocate` — Stay vs move NPV analysis including moving costs, downtime, and TI (https://factlot.com/calculators/renew-vs-relocate/)
   - `calc_lease_vs_own` — Corporate lease-vs-buy after-tax NPV comparison (https://factlot.com/calculators/lease-vs-own/)
   - `calc_walt` — Area-weighted and rent-weighted average lease term remaining (https://factlot.com/calculators/walt/)
-  - `calc_rent_schedule`, `calc_percentage_rent`, `calc_critical_dates`
+  - `calc_rent_schedule` (https://factlot.com/calculators/commercial-rent-schedule/), `calc_percentage_rent` (https://factlot.com/calculators/retail-percentage-rent/), `calc_critical_dates`
 - **Operating Expenses & Accounting:**
   - `calc_cam_reconciliation` & `calc_cam_reconciliation_batch` — 95% gross-up, controllable expense caps (cumulative/compounding), exclusions, admin fees, base year & expense stops (https://factlot.com/calculators/cam-reconciliation/)
   - `calc_lease_remeasurement_asc842` — ASC 842 operating & finance lease modification schedules (https://factlot.com/calculators/asc-842-lease-remeasurement/)
-  - `calc_capex_recovery`, `calc_reconcile_cam`
+  - `calc_capex_recovery` (https://factlot.com/calculators/capex-amortization-recovery/), `calc_reconcile_cam`
 - **Valuation, Debt & Equity:**
   - `calc_direct_cap` — NOI ÷ Cap Rate valuation with below-the-line reserves & lease-up deductions (https://factlot.com/calculators/direct-capitalization/)
   - `calc_dcf_pro_forma` — Multi-tenant 10-year DCF pro forma, blended rollover, reversion, IRR & NPV (https://factlot.com/calculators/dcf-pro-forma/)
@@ -62,7 +64,7 @@ All 26 calculators run deterministically in TypeScript and Python (with differen
   - `calc_prepayment_and_defeasance` — Yield maintenance, Treasury flat PV, step-down & defeasance payoff (https://factlot.com/calculators/yield-maintenance-defeasance/)
   - `calc_equity_waterfall` — LP/GP preferred return, catch-up, IRR hurdle tiers & promote (https://factlot.com/calculators/equity-waterfall/)
   - `calc_exchange_1031` — IRC §1031 45-day/180-day deadlines, 3-property/200% identification rules & mortgage/cash boot (https://factlot.com/calculators/1031-exchange/)
-  - `calc_irr`, `calc_npv`, `calc_amortization_schedule`, `calc_multifamily_rent_roll`, `calc_hotel_metrics`, `calc_reconcile_dcf`
+  - `calc_amortization_schedule` (https://factlot.com/calculators/commercial-mortgage-amortization/), `calc_irr` (https://factlot.com/calculators/commercial-real-estate-irr/), `calc_npv` (https://factlot.com/calculators/commercial-real-estate-npv/), `calc_multifamily_rent_roll` (https://factlot.com/calculators/multifamily-rent-roll/), `calc_hotel_metrics` (https://factlot.com/calculators/hotel-revpar-goppar/), `calc_reconcile_dcf`
 - **Texas Property Tax Protest Arithmetic:**
   - `calc_tx_unequal_appraisal` — Texas Tax Code §41.43(b)(3) and §42.26(a)(3) median adjusted comparable appraisal arithmetic (https://factlot.com/calculators/texas-unequal-appraisal/)
   - `rules_tx_property_tax_protest_deadline` — Texas Tax Code §41.44(a)(1) & §1.06 holiday-adjusted statutory filing deadline (https://factlot.com/texas/property-tax-protest-deadline/)

@@ -2,16 +2,40 @@
   "schema_version": "2025-12-11",
   "name": "FactLot CRE MCP Server",
   "identifier": "@factlot/mcp",
-  "description": "Official FactLot Houston & US Commercial Real Estate (CRE) MCP Server: 26 deterministic CRE calculators with audit trails, canonical fl:* parcel IDs, cited Harris County (HCAD) & 87-county U.S. appraisal rolls (1,099,275+ commercial parcels), Texas tax protest math, RFC 6962 Merkle custody proofs, and zero-LLM PDF/XLSX reports.",
+  "description": "Official FactLot Houston & US Commercial Real Estate (CRE) MCP Server: 26 deterministic CRE calculators with audit trails, canonical fl:* parcel IDs, cited Harris County (HCAD) & 87-county U.S. appraisal rolls (1,099,275+ commercial parcels), Texas §41.43/§42.26 tax protest math, scoped low-token packs (?pack=houston 13 tools, ?pack=core 20 tools for Cursor), RFC 6962 Merkle custody proofs, and zero-LLM PDF/XLSX reports.",
   "homepage": "https://factlot.com",
   "houston_cre_hub": "https://factlot.com/houston/",
+  "houston_benchmark_report": "https://factlot.com/houston/2026-hcad-commercial-valuations/",
   "documentation": "https://factlot.com/llms.txt",
   "documentation_full": "https://factlot.com/llms-full.txt",
   "connect_guide": "https://factlot.com/connect/",
+  "datasets": {
+    "houston_summary_json": "https://factlot.com/houston/summary.json",
+    "houston_submarkets_csv": "https://factlot.com/houston/submarkets.csv",
+    "houston_flagship_hcad_csv": "https://factlot.com/houston/flagship-hcad-2026.csv",
+    "coverage_json": "https://factlot.com/coverage.json"
+  },
   "transports": [
     {
       "type": "streamable-http",
       "url": "https://api.factlot.com/mcp",
+      "packs": {
+        "core": {
+          "url": "https://api.factlot.com/mcp?pack=core",
+          "tools": 20,
+          "recommended_for": "Cursor (40-tool cap), Windsurf, VS Code, Copilot Studio, low-token underwriting"
+        },
+        "houston": {
+          "url": "https://api.factlot.com/mcp?pack=houston",
+          "tools": 13,
+          "recommended_for": "Houston CRE, Harris County (HCAD) parcel lookups & Texas §41.43/§42.26 tax protests"
+        },
+        "all": {
+          "url": "https://api.factlot.com/mcp",
+          "tools": 63,
+          "recommended_for": "Full CRE underwriting, document verification, custody & reports"
+        }
+      },
       "oauth_signin_url": "https://api.factlot.com/mcp/signin",
       "auth": {
         "anonymous_free_tier": true,

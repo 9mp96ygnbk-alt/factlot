@@ -1,0 +1,30 @@
+<h2>What it computes</h2>
+<p>
+  Generates a month-by-month commercial lease base-rent schedule from
+  commencement through expiration, applying annual percent or fixed dollar/SF
+  escalations and free-rent abatement months, with total contractual rent and
+  average annual rent per square foot.
+</p>
+
+<h2>Inputs that matter</h2>
+<ul>
+  <li>
+    <code>commencement_date</code>, <code>term_months</code>, and
+    <code>area_sf</code>: lease start date, duration, and rentable square feet.
+  </li>
+  <li>
+    <code>starting_rent_psf_annual</code>, <code>escalation</code>, and
+    <code>abated_months</code>: initial rent per SF, step-up structure, and
+    abated rent periods.
+  </li>
+</ul>
+
+<h2>Limits</h2>
+<ul>
+  <li>
+    Covers base rent; combine with TI allowances and leasing commissions in the
+    <a href="/calculators/net-effective-rent/"
+      >net effective rent (NER) calculator</a
+    >.
+  </li>
+</ul>

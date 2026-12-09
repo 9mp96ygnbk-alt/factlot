@@ -1,8 +1,8 @@
 {
-  "name": "FactLot — Commercial Real Estate Fact Layer & AI-Native CRE OS",
-  "description": "Open-core Commercial Real Estate (CRE) fact layer, deterministic underwriting calculators, canonical fl:* parcel IDs, cited county appraisal rolls (1,099,275+ hosted commercial parcels including Houston/Harris County HCAD and 18 Texas counties), RFC 6962 cryptographic closing custody, and 10-stakeholder CRE OS.",
+  "name": "FactLot — Houston & US Commercial Real Estate Fact Layer & MCP Server",
+  "description": "Open-core Commercial Real Estate (CRE) fact layer, 26 deterministic underwriting calculators with audit trails, canonical fl:* parcel IDs, cited county appraisal rolls (1,099,275+ hosted commercial parcels including 87,717 Houston/Harris County HCAD parcels 2022–2026 and 18 Texas counties), 8 Houston submarket benchmarks, RFC 6962 cryptographic closing custody, and 10-stakeholder CRE OS.",
   "url": "https://factlot.com",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "provider": {
     "organization": "FactLot",
     "url": "https://factlot.com"
@@ -18,7 +18,10 @@
   },
   "endpoints": {
     "mcp_hosted": "https://api.factlot.com/mcp",
+    "mcp_core_pack": "https://api.factlot.com/mcp?pack=core",
+    "mcp_houston_pack": "https://api.factlot.com/mcp?pack=houston",
     "mcp_oauth_signin": "https://api.factlot.com/mcp/signin",
+    "mcp_server_card": "https://factlot.com/.well-known/mcp/server-card.json",
     "mcp_stdio_local": "npx -y https://github.com/9mp96ygnbk-alt/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz",
     "rest_api": "https://api.factlot.com/v1",
     "openapi": "https://api.factlot.com/openapi.json",
@@ -27,7 +30,10 @@
     "llms_txt": "https://factlot.com/llms.txt",
     "llms_full_txt": "https://factlot.com/llms-full.txt",
     "houston_cre_hub": "https://factlot.com/houston/",
+    "houston_benchmark_report": "https://factlot.com/houston/2026-hcad-commercial-valuations/",
     "houston_summary_json": "https://factlot.com/houston/summary.json",
+    "houston_submarkets_csv": "https://factlot.com/houston/submarkets.csv",
+    "houston_flagship_hcad_csv": "https://factlot.com/houston/flagship-hcad-2026.csv",
     "connect_json": "https://factlot.com/connect.json",
     "coverage_json": "https://factlot.com/coverage.json",
     "companion_asking_rents": "https://factlease.com/houston",
@@ -39,17 +45,22 @@
     "reference": "https://github.com/9mp96ygnbk-alt/factlot"
   },
   "defaultInputModes": ["application/json", "text/plain"],
-  "defaultOutputModes": ["application/json", "text/plain", "application/pdf"],
+  "defaultOutputModes": ["application/json", "text/plain", "text/csv", "application/pdf"],
   "skills": [
+    {
+      "id": "houston-cre-hcad-intelligence",
+      "name": "Houston CRE & Harris County (HCAD) Commercial Intelligence",
+      "description": "Search 87,717 cited Harris County (HCAD) commercial parcels (2022–2026 rolls), 10,088 Galveston parcels, 8 Greater Houston submarket benchmarks (Downtown, Energy Corridor, Galleria, Port/Ship Channel, TMC, Katy, Westchase, North/IAH), and Texas Tax Code §41.43/§42.26 unequal-appraisal equity evidence."
+    },
     {
       "id": "cre-underwriting-calculators",
       "name": "Deterministic CRE Underwriting Calculators",
-      "description": "LTV/DSCR debt sizing, Net Effective Rent (NER), 95% gross-up CAM reconciliation, WALT, direct capitalization, DCF, equity waterfalls, and Texas Tax Code §41.43/§42.26 unequal-appraisal arithmetic with versioned formula audit trails."
+      "description": "26 deterministic CRE calculators: LTV/DSCR debt sizing, Net Effective Rent (NER), 95% gross-up CAM reconciliation, WALT, direct capitalization, DCF, IRR/NPV, mortgage amortization, hotel USALI metrics, multifamily rent roll, equity waterfalls, and Texas §41.43/§42.26 unequal-appraisal math with versioned formula audit trails."
     },
     {
       "id": "public-record-parcel-registry",
       "name": "Cited Commercial Parcel & Appraisal Registry",
-      "description": "Lookup canonical fl:parcel:* IDs, 5-year appraisal roll history (2022–2026 in Harris County / Houston and across Texas), same-county equity comparables, and organizational ownership records."
+      "description": "Lookup canonical fl:parcel:* IDs, multi-year appraisal rolls across 87 US counties (1,099,275+ parcels including 18 Texas counties), same-county equity comparables, and organizational ownership records."
     },
     {
       "id": "merkle-closing-custody",

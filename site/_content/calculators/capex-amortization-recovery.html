@@ -1,0 +1,29 @@
+<h2>What it computes</h2>
+<p>
+  Amortizes allowable capital expenditures (roof replacements, HVAC chillers,
+  parking-lot repaving, energy-saving retrofits) over their useful life with
+  optional interest on the unamortized balance, and allocates annual recoverable
+  amounts across commercial tenants by pro-rata share.
+</p>
+
+<h2>Inputs that matter</h2>
+<ul>
+  <li>
+    <code>cost</code>, <code>amortization_years</code>, and
+    <code>interest_rate_annual</code>: capital project cost, useful-life
+    recovery period, and contractual carrying rate.
+  </li>
+  <li>
+    <code>tenants</code>: suite names and pro-rata shares to produce per-tenant
+    annual billing schedules with lease clause citations.
+  </li>
+</ul>
+
+<h2>Limits</h2>
+<ul>
+  <li>
+    Verify whether each commercial lease permits capital amortization for
+    cost-saving or code-mandated replacements; pair with
+    <a href="/calculators/cam-reconciliation/">CAM reconciliation</a>.
+  </li>
+</ul>

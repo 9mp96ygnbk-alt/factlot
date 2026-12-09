@@ -1,0 +1,47 @@
+{
+  "version": "1.0",
+  "protocolVersion": "2025-11-25",
+  "serverInfo": {
+    "name": "factlot-cre-mcp",
+    "title": "FactLot — Houston & US Commercial Real Estate (CRE) MCP Server",
+    "version": "0.5.0",
+    "description": "Deterministic commercial real estate calculators (26 tools with formula audit trails), canonical fl:* parcel IDs, cited Harris County (HCAD) & 87-county U.S. appraisal rolls (1,099,275+ commercial parcels), Texas Tax Code §41.43/§42.26 unequal-appraisal math, and zero-LLM PDF/XLSX reports."
+  },
+  "homepage": "https://factlot.com",
+  "documentation": "https://factlot.com/llms.txt",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://api.factlot.com/mcp",
+    "oauthEndpoint": "https://api.factlot.com/mcp/signin",
+    "scopedEndpoints": {
+      "core": "https://api.factlot.com/mcp?pack=core",
+      "houston": "https://api.factlot.com/mcp?pack=houston",
+      "all": "https://api.factlot.com/mcp"
+    }
+  },
+  "authentication": {
+    "required": false,
+    "freeTier": "Anonymous keyless access (60 req/min, 25 registry lookups/day, all 26 calculators unlimited)",
+    "oauthProtectedResource": "https://api.factlot.com/.well-known/oauth-protected-resource/mcp",
+    "bearer": "Authorization: Bearer fl_live_..."
+  },
+  "capabilities": {
+    "tools": true,
+    "resources": true,
+    "prompts": true
+  },
+  "domains": [
+    "commercial-real-estate",
+    "houston-cre",
+    "hcad-harris-county",
+    "texas-property-tax",
+    "cre-underwriting"
+  ],
+  "openDatasets": {
+    "houstonSummaryJson": "https://factlot.com/houston/summary.json",
+    "houstonSubmarketsCsv": "https://factlot.com/houston/submarkets.csv",
+    "houstonFlagshipHcadCsv": "https://factlot.com/houston/flagship-hcad-2026.csv",
+    "houstonBenchmarkReport": "https://factlot.com/houston/2026-hcad-commercial-valuations/",
+    "coverageCatalog": "https://factlot.com/coverage.json"
+  }
+}

@@ -1,0 +1,27 @@
+<h2>What it computes</h2>
+<p>
+  Discounts a commercial real estate cash-flow series at a specified target
+  return or cost of capital to compute Net Present Value (NPV), present value of
+  inflows, and profitability index — matching institutional lease and
+  acquisition underwriting conventions.
+</p>
+
+<h2>Inputs that matter</h2>
+<ul>
+  <li>
+    <code>cash_flows</code>: ordered period cash flows (e.g. purchase price or
+    TI outlay at period 0 followed by periodic NOI or lease payments).
+  </li>
+  <li>
+    <code>rate</code>: discount rate per period matching the cash-flow cadence.
+  </li>
+</ul>
+
+<h2>Limits</h2>
+<ul>
+  <li>
+    Assumes regular period spacing; for full multi-tenant lease rollover and
+    reversion modeling, use the
+    <a href="/calculators/dcf-pro-forma/">DCF pro forma calculator</a>.
+  </li>
+</ul>
