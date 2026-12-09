@@ -672,6 +672,48 @@ for (const m of manifest) {
           isAccessibleForFree: true,
           provider: { "@id": `${SITE}/#organization` },
         },
+        ...(m.slug === "texas-unequal-appraisal"
+          ? [
+              {
+                "@context": "https://schema.org",
+                "@type": "FAQPage",
+                mainEntity: [
+                  {
+                    "@type": "Question",
+                    name: "Is there a free online Houston (HCAD) unequal appraisal calculator for commercial property?",
+                    acceptedAnswer: {
+                      "@type": "Answer",
+                      text: "Yes. FactLot provides a free, deterministic Texas Tax Code §41.43(b)(3) and §42.26(a)(3) unequal-appraisal calculator in the browser, via REST API, and via MCP. Enter your subject parcel's HCAD appraised value and improvement SF along with 5 or more adjusted comparable parcels to compute the statutory median $/SF, target equalized value, and a printable 1-page audit trail.",
+                    },
+                  },
+                  {
+                    "@type": "Question",
+                    name: "How do you calculate unequal appraisal value under Texas Tax Code §42.26(a)(3)?",
+                    acceptedAnswer: {
+                      "@type": "Answer",
+                      text: "Normalize comparable commercial properties to appraised value per square foot ($/SF) from the appraisal district roll (such as HCAD), apply documented percentage or dollar adjustments for material differences, take the median adjusted $/SF across the comparable set, and multiply that median $/SF by your subject building's square footage to compute the equalized target value.",
+                    },
+                  },
+                  {
+                    "@type": "Question",
+                    name: "What is the Harris County (HCAD) commercial property tax protest deadline?",
+                    acceptedAnswer: {
+                      "@type": "Answer",
+                      text: "Under Texas Tax Code §41.44, the standard protest deadline is May 15 or 30 days after the appraisal district mails your notice of appraised value, whichever is later (adjusted to the next business day if it falls on a weekend or legal holiday). Always check 'Value is unequal as compared to other properties' when filing via HCAD iFile or Form 50-132.",
+                    },
+                  },
+                  {
+                    "@type": "Question",
+                    name: "Should I use HCAD gross building area or BOMA rentable SF in an unequal appraisal grid?",
+                    acceptedAnswer: {
+                      "@type": "Answer",
+                      text: "Use a consistent area basis across the subject and every comparable. HCAD real_acct.txt reports tax-roll gross improvement area (which can include structured parking garages on major Houston towers). Mixing gross building area on one parcel with BOMA office RSF on another distorts per-SF equity comparisons.",
+                    },
+                  },
+                ],
+              },
+            ]
+          : []),
       ],
       figure: spec([
         ["Tool", `<code>${esc(m.tool)}</code>`],
@@ -1111,12 +1153,28 @@ ${houstonSubmarkets
       }),
     ].join("\n") + "\n";
 
+  const propertySlug = (label) =>
+    label
+      .split(",")[0]
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+
   const allFlagships = houstonSubmarkets.flatMap((s) =>
     (s.flagshipParcels ?? []).map((p) => ({
       ...p,
+      slug: propertySlug(p.label),
+      street: p.label.split(",")[0].trim(),
+      zip: (p.label.match(/\b(77\d{3})\b/) ?? [])[1] ?? s.zipCodes[0],
       submarketSlug: s.slug,
       submarketName: s.shortName,
+      submarketFullName: s.name,
+      submarketIndexableZips: s.indexableZips ?? [],
       medianRentPsfYr: s.benchmarks.medianRentPsfYr,
+      p25RentPsfYr: s.benchmarks.p25RentPsfYr,
+      p75RentPsfYr: s.benchmarks.p75RentPsfYr,
+      observedSuites: s.benchmarks.observedSuites,
+      statedRentN: s.benchmarks.statedRentN,
     })),
   );
   const flagshipsByPsf = [...allFlagships].sort((a, b) => b.psf - a.psf);
@@ -1340,7 +1398,7 @@ ${flagshipsByPsf
     const noteHtml = p.sfNote
       ? `<br /><span class="small">${esc(p.sfNote)}</span>`
       : "";
-    return `    <tr><th scope="row">${esc(p.label)}<br /><span class="small"><code>${esc(p.account)}</code></span>${noteHtml}</th><td><a href="/houston/${p.submarketSlug}/">${esc(p.submarketName)}</a></td><td>$${p.appraisedValue.toLocaleString("en-US")}</td><td>${p.areaSf.toLocaleString("en-US")} SF</td><td><strong>$${p.psf.toFixed(2)}/SF</strong></td><td>${taxPct.toFixed(1)}% ($${taxPsf.toFixed(2)}/SF)</td><td><code>${esc(p.neighborhood)}</code></td><td><a href="/calculators/texas-unequal-appraisal/?val=${p.appraisedValue}&amp;sf=${p.areaSf}&amp;label=${encodeURIComponent(p.label)}">Run §42.26 math →</a></td></tr>`;
+    return `    <tr><th scope="row"><a href="/houston/properties/${p.slug}/">${esc(p.label)}</a><br /><span class="small"><code>${esc(p.account)}</code></span>${noteHtml}</th><td><a href="/houston/${p.submarketSlug}/">${esc(p.submarketName)}</a></td><td>$${p.appraisedValue.toLocaleString("en-US")}</td><td>${p.areaSf.toLocaleString("en-US")} SF</td><td><strong>$${p.psf.toFixed(2)}/SF</strong></td><td>${taxPct.toFixed(1)}% ($${taxPsf.toFixed(2)}/SF)</td><td><code>${esc(p.neighborhood)}</code></td><td><a href="/calculators/texas-unequal-appraisal/?val=${p.appraisedValue}&amp;sf=${p.areaSf}&amp;label=${encodeURIComponent(p.label)}">Run §42.26 math →</a></td></tr>`;
   })
   .join("\n")}
   </tbody>
@@ -1450,7 +1508,7 @@ ${flagshipsByPsf
 ${s.flagshipParcels
   .map(
     (p) =>
-      `    <tr><th scope="row">${esc(p.label)}<br /><span class="small"><code>${esc(p.account)}</code></span></th><td>$${p.appraisedValue.toLocaleString("en-US")}</td><td>${p.areaSf.toLocaleString("en-US")} SF</td><td><strong>$${p.psf.toFixed(2)}/SF</strong></td><td><code>${esc(p.neighborhood)}</code></td><td><a href="/calculators/texas-unequal-appraisal/?val=${p.appraisedValue}&amp;sf=${p.areaSf}&amp;label=${encodeURIComponent(p.label)}">Run §42.26 math →</a></td></tr>`,
+      `    <tr><th scope="row"><a href="/houston/properties/${propertySlug(p.label)}/">${esc(p.label)}</a><br /><span class="small"><code>${esc(p.account)}</code></span></th><td>$${p.appraisedValue.toLocaleString("en-US")}</td><td>${p.areaSf.toLocaleString("en-US")} SF</td><td><strong>$${p.psf.toFixed(2)}/SF</strong></td><td><code>${esc(p.neighborhood)}</code></td><td><a href="/calculators/texas-unequal-appraisal/?val=${p.appraisedValue}&amp;sf=${p.areaSf}&amp;label=${encodeURIComponent(p.label)}">Run §42.26 math →</a></td></tr>`,
   )
   .join("\n")}
   </tbody>
@@ -1540,6 +1598,171 @@ ${calcLinks}
 ${siblingLinks}
 <li><a href="/houston/">Back to Greater Houston CRE hub</a></li>
 </ul>`,
+      },
+      [houstonSubmarketsRel, "site/_data/texas-counties.json"],
+    );
+  }
+
+  // 22 curated Greater Houston Flagship HCAD Commercial Property pages (/houston/properties/<slug>/).
+  for (const p of allFlagships) {
+    const valM = (p.appraisedValue / 1e6).toFixed(2);
+    const impliedAnnualTax = Math.round(p.appraisedValue * COMPOSITE_TAX_RATE);
+    const impliedTaxPsf = p.psf * COMPOSITE_TAX_RATE;
+    const impliedTaxPct =
+      p.medianRentPsfYr > 0 ? (impliedTaxPsf / p.medianRentPsfYr) * 100 : 0;
+    const peers = allFlagships
+      .filter((o) => o.submarketSlug === p.submarketSlug && o.slug !== p.slug)
+      .sort((a, b) => b.psf - a.psf);
+    const factLeaseZipHref = p.submarketIndexableZips.includes(p.zip)
+      ? `https://factlease.com/houston/zip/${p.zip}`
+      : "https://factlease.com/houston";
+    const factLeaseZipLabel = p.submarketIndexableZips.includes(p.zip)
+      ? `Fact Lease Houston ZIP ${p.zip} asking rents`
+      : "Fact Lease Greater Houston asking rents";
+    const sfCaveatHtml = p.sfNote
+      ? `<p class="small"><strong>HCAD Area Note:</strong> ${esc(p.sfNote)}. Compare parcels on a consistent gross-area basis when building a Texas &sect;42.26 unequal-appraisal grid.</p>`
+      : `<p class="small"><strong>HCAD Area Basis:</strong> <code>${p.areaSf.toLocaleString("en-US")} SF</code> reflects Harris Central Appraisal District (HCAD) tax-roll gross improvement area (<code>real_acct.txt</code>, as of 2026-11-01), which may exceed BOMA rentable office area (RSF) on structured-parking assets.</p>`;
+    const trophyCaveatHtml =
+      p.psf >= 200
+        ? `<p class="small"><strong>Trophy / Class-A Context:</strong> Against the submarket's pooled median asking rent ($${p.medianRentPsfYr.toFixed(2)}/SF/yr across all building classes), $${impliedTaxPsf.toFixed(2)}/SF/yr represents ${impliedTaxPct.toFixed(1)}%; relative to Class-A trophy gross asking rents ($45–$55/SF/yr), the implied tax share is approximately ${((impliedTaxPsf / 55) * 100).toFixed(1)}%–${((impliedTaxPsf / 45) * 100).toFixed(1)}%.</p>`
+        : "";
+    const peersHtml =
+      peers.length > 0
+        ? `<h2 id="peers">Cited 2026 HCAD peers in ${esc(p.submarketName)}</h2>
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Peer property &amp; HCAD account</th>
+      <th scope="col">2026 HCAD appraised</th>
+      <th scope="col">HCAD gross SF</th>
+      <th scope="col">Assessed $/SF</th>
+      <th scope="col">Diff vs. ${esc(p.street)}</th>
+    </tr>
+  </thead>
+  <tbody>
+${peers
+  .map((o) => {
+    const diff = o.psf - p.psf;
+    const diffStr = `${diff >= 0 ? "+" : "-"}$${Math.abs(diff).toFixed(2)}/SF`;
+    return `    <tr><th scope="row"><a href="/houston/properties/${o.slug}/">${esc(o.label)}</a><br /><span class="small"><code>${esc(o.account)}</code></span></th><td>$${o.appraisedValue.toLocaleString("en-US")}</td><td>${o.areaSf.toLocaleString("en-US")} SF</td><td><strong>$${o.psf.toFixed(2)}/SF</strong></td><td>${diffStr}</td></tr>`;
+  })
+  .join("\n")}
+  </tbody>
+</table>`
+        : "";
+
+    addPage(
+      {
+        urlPath: `/houston/properties/${p.slug}/`,
+        title: `${p.street}, Houston TX ${p.zip} — 2026 HCAD Appraisal ($${valM}M) | FactLot`,
+        description: `Verified 2026 Harris County (HCAD) commercial appraisal for ${p.label} (Account ${p.account}): $${p.appraisedValue.toLocaleString("en-US")} appraised value ($${p.psf.toFixed(2)}/SF across ${p.areaSf.toLocaleString("en-US")} gross SF), HCAD neighborhood ${p.neighborhood}, implied tax at 2.20%, and Texas §42.26 unequal-appraisal check.`,
+        h1: `${p.label} — 2026 HCAD commercial appraisal & tax profile`,
+        crumbs: [
+          ["/houston/", "Houston CRE"],
+          [`/houston/${p.submarketSlug}/`, p.submarketName],
+          [`/houston/properties/${p.slug}/`, p.street],
+        ],
+        scripts: ["/try/hcad-lookup.js"],
+        jsonld: [
+          {
+            "@context": "https://schema.org",
+            "@type": "Place",
+            name: p.label,
+            address: {
+              "@type": "PostalAddress",
+              streetAddress: p.street,
+              addressLocality: "Houston",
+              addressRegion: "TX",
+              postalCode: p.zip,
+              addressCountry: "US",
+            },
+            identifier: [
+              {
+                "@type": "PropertyValue",
+                name: "HCAD Account Number",
+                value: p.account,
+              },
+              {
+                "@type": "PropertyValue",
+                name: "FactLot Parcel URN",
+                value: p.urn,
+              },
+            ],
+            url: `${SITE}/houston/properties/${p.slug}/`,
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "Dataset",
+            name: `${p.label} — 2026 HCAD Commercial Appraisal Record`,
+            description: `Cited 2026 Harris County (HCAD) commercial roll record for ${p.label} (Account ${p.account}, URN ${p.urn}).`,
+            url: `${SITE}/houston/properties/${p.slug}/`,
+            identifier: "https://doi.org/10.5281/zenodo.25018690",
+            sameAs: [
+              "https://doi.org/10.5281/zenodo.25018690",
+              "https://zenodo.org/records/25018690",
+            ],
+            isAccessibleForFree: true,
+            license: "https://www.apache.org/licenses/LICENSE-2.0",
+            creator: { "@id": `${SITE}/#organization` },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: [
+              {
+                "@type": "Question",
+                name: `What is the 2026 HCAD commercial appraised value of ${p.street} in Houston?`,
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: `According to the 2026 Harris Central Appraisal District (HCAD) commercial roll (account ${p.account}, data as of 2026-11-01), ${p.label} is appraised at $${p.appraisedValue.toLocaleString("en-US")} across ${p.areaSf.toLocaleString("en-US")} HCAD gross improvement square feet ($${p.psf.toFixed(2)}/SF, HCAD neighborhood ${p.neighborhood}).`,
+                },
+              },
+              {
+                "@type": "Question",
+                name: `How do you check ${p.street} for Texas §42.26 unequal appraisal?`,
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: `Compare ${p.street}'s $${p.psf.toFixed(2)}/SF HCAD assessment against 5 or more comparable ${p.submarketName} commercial parcels on the same gross-SF basis using FactLot's deterministic Texas Tax Code §41.43/§42.26 unequal-appraisal calculator.`,
+                },
+              },
+            ],
+          },
+        ],
+        body: `<p class="lede">Verified 2026 Harris Central Appraisal District (HCAD) commercial roll profile for <strong>${esc(p.label)}</strong> (<code>${esc(p.account)}</code>) in <a href="/houston/${p.submarketSlug}/">${esc(p.submarketFullName)}</a>, paired with live submarket asking-rent benchmarks and a 1-click Texas &sect;42.26 unequal-appraisal calculator.</p>
+
+<p class="cta-row">
+  <a class="button primary" href="/calculators/texas-unequal-appraisal/?val=${p.appraisedValue}&amp;sf=${p.areaSf}&amp;label=${encodeURIComponent(p.label)}">Run &sect;42.26 Unequal Appraisal Check &rarr;</a>
+  <a class="button" href="/texas/property-tax-protest-deadline/">Check HCAD Protest Deadline</a>
+  <a class="button" href="/houston/2026-hcad-commercial-valuations/">Full 2026 Houston Report</a>
+</p>
+
+<h2 id="hcad-roll">2026 HCAD commercial appraisal facts</h2>
+<table>
+  <tbody>
+    <tr><th scope="row">Property address</th><td>${esc(p.label)}</td></tr>
+    <tr><th scope="row">HCAD account number</th><td><code>${esc(p.account)}</code></td></tr>
+    <tr><th scope="row">Canonical FactLot URN</th><td><code>${esc(p.urn)}</code></td></tr>
+    <tr><th scope="row">2026 HCAD appraised value</th><td><strong>$${p.appraisedValue.toLocaleString("en-US")}</strong> ($${valM}M)</td></tr>
+    <tr><th scope="row">HCAD improvement area</th><td>${p.areaSf.toLocaleString("en-US")} gross SF</td></tr>
+    <tr><th scope="row">2026 HCAD assessed $/SF</th><td><strong>$${p.psf.toFixed(2)}/SF</strong></td></tr>
+    <tr><th scope="row">HCAD neighborhood code</th><td><code>${esc(p.neighborhood)}</code></td></tr>
+    <tr><th scope="row">Greater Houston submarket</th><td><a href="/houston/${p.submarketSlug}/">${esc(p.submarketFullName)}</a> (ZIP ${esc(p.zip)})</td></tr>
+    <tr><th scope="row">Illustrative annual tax @ 2.20%</th><td>~$${impliedAnnualTax.toLocaleString("en-US")}/yr ($${impliedTaxPsf.toFixed(2)}/SF/yr)</td></tr>
+    <tr><th scope="row">Submarket pooled asking rent</th><td>$${p.medianRentPsfYr.toFixed(2)}/SF/yr median (P25 $${p.p25RentPsfYr.toFixed(2)} – P75 $${p.p75RentPsfYr.toFixed(2)}; n=${p.statedRentN} stated rents across ${p.observedSuites} suites) &middot; <a href="${factLeaseZipHref}" rel="noopener">${esc(factLeaseZipLabel)}</a></td></tr>
+    <tr><th scope="row">Source &amp; DOI</th><td>HCAD 2026 roll (<code>real_acct.txt</code>, as of 2026-11-01) &middot; Zenodo DOI <a href="https://doi.org/10.5281/zenodo.25018690" rel="noopener"><code>10.5281/zenodo.25018690</code></a></td></tr>
+  </tbody>
+</table>
+${sfCaveatHtml}
+${trophyCaveatHtml}
+
+${peersHtml}
+
+<h2 id="lookup">Query 2022–2026 HCAD history or another Harris County parcel</h2>
+<section class="fl-tool-box" data-fl-hcad-lookup="1"></section>
+
+<h2 id="ai-access">Query this parcel from Claude, ChatGPT, or Cursor</h2>
+<p>Connect your AI agent to FactLot's free Houston MCP pack (<code>https://api.factlot.com/mcp?pack=houston</code>) or run <code>npx -y @factlot/mcp</code>, then call <code>registry_get</code> with <code>{"urn": "${esc(p.urn)}"}</code> and <code>registry_tx_equity_candidates</code> to pull same-neighborhood Harris County equity candidates with formula citations.</p>
+<p class="small">FactLot provides cited public-record data and deterministic arithmetic software. It is not a licensed appraisal, legal advice, or a registered Texas property tax consultant.</p>`,
       },
       [houstonSubmarketsRel, "site/_data/texas-counties.json"],
     );

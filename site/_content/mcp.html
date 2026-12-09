@@ -307,6 +307,51 @@
   your client, and sending a key.
 </p>
 
+<h2 id="cre-prompts">Commercial real estate MCP prompts for Claude, Cursor &amp; ChatGPT</h2>
+<p>
+  Unlike closed enterprise CRE data feeds, FactLot is published in
+  <a href="https://claude.ai/directory/factlot" rel="noopener"
+    >Anthropic's official Claude Connectors Directory</a
+  >, domain-verified in the Official MCP Registry as
+  <code>com.factlot/factlot</code>, and installable locally via
+  <code>npx -y @factlot/mcp</code> with no API key required on the free tier.
+  For Cursor's 40-tool cap or fast underwriting workflows, connect a scoped
+  pack: <code>https://api.factlot.com/mcp?pack=core</code> (20 core CRE
+  calculators &amp; IDs) or
+  <code>https://api.factlot.com/mcp?pack=houston</code> (13 Houston CRE &amp;
+  Harris County HCAD tools). Pair FactLot with companion asking-rent MCP server
+  <a href="https://claude.ai/directory/factlease" rel="noopener">Fact Lease</a>
+  (<code>https://factlease.com/mcp</code>,
+  <code>com.factlease/factlease</code>) for live Greater Houston &amp; San
+  Antonio commercial lease rates.
+</p>
+<ul>
+  <li>
+    <strong>Houston HCAD tax equity screen:</strong>
+    <em
+      >&ldquo;Look up Harris County HCAD account 0010690000006 (609 Main St),
+      pull same-neighborhood commercial equity candidates, and check the Texas
+      &sect;42.26 unequal-appraisal math with formula citations.&rdquo;</em
+    >
+  </li>
+  <li>
+    <strong>CRE loan sizing &amp; DSCR stress test:</strong>
+    <em
+      >&ldquo;Size a commercial mortgage on $1.2M NOI, $18M value, 6.5% rate,
+      30-year amortization, 65% max LTV, and 1.25x min DSCR — show the binding
+      constraint and formula ID.&rdquo;</em
+    >
+  </li>
+  <li>
+    <strong>Lease proposal &amp; CAM audit:</strong>
+    <em
+      >&ldquo;Compare Net Effective Rent (NER) across two 5-year Galleria office
+      proposals with free rent, TI allowances, and a 5% cumulative CAM
+      cap.&rdquo;</em
+    >
+  </li>
+</ul>
+
 <h2 id="limits">Limits</h2>
 <ul class="plain">
   <li>

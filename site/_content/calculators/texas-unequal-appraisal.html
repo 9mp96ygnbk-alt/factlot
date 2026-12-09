@@ -1,25 +1,158 @@
-<h2>What it computes</h2>
+<h2>What Texas Tax Code &sect;41.43(b)(3) &amp; &sect;42.26(a)(3) compute</h2>
 <p>
-  Under Texas Tax Code &sect;41.43(b)(3) and &sect;42.26(a)(3), a commercial
-  property is appraised unequally if its appraised value exceeds the median
-  appraised value of a reasonable number of comparable properties appropriately
-  adjusted. This calculator normalizes comparable values (by improvement area
-  when specified), applies documented percentage or dollar adjustments, and
-  returns the median adjusted comparable value, the gap against the subject
-  parcel, and every arithmetic step.
+  Under <strong>Texas Tax Code &sect;41.43(b)(3)</strong> (Appraisal Review
+  Board hearings) and <strong>&sect;42.26(a)(3)</strong> (district court
+  appeals), a commercial property in Harris County (HCAD) or any Texas county is
+  appraised unequally if its appraised value exceeds the
+  <strong>median appraised value</strong> of a reasonable number of comparable
+  properties appropriately adjusted. Even when HCAD's market-value model appears
+  supportable, an equity / unequal-appraisal comparison tests whether your
+  property is assessed higher per square foot than peer buildings on the same
+  appraisal roll.
+</p>
+<p>
+  <strong>Core equalized-value formula:</strong>
+  <code
+    >Equalized Target Value = Subject Improvement SF &times; Median Adjusted
+    Comparable Appraised Value per SF</code
+  >. This interactive browser calculator normalizes comparable values by
+  improvement area when provided, applies explicit percentage or dollar
+  adjustments, and returns the exact median, dollar gap, percentage reduction,
+  and a printable 1-page audit trail with versioned formula ID.
 </p>
 
-<h2>Houston &amp; Harris County (HCAD) workflow</h2>
+<h2>Step-by-step Houston (HCAD) commercial unequal-appraisal workflow</h2>
+<ol>
+  <li>
+    <strong>Pull 5 to 10+ comparable HCAD commercial accounts:</strong> Start
+    from Harris Central Appraisal District (HCAD) public rolls in the same
+    submarket and HCAD neighborhood code (<a href="/texas/harris/"
+      >87,717 hosted Harris County parcels, 2022–2026</a
+    >
+    or the
+    <a href="/houston/2026-hcad-commercial-valuations/"
+      >2026 Houston Flagship HCAD Report</a
+    >). Match property class (office, industrial, retail, medical), submarket
+    corridor, vintage, and scale.
+  </li>
+  <li>
+    <strong>Normalize on a consistent area basis ($/SF):</strong> Compare
+    HCAD appraised value divided by HCAD improvement square footage.
+    <em>Important HCAD caveat:</em> HCAD <code>improvement_area_sf</code>
+    reports tax-roll gross building area, which on high-rise office towers with
+    structured parking garages (for example,
+    <a href="/houston/properties/2800-post-oak-blvd/">2800 Post Oak Blvd</a>)
+    exceeds BOMA rentable office area (RSF). Never mix gross SF on one comp with
+    office RSF on another.
+  </li>
+  <li>
+    <strong>Document every adjustment explicitly:</strong> Enter transparent
+    percentage or dollar adjustments for material differences (age/renovation,
+    location, class, vacancy/condition) and choose whether percentage
+    adjustments are summed (<code>sum</code>) or compounded
+    (<code>compound</code>) — recorded verbatim in the audit trail.
+  </li>
+  <li>
+    <strong>Compute the statutory median &amp; export a 1-page grid:</strong>
+    Texas law relies on the <strong>median</strong> (not the arithmetic mean) of
+    the adjusted comparable values. Use <strong>Print / Save 1-Page PDF</strong>
+    or <strong>Copy Shareable Deal Link</strong> above to share the reproducible
+    grid with your owner, partner, or registered consultant.
+  </li>
+  <li>
+    <strong>Track the HCAD filing &amp; evidence checklist:</strong>
+    <ul>
+      <li>
+        <strong>Deadline:</strong> May 15 or 30 days after the appraisal
+        district mailed the notice of appraised value, whichever is later (verify
+        your exact window on the
+        <a href="/texas/property-tax-protest-deadline/"
+          >Texas property tax protest deadline calculator</a
+        >).
+      </li>
+      <li>
+        <strong>Notice of protest ground:</strong> In HCAD iFile or Form 50-132,
+        check <em>&ldquo;Value is unequal as compared to other properties&rdquo;</em>
+        (alongside <em>&ldquo;Incorrect appraised (market) value&rdquo;</em> if
+        applicable) so equity evidence is preserved for your hearing.
+      </li>
+      <li>
+        <strong>Request HCAD's evidence packet:</strong> Under Texas Tax Code
+        &sect;41.461, requesting the district's appraisal evidence at least 14
+        days before the hearing lets you inspect the income model, cap rate, and
+        sales/equity comps HCAD relied on before your informal meeting or ARB
+        hearing.
+      </li>
+    </ul>
+  </li>
+</ol>
+
+<h2>Pre-filled 2026 Houston (HCAD) commercial examples</h2>
 <p>
-  Pair this calculator with five-year (2022–2026) cited Harris County appraisal
-  rolls on <a href="/houston/">FactLot Houston CRE</a> and
-  <a href="/texas/harris/">Harris County (HCAD) commercial data</a>, and check
-  the statutory May 15 filing window on the
-  <a href="/texas/property-tax-protest-deadline/"
-    >Texas property tax protest deadline calculator</a
-  >. FactLot is software, not a property tax consultant or appraiser, and does
-  not select comparables or provide valuation advice.
+  Click any cited 2026 Harris County commercial landmark below to inspect its
+  HCAD roll profile or load its appraised value and improvement SF directly into
+  this calculator:
 </p>
+<ul>
+  <li>
+    <a href="/houston/properties/609-main-st/">609 Main St (Downtown CBD)</a>
+    &mdash; $510.44M / 1,322,904 SF ($385.85/SF) &middot;
+    <a
+      href="/calculators/texas-unequal-appraisal/?val=510444156&amp;sf=1322904&amp;label=609+Main+St"
+      >Load in calculator &rarr;</a
+    >
+  </li>
+  <li>
+    <a href="/houston/properties/2800-post-oak-blvd/"
+      >2800 Post Oak Blvd / Williams Tower (Galleria)</a
+    >
+    &mdash; $286.18M / 3,103,256 gross SF ($92.22/SF) &middot;
+    <a
+      href="/calculators/texas-unequal-appraisal/?val=286180448&amp;sf=3103256&amp;label=2800+Post+Oak+Blvd"
+      >Load in calculator &rarr;</a
+    >
+  </li>
+  <li>
+    <a href="/houston/properties/1000-louisiana-st/"
+      >1000 Louisiana St (Downtown CBD)</a
+    >
+    &mdash; $303.76M / 1,871,418 SF ($162.31/SF) &middot;
+    <a
+      href="/calculators/texas-unequal-appraisal/?val=303755215&amp;sf=1871418&amp;label=1000+Louisiana+St"
+      >Load in calculator &rarr;</a
+    >
+  </li>
+  <li>
+    <a href="/houston/properties/15375-memorial-dr/"
+      >15375 Memorial Dr (Energy Corridor)</a
+    >
+    &mdash; $51.90M / 761,020 SF ($68.20/SF) &middot;
+    <a
+      href="/calculators/texas-unequal-appraisal/?val=51898350&amp;sf=761020&amp;label=15375+Memorial+Dr"
+      >Load in calculator &rarr;</a
+    >
+  </li>
+  <li>
+    <a href="/houston/properties/2500-citywest-blvd/"
+      >2500 CityWest Blvd (Westchase)</a
+    >
+    &mdash; $93.40M / 1,082,545 SF ($86.28/SF) &middot;
+    <a
+      href="/calculators/texas-unequal-appraisal/?val=93402664&amp;sf=1082545&amp;label=2500+CityWest+Blvd"
+      >Load in calculator &rarr;</a
+    >
+  </li>
+  <li>
+    <a href="/houston/properties/820-gessner-rd/"
+      >820 Gessner Rd (Katy Freeway / Memorial City)</a
+    >
+    &mdash; $70.90M / 772,874 SF ($91.73/SF) &middot;
+    <a
+      href="/calculators/texas-unequal-appraisal/?val=70897379&amp;sf=772874&amp;label=820+Gessner+Rd"
+      >Load in calculator &rarr;</a
+    >
+  </li>
+</ul>
 
 <h2>Inputs that matter</h2>
 <ul>
@@ -38,15 +171,17 @@
   </li>
 </ul>
 
-<h2>Limits</h2>
+<h2>Limits &amp; Texas statutory notice</h2>
 <ul>
   <li>
     The calculator performs deterministic arithmetic on the comparables and
-    adjustments you supply; it warns when fewer than five comparables are
-    provided.
+    adjustments you supply; it emits a warning when fewer than five comparables
+    are provided.
   </li>
   <li>
-    Choosing legally appropriate comparables and adjustment magnitudes requires
-    qualified human judgment.
+    FactLot is deterministic software and public-record data. It is not a
+    licensed appraiser, not a property tax consultant registered under Texas
+    Occupations Code Chapter 1152, does not select comparables or file protests,
+    and does not provide legal or valuation advice.
   </li>
 </ul>
