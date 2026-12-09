@@ -924,6 +924,11 @@ ${houstonSubmarkets
           name: "FactLot Greater Houston Commercial Real Estate (HCAD & Galveston) Registry",
           description: `Cited commercial real estate parcel registry for Greater Houston covering ${harrisCount} Harris County (HCAD) commercial parcels across 2022–2026 rolls and ${galvestonCount} Galveston County commercial parcels across 2023–2026 rolls, with submarket asking-rent benchmarks and canonical fl:parcel:* IDs.`,
           url: `${SITE}/houston/`,
+          identifier: "https://doi.org/10.5281/zenodo.25018690",
+          sameAs: [
+            "https://doi.org/10.5281/zenodo.25018690",
+            "https://zenodo.org/records/25018690",
+          ],
           isAccessibleForFree: true,
           license: "https://www.apache.org/licenses/LICENSE-2.0",
           creator: { "@id": `${SITE}/#organization` },
@@ -1016,6 +1021,8 @@ ${houstonSubmarkets
       name: "FactLot Greater Houston Commercial Real Estate Summary",
       url: `${SITE}/houston/`,
       report_url: `${SITE}/houston/2026-hcad-commercial-valuations/`,
+      doi: "10.5281/zenodo.25018690",
+      zenodo_url: "https://doi.org/10.5281/zenodo.25018690",
       csv_url: `${SITE}/houston/submarkets.csv`,
       flagship_hcad_csv_url: `${SITE}/houston/flagship-hcad-2026.csv`,
       embed_url: `${SITE}/houston/embed/`,
@@ -1175,6 +1182,11 @@ ${houstonSubmarkets
             "2026 Houston Commercial Real Estate Benchmark Report: Submarket Asking Rents & Cited HCAD Appraisals",
           description: `Primary-source 2026 Houston CRE benchmark study pairing ${totalObservedSuites.toLocaleString("en-US")} observed commercial suites (n=${totalStatedRents} stated rents) with ${allFlagships.length} cited Harris Central Appraisal District (HCAD) commercial assets totaling $${(totalFlagshipVal / 1e9).toFixed(2)}B across ${(totalFlagshipSf / 1e6).toFixed(1)}M SF.`,
           url: `${SITE}/houston/2026-hcad-commercial-valuations/`,
+          identifier: "https://doi.org/10.5281/zenodo.25018690",
+          sameAs: [
+            "https://doi.org/10.5281/zenodo.25018690",
+            "https://zenodo.org/records/25018690",
+          ],
           datePublished: "2026-12-08",
           dateModified: TODAY,
           author: { "@id": `${SITE}/#organization` },
@@ -1188,6 +1200,11 @@ ${houstonSubmarkets
           name: "2026 Houston Commercial Real Estate Flagship HCAD Valuations & Submarket Rents Dataset",
           description: `Downloadable CSV and JSON tables of all 8 Greater Houston commercial submarkets and ${allFlagships.length} verified 2026 Harris County (HCAD) flagship commercial parcels with canonical fl:parcel:us-48201:* identifiers.`,
           url: `${SITE}/houston/2026-hcad-commercial-valuations/`,
+          identifier: "https://doi.org/10.5281/zenodo.25018690",
+          sameAs: [
+            "https://doi.org/10.5281/zenodo.25018690",
+            "https://zenodo.org/records/25018690",
+          ],
           isAccessibleForFree: true,
           license: "https://www.apache.org/licenses/LICENSE-2.0",
           creator: { "@id": `${SITE}/#organization` },
@@ -1336,7 +1353,8 @@ ${flagshipsByPsf
   <li><strong>HCAD appraisal rolls:</strong> Harris Central Appraisal District (HCAD) 2022–2026 public rolls (${harrisCount} commercial parcels hosted on FactLot; canonical URN scheme <code>fl:parcel:us-48201:&lt;account&gt;</code>). Software and public-record data, not legal or tax advice.</li>
   <li><strong>Asking-rent benchmarks:</strong> Aggregated from dated public-web broker listings tracked by FactLot's companion ledger <a href="https://factlease.com/houston" rel="noopener">Fact Lease</a>.</li>
   <li><strong>Direct AI / MCP access:</strong> Connect Claude, ChatGPT, Gemini, or Cursor to <code>https://api.factlot.com/mcp?pack=houston</code> (13 Houston &amp; HCAD tools, zero API key required) or fetch <code>https://factlot.com/houston/summary.json</code>.</li>
-  <li><strong>How to cite this report:</strong> <code>FactLot (2026). "2026 Houston Commercial Real Estate Benchmark Report: Submarket Asking Rents &amp; Cited HCAD Appraisals." https://factlot.com/houston/2026-hcad-commercial-valuations/ (Data as of 2026-11-01; Apache 2.0 open data).</code></li>
+  <li><strong>Permanent Zenodo DOI:</strong> <a href="https://doi.org/10.5281/zenodo.25018690" rel="noopener"><code>10.5281/zenodo.25018690</code></a> (<a href="https://zenodo.org/records/25018690" rel="noopener">Zenodo open-data archive</a>, CC BY 4.0).</li>
+  <li><strong>How to cite this report:</strong> <code>Stovall, R. (2026). "2026 Greater Houston Commercial Real Estate Benchmarks &amp; Harris County (HCAD) Flagship Valuations" (Version 2026.12.09) [Dataset]. FactLot. https://doi.org/10.5281/zenodo.25018690</code></li>
 </ul>`,
     },
     [houstonSubmarketsRel, "site/_data/texas-counties.json"],
