@@ -70,11 +70,10 @@
   --shadow:
     0 1px 0 rgba(18, 23, 28, 0.04), 0 12px 32px -18px rgba(18, 23, 28, 0.28);
 
-  --cov-grey: #e3ded1;
-  --cov-cited: #9aa5ad;
-  --cov-audited: #36424d;
-  --cov-hosted: #c8400b;
-  --cov-line: #f4f1ea;
+  --tx-grid: #e6e0d2;
+  --tx-shadow: rgba(18, 23, 28, 0.08);
+  --tx-land: #f4f1ea;
+  --tx-tri: rgba(184, 55, 7, 0.055);
 
   --sans:
     "Instrument Sans", "FL Sans Fallback", system-ui, -apple-system, "Segoe UI",
@@ -115,11 +114,10 @@
     --grid: rgba(236, 232, 223, 0.05);
     --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 16px 40px -20px rgba(0, 0, 0, 0.8);
 
-    --cov-grey: #1b2228;
-    --cov-cited: #5f6c78;
-    --cov-audited: #c9d2d9;
-    --cov-hosted: #ff7d45;
-    --cov-line: #0d1114;
+    --tx-grid: #222b33;
+    --tx-shadow: rgba(0, 0, 0, 0.45);
+    --tx-land: #1c242b;
+    --tx-tri: rgba(255, 125, 69, 0.085);
   }
 }
 
@@ -976,11 +974,6 @@ ul.principles li {
   margin: 0.5rem 0.3rem 0.1rem;
   color: var(--muted);
   font-size: 0.8rem;
-}
-
-.covsvg .cov-hosted.other path,
-.covsvg .cov-hosted.other .dot {
-  fill: var(--cov-cited);
 }
 
 .card-ids {
@@ -2431,40 +2424,24 @@ h3 > .cite {
 
 .cov-preview .mapframe {
   display: block;
-  padding: clamp(0.75rem, 2vw, 1.5rem);
-  border: 1px solid var(--line-2);
+  padding: clamp(0.6rem, 1.5vw, 1rem);
+  border: 1px solid var(--ink);
   border-radius: 10px;
   background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .cov-preview .mapframe:hover {
-  border-color: var(--ink);
-}
-
-.cov-preview img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.cov-preview .insets {
-  margin: 0;
+  border-color: var(--accent);
 }
 
 .cov-text {
   color: var(--ink-2);
 }
 
-/* The national map beside the list of places; the insets run across below both. */
 @media (min-width: 60rem) {
   .cov-preview {
     grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-  }
-
-  .cov-preview .insets {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -2676,16 +2653,27 @@ h3 > .cite {
   letter-spacing: -0.02em;
 }
 
-/* ---------- Coverage map ---------- */
+/* ---------- High-level Texas overview map ---------- */
 
 .covmap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem 2.5rem;
+  align-items: center;
   max-width: none;
   margin: 2rem 0 2.5rem;
-  padding: clamp(0.75rem, 2vw, 1.75rem);
+  padding: clamp(0.85rem, 2vw, 1.6rem);
   border: 1px solid var(--ink);
   border-radius: 10px;
   background: var(--surface);
+  box-shadow: var(--shadow);
   position: relative;
+}
+
+@media (min-width: 56rem) {
+  .covmap {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
 }
 
 .covmap::before,
@@ -2710,204 +2698,139 @@ h3 > .cite {
   border-width: 0 2px 2px 0;
 }
 
+.covmap-art {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.covmap figcaption {
+  margin: 0;
+}
+
+.covmap-title {
+  margin: 0.25rem 0 0.65rem;
+  color: var(--ink);
+  font-size: 1.25rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.covmap-points {
+  margin: 1rem 0 1.25rem;
+}
+
 .covsvg {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.covsvg .nation {
-  fill: var(--cov-grey);
+.txov-bg {
+  fill: var(--surface);
 }
 
-.covsvg .cmesh {
+.txov-grid {
   fill: none;
-  stroke: var(--cov-line);
-  stroke-width: 0.4;
-  stroke-opacity: 0.55;
-  pointer-events: none;
-  vector-effect: non-scaling-stroke;
+  stroke: var(--tx-grid);
+  stroke-width: 0.6;
 }
 
-.covsvg .smesh {
-  fill: none;
-  stroke: var(--cov-line);
-  stroke-width: 1.25;
-  pointer-events: none;
-  vector-effect: non-scaling-stroke;
+.txov-shadow {
+  fill: var(--tx-shadow);
 }
 
-.covsvg .cty:hover path,
-.covsvg .cty:focus path,
-.covsvg .cty:hover .dot,
-.covsvg .cty:focus .dot {
+.txov-land {
+  fill: var(--tx-land);
   stroke: var(--ink);
-  stroke-width: 1.25;
-}
-
-.covsvg .cty:focus {
-  outline: none;
-}
-
-.covsvg .dot {
-  stroke: var(--surface);
-  stroke-width: 1.25;
-}
-
-.cov-hosted,
-.covsvg .cov-hosted path,
-.covsvg .cov-hosted .dot {
-  fill: var(--cov-hosted);
-  background: var(--cov-hosted);
-}
-
-.cov-audited_load,
-.covsvg .cov-audited_load path,
-.covsvg .cov-audited_load .dot {
-  fill: var(--cov-audited);
-  background: var(--cov-audited);
-}
-
-.cov-cited_load,
-.covsvg .cov-cited_load path,
-.covsvg .cov-cited_load .dot {
-  fill: var(--cov-cited);
-  background: var(--cov-cited);
-}
-
-.cov-grey {
-  background: var(--cov-grey);
-}
-
-/* Insets: parts of the same map drawn larger, where the hosted counties can be read. */
-.insets {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: 1rem;
-  margin-top: 1.25rem;
-}
-
-.insetfig {
-  margin: 0;
-  padding: 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--paper);
-}
-
-.insetfig p {
-  max-width: none;
-  margin: 0.5rem 0.25rem 0.15rem;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.covsvg.inset {
-  aspect-ratio: 4 / 3;
-  border-radius: 4px;
-}
-
-.covsvg.inset .land,
-.covsvg.inset .cty path,
-.covsvg.inset .cty use,
-.covsvg.inset .dot {
-  vector-effect: non-scaling-stroke;
-}
-
-.covsvg.inset .land {
-  fill: var(--cov-grey);
-  stroke: var(--cov-line);
-  stroke-width: 1.5;
-}
-
-.covsvg.inset .cty path,
-.covsvg.inset .cty use {
-  stroke: var(--cov-line);
-  stroke-width: 0.75;
-}
-
-.covsvg.inset text {
-  fill: var(--ink);
-  font-family: var(--mono);
-  font-weight: 500;
-  paint-order: stroke;
-  stroke: var(--paper);
-  stroke-width: 0.3em;
+  stroke-width: 1.45;
   stroke-linejoin: round;
 }
 
-.covsvg a.cty:hover path,
-.covsvg a.cty:focus-visible path {
-  stroke: var(--ink);
-  stroke-width: 2;
+.txov-tri {
+  fill: var(--tx-tri);
 }
 
-.covmap figcaption {
-  margin-top: 1.25rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--line);
+.txov-corridor {
+  fill: none;
+  stroke: var(--line-ui);
+  stroke-width: 1.05;
+  stroke-dasharray: 3 3;
+  stroke-linecap: round;
 }
 
-.covlegend {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-  gap: 1rem 2rem;
-  max-width: none;
-  margin: 0 0 1rem;
-  padding: 0;
-  list-style: none;
+.txov-ring {
+  fill: var(--surface);
+  fill-opacity: 0.8;
+  stroke: var(--line-ui);
+  stroke-width: 1;
 }
 
-.covlegend li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 0.15rem 0.6rem;
-  margin: 0;
-  font-size: 0.875rem;
-  line-height: 1.3;
-  color: var(--ink-2);
+.is-major .txov-ring {
+  stroke: var(--accent);
+  stroke-width: 1.2;
 }
 
-.covlegend .n {
-  grid-column: 2;
-  grid-row: 1;
-  color: var(--ink);
-  font-size: 1.7rem;
+.txov-halo {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 0.9;
+  stroke-dasharray: 2.2 2;
+  opacity: 0.75;
+}
+
+.txov-dot {
+  fill: var(--ink-2);
+  stroke: var(--surface);
+  stroke-width: 0.9;
+}
+
+.is-major .txov-dot {
+  fill: var(--accent);
+}
+
+.txov-lbl {
+  fill: var(--ink);
+  font-family: var(--sans);
+  font-size: 6.8px;
   font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 2.4px;
+  stroke-linejoin: round;
 }
 
-.covlegend .sw {
-  grid-row: 1 / span 2;
-  align-self: start;
-  margin-top: 0.35rem;
+.is-major .txov-lbl {
+  font-size: 7.5px;
+  font-weight: 700;
 }
 
-.sw {
-  display: inline-block;
-  width: 0.95rem;
-  height: 0.95rem;
-  border-radius: 3px;
-  border: 1px solid var(--line-2);
-  flex: none;
+.txov-sub,
+.txov-meta,
+.txov-coord {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 5.3px;
 }
 
-.sw.sm {
-  width: 0.7rem;
-  height: 0.7rem;
-  margin-right: 0.4rem;
-  vertical-align: -0.05rem;
+.txov-coord {
+  font-size: 4.6px;
+  opacity: 0.8;
 }
 
-.covmap figcaption .small {
-  margin: 0;
-  max-width: none;
+.txov-kicker {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 6px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.txov-rule {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 0.75;
 }
 
 .covlist {

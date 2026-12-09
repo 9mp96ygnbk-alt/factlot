@@ -23,7 +23,14 @@ import {
   renderPropertyPage,
 } from "../../deploy/cloudflare/src/property-pages.ts";
 import { connectBody, connectData, connectFigure } from "./connect.mjs";
-import { INSETS, box, insetSvg, miniMapSvg } from "./coverage-maps.mjs";
+import {
+  TEXAS_HUBS,
+  TEXAS_VIEW,
+  box,
+  miniMapSvg,
+  regionForSlug,
+  texasOverviewSvg,
+} from "./coverage-maps.mjs";
 import { marketBody, marketCard, hostedMarkets } from "./market-pages.mjs";
 import * as shell from "./shell.mjs";
 import { published } from "./site-files.mjs";
@@ -61,6 +68,7 @@ const words = (html: string) =>
 interface Geo {
   viewBox: string;
   nation: string;
+  countyMesh: string;
   stateMesh: string;
   states: Record<string, { name: string; d: string }>;
   counties: Record<string, { name: string; d: string }>;
@@ -204,84 +212,56 @@ describe("fonts and stylesheet", () => {
 });
 
 describe("drawn maps", () => {
-  const hostedFips = hosted.counties.map((c) => c.fips);
-  const within = (fips: string, view: number[]) => {
-    const b = box(geo.counties[fips]!.d);
-    const [x, y, w, h] = view as [number, number, number, number];
-    return b.x0 >= x && b.x1 <= x + w && b.y0 >= y && b.y1 <= y + h;
-  };
-
-  it("every hosted county lies wholly inside exactly one inset", () => {
-    for (const fips of hostedFips)
-      assert.equal(
-        INSETS.filter((i) => within(fips, i.view)).length,
-        1,
-        `${fips} ${geo.counties[fips]!.name}`,
-      );
-  });
-
-  it("an inset draws the counties it is given and no other, and labels only hosted ones", () => {
-    const all = hostedFips.map((fips) => ({
-      fips,
-      cls: "hosted",
-      title: geo.counties[fips]!.name,
-    }));
-    let drawn = 0;
-    for (const inset of INSETS) {
-      const svg = insetSvg(geo, inset, all);
-      const n = svg.split('class="cty cov-hosted"').length - 1;
-      assert.equal(n, hostedFips.filter((f) => within(f, inset.view)).length);
-      drawn += n;
-      for (const [fips, label] of inset.labels) {
-        assert.ok(hostedFips.includes(fips), `${label} is not hosted`);
-        assert.ok(svg.includes(`>${label}</text>`), label);
-      }
-      // Standing alone, an inset draws the states it names: every state with a hosted county in view.
-      for (const f of new Set(
-        hostedFips
-          .filter((c) => within(c, inset.view))
-          .map((c) => c.slice(0, 2)),
-      ))
-        assert.ok(
-          inset.states.includes(f),
-          `${inset.id} leaves out state ${f}`,
-        );
-      for (const f of inset.states)
-        assert.ok(svg.includes(geo.states[f]!.d), f);
-      const refs = insetSvg(geo, inset, all, { refs: true });
+  it("draws a clean high-level Texas-only overview with no county choropleth or heat map", () => {
+    const svg = texasOverviewSvg(geo);
+    assert.ok(svg.includes(geo.states["48"]!.d));
+    assert.ok(!svg.includes(geo.nation));
+    assert.ok(!svg.includes(geo.countyMesh));
+    assert.ok(!/cov-hosted|cov-audited_load|cov-cited_load|\sstyle=/.test(svg));
+    const txBox = box(geo.states["48"]!.d);
+    const [vx, vy, vw, vh] = TEXAS_VIEW;
+    assert.ok(
+      txBox.x0 >= vx &&
+        txBox.x1 <= vx + vw &&
+        txBox.y0 >= vy &&
+        txBox.y1 <= vy + vh,
+    );
+    for (const h of TEXAS_HUBS) {
       assert.ok(
-        !/ d="M\d+\.\d/.test(refs.replace(/<clipPath[\s\S]*?<\/clipPath>/, "")),
+        h.x >= vx && h.x <= vx + vw && h.y >= vy && h.y <= vy + vh,
+        h.id,
       );
-      assert.equal(refs.split('<use href="#p').length - 1, n);
+      assert.equal(svg.split(`data-hub="${h.id}"`).length - 1, 1, h.id);
+      assert.ok(svg.includes(`>${h.name}</text>`), h.name);
     }
-    assert.equal(drawn, hostedFips.length);
   });
 
-  it("the national map file holds every hosted county and loads nothing", () => {
-    const svg = miniMapSvg(geo, hostedFips);
-    for (const fips of hostedFips)
-      assert.ok(svg.includes(geo.counties[fips]!.d), fips);
+  it("the standalone map-mini.svg file is a self-contained Texas overview that loads nothing", () => {
+    const svg = miniMapSvg(geo);
+    assert.ok(svg.includes(geo.states["48"]!.d));
+    assert.ok(!svg.includes(geo.nation));
+    assert.ok(svg.includes("prefers-color-scheme:dark"));
     assert.ok(!/href=|<script|<image/.test(svg));
-    assert.ok(svg.length < 45_000);
+    assert.ok(svg.length < 15_000);
   });
 
-  it("the Texas map links each hosted county once and states its count", () => {
+  it("the Texas map highlights the matching market region cleanly without county polygons", () => {
     const map = texasMap(geo, texas);
+    assert.ok(map.includes('class="covsvg txov"'));
+    assert.equal(map.split("is-focus").length - 1, 0);
     for (const c of texas) {
-      assert.equal(map.split(`href="/texas/${c.slug}/"`).length - 1, 1, c.slug);
+      const region = regionForSlug(c.slug);
       assert.ok(
-        map.includes(
-          `${c.name} County: ${c.hosted_parcels.toLocaleString("en-US")} commercial parcels`,
-        ),
+        region && TEXAS_HUBS.some((h) => h.id === region),
+        `${c.slug} maps to a high-level Texas overview region`,
       );
     }
     const one = texasMap(geo, texas, "harris");
-    assert.equal(one.split('class="cty cov-hosted"').length - 1, 1);
-    assert.equal(
-      one.split('class="cty cov-hosted other"').length - 1,
-      texas.length - 1,
+    assert.equal(one.split("is-focus").length - 1, 1);
+    assert.ok(
+      one.includes('class="txov-hub is-major is-focus" data-hub="houston"'),
     );
-    assert.equal(one.split("<text").length - 1, 1);
+    assert.ok(one.includes("Greater Houston market region"));
   });
 });
 
@@ -505,22 +485,13 @@ describe("the home page's figures", () => {
     assert.doesNotMatch(property, twice);
   });
 
-  it("the plat is a drawing with no text, and the coverage preview draws every hosted county once", () => {
+  it("the plat is a drawing with no text, and the coverage preview renders the high-level Texas overview", () => {
     assert.ok(!/<text|<title|\d{5,}/.test(platSvg()));
-    const preview = coveragePreview(
-      geo,
-      hosted.counties.map((c) => ({ fips: c.fips, title: c.fips })),
-    );
-    assert.equal(
-      preview.split('class="cty cov-hosted"').length - 1,
-      hosted.counties.length,
-    );
-    assert.ok(preview.includes('src="/coverage/map-mini.svg"'));
-    // About 9 KB per inset with its hosted counties: the home page carries the insets inline.
-    assert.ok(
-      preview.length < 10_000 * INSETS.length,
-      `${preview.length} bytes`,
-    );
+    const preview = coveragePreview(geo);
+    assert.ok(preview.includes('href="/texas/"'));
+    assert.ok(preview.includes('class="covsvg txov"'));
+    assert.ok(!/cov-hosted|\sstyle=/.test(preview));
+    assert.ok(preview.length < 10_000, `${preview.length} bytes`);
   });
 });
 
@@ -848,7 +819,7 @@ describe("the built site", () => {
       }
       assert.equal(
         readFileSync(`${out}/coverage/map-mini.svg`, "utf8"),
-        miniMapSvg(geo, hosted.counties.map((c) => c.fips).sort()),
+        miniMapSvg(geo),
       );
       for (const f of [shell.FONT_SANS, shell.FONT_MONO, "/styles.css"])
         assert.ok(existsSync(`${out}${f}`), f);
@@ -965,10 +936,8 @@ describe("the built site", () => {
       assert.ok(home.includes(flowWide(harris)));
       assert.ok(home.includes(flowTall(harris)));
       assert.ok(home.includes(platSvg()));
-      assert.equal(
-        home.split('class="cty cov-hosted"').length - 1,
-        hosted.counties.length,
-      );
+      assert.ok(home.includes(coveragePreview(geo)));
+      assert.ok(!home.includes("cov-hosted"));
       const calculators = json<{ tools: { name: string }[] }>(
         "spec/schemas/tools.json",
       ).tools.filter((t) => t.name.startsWith("calc_")).length;
@@ -1265,10 +1234,8 @@ describe("the built site", () => {
         /<form\b[^>]*action="\/lookup\//,
       );
       const coverage = readFileSync(`${out}/coverage/index.html`, "utf8");
-      assert.equal(
-        coverage.split('class="covsvg inset"').length - 1,
-        INSETS.length,
-      );
+      assert.equal(coverage.split('class="covsvg txov"').length - 1, 1);
+      assert.ok(!coverage.includes("covlegend"));
       const texasHub = readFileSync(`${out}/texas/index.html`, "utf8");
       assert.ok(texasHub.includes(hubReadouts(texas)));
       assert.ok(texasHub.includes(texasMap(geo, texas)));

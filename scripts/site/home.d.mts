@@ -4,7 +4,7 @@ export function flowWide(e: unknown): string;
 export function flowTall(e: unknown): string;
 export function coveragePreview(
   geo: unknown,
-  counties: { fips: string; title: string }[],
+  counties?: { fips: string; title: string }[],
 ): string;
 export function connectTile(data: unknown, ids: string[]): string;
 export function texasSoftwareSentence(texasHtml: string): string;

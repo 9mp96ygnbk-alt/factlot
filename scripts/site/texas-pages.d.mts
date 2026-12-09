@@ -29,7 +29,7 @@ export function hubReadouts(counties: unknown[]): string;
 export function countyReadouts(c: unknown): string;
 export function texasMap(
   geo: unknown,
-  counties: unknown[],
+  counties?: unknown[],
   current?: string,
 ): string;
 export function exampleFacts(e: unknown): {

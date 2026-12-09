@@ -2,7 +2,7 @@
 // and the coverage preview. Each is drawn from the data another page is already built from (the
 // Harris County worked example, the coverage geometry, the hosted counties), so the home page
 // cannot show a number those pages do not. build.mjs puts them where site/index.html names them.
-import { INSETS, insetSvg } from "./coverage-maps.mjs";
+import { texasOverviewSvg } from "./coverage-maps.mjs";
 import { exampleFacts, exampleSources } from "./texas-pages.mjs";
 
 const esc = (s) =>
@@ -269,17 +269,13 @@ ${who.map((l, i) => `<text class="t-h sm2" x="222" y="${920 + i * 18}">${esc(l)}
 }
 
 /**
- * The coverage preview: the national map (a file, loaded as an image) and the insets, hosted
- * counties only. `counties`: [{ fips, title }] of the hosted counties.
+ * High-level Texas commercial real estate overview map for the home page (no county choropleth or
+ * multi-region cutouts).
  */
-export function coveragePreview(geo, counties) {
-  const shown = counties.map((c) => ({ ...c, cls: "hosted" }));
-  return `<a class="mapframe" href="/coverage/">
-<img src="/coverage/map-mini.svg" width="975" height="610" alt="Map of the United States with the counties the hosted registry answers for marked. Open the full coverage map." />
-</a>
-<div class="insets">
-${INSETS.map((i) => `<div class="insetfig">\n${insetSvg(geo, i, shown, { idPrefix: "home" })}\n<p>${esc(i.name)}</p>\n</div>`).join("\n")}
-</div>`;
+export function coveragePreview(geo) {
+  return `<a class="mapframe" href="/texas/" aria-label="Explore Texas commercial real estate markets on FactLot">
+${texasOverviewSvg(geo, { idPrefix: "home-tx" })}
+</a>`;
 }
 
 /** The connect paths each home page tile shows, by platform, in the order shown. */

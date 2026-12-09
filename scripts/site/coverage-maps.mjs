@@ -1,7 +1,6 @@
-// The small maps drawn from site/_content/coverage-geometry.json: the national map of hosted
-// counties (a file, so pages that show it do not carry its paths) and the insets, where the
-// hosted counties are large enough to read. Pure functions: build.mjs writes what they return,
-// and site.test.ts calls them, so a map cannot show a county the coverage data does not hold.
+// High-level Texas overview maps drawn from site/_content/coverage-geometry.json (state FIPS "48").
+// Deliberately clean and architectural: state silhouette, major Texas commercial corridors, and
+// high-level regional/metro markers — no county-by-county choropleth or heat map.
 
 const esc = (s) =>
   String(s)
@@ -39,190 +38,256 @@ export function box(d) {
   };
 }
 
-/** Alaska and Hawaii (state FIPS). */
-const OFF_MAP = ["02", "15"];
+export const TEXAS_VIEW = [252, 336, 356, 276];
 
-const meets = (b, [x, y, w, h]) =>
-  b.x1 >= x && b.x0 <= x + w && b.y1 >= y && b.y0 <= y + h;
-
-/**
- * The insets: a name, the part of the national map shown (x, y, width, height in the geometry's
- * 975 by 610 units), the states drawn when the inset stands alone (those with a hosted county,
- * and the ones between them), and the labels, each a place the pages already name, set beside
- * the county `at` (5-digit FIPS) on the side given.
- */
-export const INSETS = [
+/** High-level Texas commercial real estate metro and regional overview markers. */
+export const TEXAS_HUBS = [
   {
-    id: "texas",
-    name: "Texas",
-    view: [246, 343, 348, 261],
-    states: ["48"],
-    labels: [
-      ["48201", "Harris", "s"],
-      ["48113", "Dallas", "e"],
-      ["48453", "Travis", "w"],
-      ["48061", "Cameron", "w"],
-      ["48355", "Nueces", "e"],
-      ["48245", "Jefferson", "e"],
-      ["48041", "Brazos", "w"],
-      ["48329", "Midland", "e"],
-      ["48135", "Ector", "w"],
-    ],
+    id: "houston",
+    name: "Greater Houston",
+    sub: "Gulf Coast",
+    x: 509.1,
+    y: 507.5,
+    lx: 522,
+    ly: 506.5,
+    anchor: "start",
+    major: true,
   },
   {
-    id: "northeast",
-    name: "Maryland to Boston",
-    view: [748, 148, 200, 150],
-    states: ["24", "11", "36", "09", "25", "34", "42", "10", "44"],
-    labels: [
-      ["11001", "District of Columbia", "w"],
-      ["24031", "Maryland", "n"],
-      ["36061", "New York City", "w"],
-      ["09003", "Connecticut", "n"],
-      ["25025", "Boston", "n"],
-    ],
+    id: "dfw",
+    name: "Dallas-Fort Worth",
+    x: 480.0,
+    y: 440.7,
+    lx: 480,
+    ly: 428.5,
+    anchor: "middle",
+    major: true,
   },
   {
-    id: "west",
-    name: "Utah, Denver and California",
-    view: [5, 150, 400, 300],
-    states: ["49", "08", "06", "32", "04"],
-    labels: [
-      ["49023", "Juab", "w"],
-      ["49043", "Summit", "e"],
-      ["08031", "Denver", "e"],
-      ["06037", "Los Angeles", "e"],
-      ["06075", "San Francisco", "e"],
-    ],
+    id: "austin",
+    name: "Austin",
+    x: 463.4,
+    y: 496.1,
+    lx: 453,
+    ly: 494,
+    anchor: "end",
+    major: true,
   },
   {
-    id: "midwest",
-    name: "Indiana and Michigan",
-    view: [630, 185, 127, 95],
-    states: ["18", "26", "39", "17", "21", "55"],
-    labels: [
-      ["18097", "Marion", "w"],
-      ["26125", "Oakland", "e"],
-    ],
+    id: "san-antonio",
+    name: "San Antonio",
+    x: 449.3,
+    y: 515.9,
+    lx: 439,
+    ly: 519.5,
+    anchor: "end",
+    major: true,
   },
   {
-    id: "southeast",
-    name: "Georgia and North Carolina",
-    view: [700, 320, 133, 100],
-    states: ["13", "37", "45", "47", "51", "01", "12"],
-    labels: [
-      ["13089", "DeKalb", "w"],
-      ["37183", "Wake", "e"],
-    ],
+    id: "permian",
+    name: "Permian Basin",
+    x: 382.4,
+    y: 457.6,
+    lx: 382.4,
+    ly: 448,
+    anchor: "middle",
+    major: false,
+  },
+  {
+    id: "panhandle",
+    name: "Panhandle",
+    x: 389.5,
+    y: 397.5,
+    lx: 398,
+    ly: 400,
+    anchor: "start",
+    major: false,
+  },
+  {
+    id: "el-paso",
+    name: "El Paso",
+    x: 301.5,
+    y: 454.6,
+    lx: 302,
+    ly: 468,
+    anchor: "middle",
+    major: false,
+  },
+  {
+    id: "coastal-bend",
+    name: "Coastal Bend",
+    x: 467.9,
+    y: 553.9,
+    lx: 476.5,
+    ly: 556.5,
+    anchor: "start",
+    major: false,
+  },
+  {
+    id: "rgv",
+    name: "Rio Grande Valley",
+    x: 467.0,
+    y: 591.2,
+    lx: 475.5,
+    ly: 593.5,
+    anchor: "start",
+    major: false,
   },
 ];
 
+const SLUG_TO_REGION = {
+  harris: "houston",
+  galveston: "houston",
+  jefferson: "houston",
+  brazos: "houston",
+  dallas: "dfw",
+  collin: "dfw",
+  denton: "dfw",
+  grayson: "dfw",
+  johnson: "dfw",
+  kaufman: "dfw",
+  travis: "austin",
+  williamson: "austin",
+  bell: "austin",
+  guadalupe: "san-antonio",
+  midland: "permian",
+  ector: "permian",
+  nueces: "coastal-bend",
+  cameron: "rgv",
+};
+
+/** Maps a county or region slug to its high-level Texas overview region id, if any. */
+export function regionForSlug(slug) {
+  if (!slug) return null;
+  if (TEXAS_HUBS.some((h) => h.id === slug)) return slug;
+  return SLUG_TO_REGION[slug] ?? null;
+}
+
+const CORRIDORS_D = [
+  "M480 440.7Q496 474 509.1 507.5",
+  "M480 440.7Q473 469 463.4 496.1L449.3 515.9",
+  "M301.5 454.6Q375 486 449.3 515.9Q479 512 509.1 507.5",
+  "M382.4 457.6Q431 448 480 440.7",
+  "M509.1 507.5Q488 531 467.9 553.9L467 591.2",
+  "M389.5 397.5L382.4 457.6",
+].join("");
+
+const GRID_D =
+  "M308 336V612M364 336V612M420 336V612M476 336V612M532 336V612M588 336V612M252 372H608M252 428H608M252 484H608M252 540H608M252 596H608";
+
+const STANDALONE_STYLE = `<style>
+.txov-bg{fill:#fcfbf7}
+.txov-grid{fill:none;stroke:#e6e0d2;stroke-width:.6}
+.txov-shadow{fill:#dfd9cb;opacity:.65}
+.txov-land{fill:#f4f1ea;stroke:#12171c;stroke-width:1.45;stroke-linejoin:round}
+.txov-tri{fill:#b83707;opacity:.055}
+.txov-corridor{fill:none;stroke:#857e6e;stroke-width:1.05;stroke-dasharray:3 3;stroke-linecap:round}
+.txov-ring{fill:#fcfbf7;fill-opacity:.75;stroke:#857e6e;stroke-width:1}
+.is-major .txov-ring{stroke:#b83707;stroke-width:1.2}
+.txov-halo{fill:none;stroke:#b83707;stroke-width:.9;stroke-dasharray:2.2 2;opacity:.7}
+.txov-dot{fill:#3a424a;stroke:#fcfbf7;stroke-width:.9}
+.is-major .txov-dot{fill:#b83707}
+.txov-lbl{fill:#12171c;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;font-size:6.8px;font-weight:600;paint-order:stroke;stroke:#fcfbf7;stroke-width:2.4px;stroke-linejoin:round}
+.is-major .txov-lbl{font-size:7.5px;font-weight:700}
+.txov-sub,.txov-meta,.txov-coord{fill:#5b636b;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:5.3px}
+.txov-coord{font-size:4.6px;opacity:.75}
+.txov-kicker{fill:#12171c;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:6px;font-weight:600;letter-spacing:.08em}
+.txov-rule{fill:none;stroke:#b4ad9c;stroke-width:.75}
+@media (prefers-color-scheme:dark){
+.txov-bg{fill:#161c21}
+.txov-grid{stroke:#222b33}
+.txov-shadow{fill:#080b0d;opacity:.7}
+.txov-land{fill:#1c242b;stroke:#c6cacd}
+.txov-tri{fill:#ff7d45;opacity:.08}
+.txov-corridor{stroke:#6b7783}
+.txov-ring{fill:#161c21;stroke:#6b7783}
+.is-major .txov-ring{stroke:#ff7d45}
+.txov-halo{stroke:#ff7d45}
+.txov-dot{fill:#c6cacd;stroke:#161c21}
+.is-major .txov-dot{fill:#ff7d45}
+.txov-lbl{fill:#ece8df;stroke:#161c21}
+.txov-sub,.txov-meta,.txov-coord{fill:#9ba4ac}
+.txov-kicker{fill:#ece8df}
+.txov-rule{stroke:#3d4852}
+}
+</style>
+`;
+
 /**
- * One inset as inline SVG. `counties`: [{ fips, cls, title, href? }], the coloured counties; those
- * outside the view are left out. A county with `href` is a link. `width`: the width in CSS pixels
- * the drawing is designed for, which sizes its labels and dots. `refs`: the page already holds
- * the full map (the nation as #cov-nation, the meshes as #cov-cmesh and #cov-smesh, each county
- * as <path id="p<fips>">), so the inset points at those instead of repeating them.
+ * Clean, high-level Texas overview SVG: state silhouette, subtle survey grid, primary commercial
+ * corridors, and major metro/regional markers (no county choropleth or heat map).
  */
-export function insetSvg(
+export function texasOverviewSvg(
   geo,
-  inset,
-  counties,
-  { width = 440, idPrefix, refs = false } = {},
+  { idPrefix = "txov", focusHub = null, standalone = false } = {},
 ) {
-  const [x, y, w, h] = inset.view;
-  const u = w / width; // geometry units per CSS pixel
-  const n = (v) => String(Math.round(v * 100) / 100);
-  const id = `${idPrefix ?? "inset"}-${inset.id}`;
-  // Alaska and Hawaii are drawn below the south-west on the national map: an inset leaves them out.
-  const apart = OFF_MAP.map((f) => box(geo.states[f].d)).filter((b) =>
-    meets(b, inset.view),
-  );
-  const clip = apart.length
-    ? `<clipPath id="${id}-c"><path clip-rule="evenodd" d="M${x} ${y}h${w}v${h}h${-w}z${apart.map((b) => `M${n(b.x0 - 2)} ${n(b.y0 - 2)}h${n(b.x1 - b.x0 + 4)}v${n(b.y1 - b.y0 + 4)}h${n(b.x0 - b.x1 - 4)}z`).join("")}"/></clipPath>\n`
-    : "";
-  const clipped = apart.length ? ` clip-path="url(#${id}-c)"` : "";
-  const land = refs
-    ? `${clip}<use class="nation" href="#cov-nation"${clipped}/>`
-    : `<path class="land" d="${inset.states.map((f) => geo.states[f].d).join("")}"/>`;
-  const mesh = refs
-    ? `<use class="cmesh" href="#cov-cmesh"${clipped}/>\n<use class="smesh" href="#cov-smesh"${clipped}/>\n`
-    : "";
-  const boxes = new Map();
-  const shown = counties.filter((c) => {
-    const b = box(geo.counties[c.fips].d);
-    boxes.set(c.fips, b);
-    return meets(b, inset.view);
-  });
-  const shapes = shown
-    .map((c) => {
-      const b = boxes.get(c.fips);
-      const small = Math.max(b.x1 - b.x0, b.y1 - b.y0) < 9 * u;
-      const dot = small
-        ? `<circle class="dot" cx="${n((b.x0 + b.x1) / 2)}" cy="${n((b.y0 + b.y1) / 2)}" r="${n(4.5 * u)}"/>`
-        : "";
-      const inner = refs
-        ? `<use href="#p${c.fips}"/>${dot}`
-        : `<title>${esc(c.title)}</title><path d="${geo.counties[c.fips].d}"/>${dot}`;
-      return c.href
-        ? `<a class="cty cov-${c.cls}" href="${esc(c.href)}">${inner}</a>`
-        : `<g class="cty cov-${c.cls}">${inner}</g>`;
-    })
-    .join("\n");
-  const labels = inset.labels
-    .filter(([fips]) => boxes.has(fips) && meets(boxes.get(fips), inset.view))
-    .map(([fips, text, side]) => {
-      const b = boxes.get(fips);
-      const cx = (b.x0 + b.x1) / 2;
-      const cy = (b.y0 + b.y1) / 2;
-      const gap = Math.max(5 * u, 0);
-      const half = Math.max((b.x1 - b.x0) / 2, 4.5 * u);
-      const halfY = Math.max((b.y1 - b.y0) / 2, 4.5 * u);
-      const at =
-        side === "e"
-          ? [cx + half + gap, cy + 3.5 * u, "start"]
-          : side === "w"
-            ? [cx - half - gap, cy + 3.5 * u, "end"]
-            : side === "n"
-              ? [cx, cy - halfY - gap, "middle"]
-              : [cx, cy + halfY + gap + 8 * u, "middle"];
-      return `<text x="${n(at[0])}" y="${n(at[1])}" text-anchor="${at[2]}" font-size="${n(10.5 * u)}">${esc(text)}</text>`;
-    })
-    .join("\n");
-  return `<svg class="covsvg inset" viewBox="${x} ${y} ${w} ${h}" role="img" aria-labelledby="${id}-t" xmlns="http://www.w3.org/2000/svg">
-<title id="${id}-t">${esc(inset.name)}: counties with hosted data</title>
-${land}
-${shapes}
-${mesh}${labels}
-</svg>`;
+  const txState = geo?.states?.["48"];
+  if (!txState?.d)
+    throw new Error("coverage-maps: Texas state boundary (48) missing");
+  const [vx, vy, vw, vh] = TEXAS_VIEW;
+  const activeId = regionForSlug(focusHub);
+  const titleText = activeId
+    ? `Texas commercial real estate overview — ${TEXAS_HUBS.find((h) => h.id === activeId)?.name ?? "Texas"} highlighted`
+    : "Texas commercial real estate overview: major metro markets and commercial corridors";
+
+  const nodes = TEXAS_HUBS.map((h) => {
+    const focused = activeId === h.id;
+    const cls = [
+      "txov-hub",
+      h.major || focused ? "is-major" : "is-regional",
+      focused ? "is-focus" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    const ringR = focused ? 7.6 : h.major ? 6.2 : 4.5;
+    const dotR = focused ? 3.1 : h.major ? 2.6 : 1.9;
+    const halo = focused
+      ? `<circle class="txov-halo" cx="${h.x}" cy="${h.y}" r="11.2"/>`
+      : "";
+    const sub = h.sub
+      ? `<text class="txov-sub" x="${h.lx}" y="${h.ly + 7.6}" text-anchor="${h.anchor}">${esc(h.sub)}</text>`
+      : "";
+    return `<g class="${cls}" data-hub="${esc(h.id)}">${halo}<circle class="txov-ring" cx="${h.x}" cy="${h.y}" r="${ringR}"/><circle class="txov-dot" cx="${h.x}" cy="${h.y}" r="${dotR}"/><text class="txov-lbl" x="${h.lx}" y="${h.ly}" text-anchor="${h.anchor}">${esc(h.name)}</text>${sub}</g>`;
+  }).join("\n");
+
+  const attrs = standalone
+    ? `xmlns="http://www.w3.org/2000/svg" viewBox="${vx} ${vy} ${vw} ${vh}" width="712" height="552"`
+    : `class="covsvg txov" viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-labelledby="${esc(idPrefix)}-t" xmlns="http://www.w3.org/2000/svg"`;
+  const titleEl = standalone
+    ? `<title>${esc(titleText)}</title>`
+    : `<title id="${esc(idPrefix)}-t">${esc(titleText)}</title>`;
+
+  return `<svg ${attrs}>
+${titleEl}
+${standalone ? STANDALONE_STYLE : ""}<rect class="txov-bg" x="${vx}" y="${vy}" width="${vw}" height="${vh}" rx="6"/>
+<path class="txov-grid" d="${GRID_D}"/>
+<text class="txov-coord" x="308" y="344" text-anchor="middle">104°W</text>
+<text class="txov-coord" x="420" y="344" text-anchor="middle">100°W</text>
+<text class="txov-coord" x="532" y="344" text-anchor="middle">96°W</text>
+<text class="txov-coord" x="603" y="426" text-anchor="end">33°N</text>
+<text class="txov-coord" x="603" y="538" text-anchor="end">29°N</text>
+<path class="txov-shadow" d="${txState.d}" transform="translate(2.2 2.8)"/>
+<path class="txov-land" d="${txState.d}"/>
+<path class="txov-tri" d="M480 440.7L509.1 507.5L449.3 515.9L463.4 496.1Z"/>
+<path class="txov-corridor" d="${CORRIDORS_D}"/>
+<g class="txov-stamp" aria-hidden="true">
+<text class="txov-kicker" x="265" y="355">STATE OF TEXAS</text>
+<path class="txov-rule" d="M265 360.5H342"/>
+<text class="txov-meta" x="265" y="369">CRE MARKET OVERVIEW</text>
+<circle class="txov-ring" cx="269" cy="581" r="3.4"/>
+<circle class="txov-dot" cx="269" cy="581" r="1.5"/>
+<text class="txov-meta" x="277" y="583">Major CRE Metro</text>
+<path class="txov-corridor" d="M264.5 593H273.5"/>
+<text class="txov-meta" x="277" y="595">Commercial Corridor</text>
+</g>
+${nodes}
+</svg>${standalone ? "\n" : ""}`;
 }
 
 /**
- * The national map of hosted counties as a file of its own (loaded as an image, so it carries
- * its own colours for both themes).
+ * Standalone high-level Texas overview SVG written to /coverage/map-mini.svg (carries its own
+ * light and dark palette and loads no external resources).
  */
-export function miniMapSvg(geo, hostedFips) {
-  const paths = [];
-  const dots = [];
-  for (const fips of hostedFips) {
-    const d = geo.counties[fips].d;
-    const b = box(d);
-    paths.push(d);
-    if (Math.max(b.x1 - b.x0, b.y1 - b.y0) < 6)
-      dots.push(
-        `<circle cx="${((b.x0 + b.x1) / 2).toFixed(1)}" cy="${((b.y0 + b.y1) / 2).toFixed(1)}" r="5"/>`,
-      );
-  }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${geo.viewBox}" width="975" height="610">
-<title>Counties the hosted FactLot registry answers for</title>
-<style>
-.n{fill:#e3ded1}.s{fill:none;stroke:#fcfbf7;stroke-width:1.2}.h{fill:#c8400b;stroke:#c8400b;stroke-width:.8;stroke-linejoin:round}.d{fill:#c8400b;stroke:#fcfbf7;stroke-width:1.4}
-@media (prefers-color-scheme:dark){.n{fill:#232b32}.s{stroke:#161c21}.h{fill:#ff7d45;stroke:#ff7d45}.d{fill:#ff7d45;stroke:#161c21}}
-</style>
-<path class="n" d="${geo.nation}"/>
-<path class="s" d="${geo.stateMesh}"/>
-<path class="h" d="${paths.join("")}"/>
-<g class="d">${dots.join("")}</g>
-</svg>
-`;
+export function miniMapSvg(geo) {
+  return texasOverviewSvg(geo, { standalone: true });
 }

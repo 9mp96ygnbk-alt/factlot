@@ -3,7 +3,11 @@
 // site/_content, and return the page body. build.mjs writes the pages; site.test.ts calls these
 // same functions, so a page cannot say a number the data files do not hold.
 
-import { INSETS, insetSvg } from "./coverage-maps.mjs";
+import {
+  TEXAS_HUBS,
+  regionForSlug,
+  texasOverviewSvg,
+} from "./coverage-maps.mjs";
 import { sourceTitle } from "./shell.mjs";
 
 export const esc = (s) =>
@@ -419,34 +423,20 @@ export function countyReadouts(c) {
 }
 
 /**
- * Texas with its hosted counties, each a link to its page. `geo`: site/_content/coverage-geometry.json.
- * `current`: the slug of the county whose page this is; the others are drawn fainter.
+ * Clean, high-level Texas overview map (state silhouette, primary commercial corridors, and major
+ * metro/regional markers — no county heat map). `current`: optional county or region slug whose
+ * regional hub marker is softly highlighted.
  */
-export function texasMap(geo, counties, current) {
-  const inset = INSETS.find((i) => i.id === "texas");
-  const svg = insetSvg(
-    geo,
-    current
-      ? {
-          ...inset,
-          labels: inset.labels.filter(
-            ([fips]) =>
-              fips ===
-              `48${counties.find((c) => c.slug === current).county_fips}`,
-          ),
-        }
-      : inset,
-    counties.map((c) => ({
-      fips: `48${c.county_fips}`,
-      cls: current && c.slug !== current ? "hosted other" : "hosted",
-      title: `${c.name} County: ${int.format(c.hosted_parcels)} commercial parcels`,
-      href: `/texas/${c.slug}/`,
-    })),
-    { idPrefix: "tx" },
-  );
+export function texasMap(geo, _counties, current) {
+  const regionId = regionForSlug(current);
+  const regionName = TEXAS_HUBS.find((h) => h.id === regionId)?.name;
+  const svg = texasOverviewSvg(geo, {
+    idPrefix: "tx",
+    focusHub: regionId,
+  });
   return `<figure class="txmap">
 ${svg}
-<figcaption>${current ? "Hosted Texas counties; this page's county is the one named." : "Hosted Texas counties. Each links to its page."}</figcaption>
+<figcaption>${regionName ? `Texas commercial real estate overview — ${esc(regionName)} market region.` : "Texas commercial real estate overview — primary metro markets and corridors."}</figcaption>
 </figure>`;
 }
 

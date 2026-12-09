@@ -82,7 +82,7 @@ import {
 } from "./shell.mjs";
 import { siteProblems } from "./link-check.mjs";
 import { published } from "./site-files.mjs";
-import { INSETS, box, insetSvg, miniMapSvg } from "./coverage-maps.mjs";
+import { miniMapSvg, texasOverviewSvg } from "./coverage-maps.mjs";
 import {
   indexBody,
   indexDescription,
@@ -1228,7 +1228,10 @@ ${houstonSubmarkets
       crumbs: [
         ["/texas/", "Texas"],
         ["/houston/", "Houston CRE"],
-        ["/houston/2026-hcad-commercial-valuations/", "2026 HCAD Benchmark Report"],
+        [
+          "/houston/2026-hcad-commercial-valuations/",
+          "2026 HCAD Benchmark Report",
+        ],
       ],
       figure: texasMap(geo, hubCounties, "harris"),
       scripts: ["/try/hcad-lookup.js"],
@@ -1266,7 +1269,10 @@ ${houstonSubmarkets
           isAccessibleForFree: true,
           license: "https://www.apache.org/licenses/LICENSE-2.0",
           creator: { "@id": `${SITE}/#organization` },
-          spatialCoverage: { "@type": "Place", name: "Harris County, Houston, Texas" },
+          spatialCoverage: {
+            "@type": "Place",
+            name: "Harris County, Houston, Texas",
+          },
           distribution: [
             {
               "@type": "DataDownload",
@@ -2030,27 +2036,10 @@ let homeCoverage;
     if (!geo.counties[fips])
       throw new Error(`coverage: ${fips} has no boundary`);
   }
-  // Tiny counties (DC, Manhattan) get a dot so they can be seen and tapped.
-  const ordered = entries.sort(
-    (a, b) => CLASSES.indexOf(b[1].class) - CLASSES.indexOf(a[1].class),
-  );
-  const titleOf = (c) =>
-    `${c.name}, ${c.state}: ${LABEL[c.class]}${c.area ? ` for ${c.area} only` : ""}${c.withheld ? ` (${c.withheld})` : ""}. ${fmtN(c.commercial_parcels)} commercial parcels, data as of ${c.data_as_of}.`;
-  const shapes = ordered
-    .map(([fips, c]) => {
-      const t = `<title>${esc(titleOf(c))}</title>`;
-      const b = box(geo.counties[fips].d);
-      const dot =
-        Math.max(b.x1 - b.x0, b.y1 - b.y0) < 6
-          ? `<circle cx="${((b.x0 + b.x1) / 2).toFixed(1)}" cy="${((b.y0 + b.y1) / 2).toFixed(1)}" r="4.5" class="dot"/>`
-          : "";
-      return `<g class="cty cov-${c.class}" data-fips="${fips}" tabindex="0">${t}<path id="p${fips}" d="${geo.counties[fips].d}"/>${dot}</g>`;
-    })
-    .join("\n");
   const n = Object.fromEntries(
     CLASSES.map((k) => [k, entries.filter(([, c]) => c.class === k).length]),
   );
-  // One hosted count: the map's hosted counties are the pack's (hosted.json, the source of registry_coverage).
+  // One hosted count: the catalog's hosted counties are the pack's (hosted.json, the source of registry_coverage).
   const hostedFips = entries
     .filter(([, c]) => c.class === "hosted")
     .map(([f]) => f)
@@ -2060,31 +2049,12 @@ let homeCoverage;
     throw new Error(
       `coverage: the map's hosted counties differ from site/_data/hosted.json; run scripts/registry/gen_coverage_map.py`,
     );
-  const total = 3142; // counties and county equivalents drawn on this map (50 states and DC)
+  const total = 3142; // counties and county equivalents in the geometry catalog (50 states and DC)
   if (Object.keys(geo.counties).length !== total)
     throw new Error("coverage: geometry county count changed");
-  const svg = `<svg class="covsvg" viewBox="${geo.viewBox}" role="img" aria-labelledby="covsvg-t covsvg-d" xmlns="http://www.w3.org/2000/svg">
-<title id="covsvg-t">FactLot commercial property data coverage by US county</title>
-<desc id="covsvg-d">${n.hosted} counties with hosted lookups; ${n.audited_load + n.cited_load} counties built in the open-source pipeline only, not on the hosted API (${n.audited_load} audited, ${n.cited_load} not audited); the other ${total - entries.length} counties are grey. The lists are below the map.</desc>
-<path class="nation" id="cov-nation" d="${geo.nation}"/>
-${shapes}
-<path class="cmesh" id="cov-cmesh" d="${geo.countyMesh}"/>
-<path class="smesh" id="cov-smesh" d="${geo.stateMesh}"/>
-</svg>`;
-  // The insets: the same counties and classes, where the hosted ones are large enough to read.
-  const classed = ordered.map(([fips, c]) => ({
-    fips,
-    cls: c.class,
-    title: titleOf(c),
-  }));
-  const insets = `<div class="insets">
-${INSETS.map((i) => `<div class="insetfig">\n${insetSvg(geo, i, classed, { idPrefix: "cov", refs: true })}\n<p>${esc(i.name)}</p>\n</div>`).join("\n")}
-</div>`;
-  coverageMini = miniMapSvg(geo, hostedFips);
-  homeCoverage = coveragePreview(
-    geo,
-    classed.filter((c) => c.cls === "hosted"),
-  );
+  const svg = texasOverviewSvg(geo, { idPrefix: "cov-tx" });
+  coverageMini = miniMapSvg(geo);
+  homeCoverage = coveragePreview(geo);
   // The hosted counties are the field table's rows; this list is the counties the hosted API does not serve.
   const byState = {};
   for (const [fips, c] of entries)
@@ -2100,7 +2070,7 @@ ${Object.keys(byState)
       .sort((a, b) => a[1].name.localeCompare(b[1].name))
       .map(
         ([fips, c]) =>
-          `<tr><th scope="row">${esc(c.name)}, ${esc(c.state)}</th><td>${fips}</td><td><span class="sw sm cov-${c.class}" aria-hidden="true"></span>${LABEL[c.class]}${c.withheld ? `: ${esc(c.withheld)}` : ""}</td><td>${fmtN(c.commercial_parcels)}</td><td>${c.data_as_of}</td></tr>`,
+          `<tr><th scope="row">${esc(c.name)}, ${esc(c.state)}</th><td>${fips}</td><td>${LABEL[c.class]}${c.withheld ? `: ${esc(c.withheld)}` : ""}</td><td>${fmtN(c.commercial_parcels)}</td><td>${c.data_as_of}</td></tr>`,
       )
       .join("\n"),
   )
@@ -2145,10 +2115,10 @@ ${Object.keys(byState)
     {
       urlPath: "/coverage/",
       contents: false,
-      title: "County coverage map: commercial property data | FactLot",
-      description: `Which US counties FactLot serves on its hosted API (${n.hosted}) and which are built in its open-source pipeline only (${n.audited_load + n.cited_load}), as of ${long}, with the facts each hosted county holds. Everything else is grey.`,
-      h1: "County coverage",
-      crumbs: [["/coverage/", "County coverage"]],
+      title: "Texas & commercial property coverage overview | FactLot",
+      description: `Texas commercial real estate overview and public-record registry coverage on FactLot: ${n.hosted} hosted counties and ${n.audited_load + n.cited_load} open-source pipeline counties as of ${long}, with the facts each hosted market holds.`,
+      h1: "Texas & commercial property coverage",
+      crumbs: [["/coverage/", "Coverage"]],
       jsonld: [
         {
           "@context": "https://schema.org",
@@ -2176,12 +2146,7 @@ ${Object.keys(byState)
       ],
       body: fill(read("site/_content/coverage.html"), {
         COV_SVG: svg,
-        COV_INSETS: insets,
         COV_N_HOSTED: String(n.hosted),
-        COV_N_AUDITED: String(n.audited_load),
-        COV_N_CITED: String(n.cited_load),
-        COV_N_GREY: fmtN(total - entries.length),
-        COV_N_COLORED: String(entries.length),
         COV_ASOF: long,
         COV_MAX_AGE: String(cov.max_age_days),
         COV_TABLE: table,

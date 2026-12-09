@@ -16,8 +16,8 @@ site has no lookup form: the address lookup at `/try/` and `/lookup/` was withdr
 - `scripts/site/shell.mjs` is the header, navigation and footer of every page. The build calls it,
   and so do the pages the Worker renders (account, onboarding and property pages), so they cannot
   differ. Those pages load the same `styles.css`; none carries a style of its own.
-- `scripts/site/coverage-maps.mjs` draws the inset maps and `coverage/map-mini.svg` from the same
-  county boundaries as the coverage map.
+- `scripts/site/coverage-maps.mjs` draws the high-level Texas overview SVG and
+  `coverage/map-mini.svg` from Texas's state boundary in `coverage-geometry.json`.
 - `docs/assets/` holds the sources of `social-preview.png` (1200 by 630) and the README images.
   The icons are rasterised from `favicon.svg`.
 - `site/_content/` holds the prose for generated pages: `mcp.html`, `texas-protest-deadline.html`,

@@ -1,73 +1,70 @@
 <p class="lede">
-  Where FactLot holds whole-county commercial property data. Only the counties
-  marked hosted answer on the hosted API ({{COV_N_HOSTED}} counties); the others
-  are built in the open-source pipeline and answer only on a self-hosted
-  FactLot. Grey means not usable yet: not reviewed, not loaded, waiting on
-  publisher terms, a sample only, or too old.
+  High-level Texas commercial real estate market overview alongside FactLot's
+  public-record registry catalog ({{COV_N_HOSTED}} hosted counties served live
+  at <code>api.factlot.com</code>, plus {{COV_N_PIPELINE}} counties built in the
+  self-hosted open-source pipeline).
 </p>
 
 <figure class="covmap" aria-labelledby="covmap-cap">
-  {{COV_SVG}} {{COV_INSETS}}
+  <div class="covmap-art">{{COV_SVG}}</div>
   <figcaption id="covmap-cap">
-    <ul class="covlegend" aria-label="Legend">
+    <p class="kicker">Texas CRE Overview</p>
+    <p class="covmap-title">
+      <strong>Primary Texas commercial markets &amp; corridors</strong>
+    </p>
+    <p>
+      Anchored across Greater Houston &amp; the Gulf Coast, Dallas–Fort Worth,
+      Austin, San Antonio, the Permian Basin, and South Texas commercial
+      corridors, with every hosted appraisal record cited directly to its
+      official county roll.
+    </p>
+    <ul class="plain small covmap-points">
       <li>
-        <span class="sw cov-hosted" aria-hidden="true"></span>Hosted lookups
-        <span class="n">{{COV_N_HOSTED}}</span>
+        <strong>Texas Triangle &amp; Gulf Coast:</strong> Greater Houston
+        (Harris &amp; Galveston), DFW Metroplex, Austin, and San Antonio
       </li>
       <li>
-        <span class="sw cov-audited_load" aria-hidden="true"></span>Open-source
-        pipeline only, audited <span class="n">{{COV_N_AUDITED}}</span>
+        <strong>Regional commercial hubs:</strong> Permian Basin, Panhandle, El
+        Paso, Coastal Bend, and Rio Grande Valley
       </li>
       <li>
-        <span class="sw cov-cited_load" aria-hidden="true"></span>Open-source
-        pipeline only, not audited <span class="n">{{COV_N_CITED}}</span>
-      </li>
-      <li>
-        <span class="sw cov-grey" aria-hidden="true"></span>Not usable yet
-        <span class="n">{{COV_N_GREY}}</span>
+        <strong>Commercial scope:</strong> Commercial, industrial, and
+        multifamily public records as of {{COV_ASOF}}
       </li>
     </ul>
-    <p class="small">
-      Commercial parcels only (apartments, commercial and industrial). Data as
-      of {{COV_ASOF}}. Hover a county for its count; the full list is below.
+    <p class="actions">
+      <a class="button primary" href="/houston/">Houston CRE Hub</a>
+      <a class="button" href="/texas/">Texas CRE Hub</a>
     </p>
   </figcaption>
 </figure>
 
-<h2 id="meaning">What the colors mean</h2>
+<h2 id="meaning">Hosted API and open-source pipeline</h2>
 <ul class="plain">
   <li>
-    <strong>Hosted lookups.</strong> Served by the hosted API at
-    <code>api.factlot.com</code> on every plan, metered by plan, including the
-    free tier. Call <code>registry_coverage</code> to list what is hosted. The
-    counts and dates are those of the data the API answers from. Suffolk County
-    is hosted for the City of Boston only. DC's data is also published as an
-    open sample database (CC BY 4.0) you can run with the FactLot MCP server.
+    <strong>Hosted lookups ({{COV_N_HOSTED}} counties).</strong> Served by the
+    hosted API at <code>api.factlot.com</code> on every plan, metered by plan,
+    including the free tier. Call <code>registry_coverage</code> to list what is
+    hosted. The counts and dates are those of the data the API answers from.
+    Suffolk County is hosted for the City of Boston only. DC's data is also
+    published as an open sample database (CC BY 4.0) you can run with the
+    FactLot MCP server.
   </li>
   <li>
-    <strong>Open-source pipeline only, audited.</strong> Built in the
-    open-source pipeline, not on the hosted API: a lookup on
-    <code>api.factlot.com</code> answers that the county is not loaded. The
-    whole county's commercial roll was built from a source whose terms are
-    recorded and verified, and an audit re-read the publisher's archived file
-    and found the registry file holds exactly its in-scope parcels. To query it,
-    build the registry file and run FactLot yourself.
+    <strong>Open-source pipeline ({{COV_N_PIPELINE}} counties).</strong> Built
+    in the open-source pipeline from verified public sources with recorded terms
+    and per-county counts, not served on the hosted API: a lookup on
+    <code>api.factlot.com</code> answers that the county is not loaded. To query
+    them, build the registry file and run FactLot yourself.
   </li>
   <li>
-    <strong>Open-source pipeline only, not audited.</strong> Built in the
-    open-source pipeline, not on the hosted API, from a verified source with a
-    per-county count and a data date in the review record; the audit has not
-    covered it yet. To query it, build the registry file and run FactLot
-    yourself.
-  </li>
-  <li>
-    <strong>Not usable yet.</strong> Everything else, including statewide loads
-    with no per-county count, partial or sample loads, sources whose terms are
-    still open, and data more than {{COV_MAX_AGE}} days old.
+    <strong>Freshness &amp; scope.</strong> Commercial, industrial, and
+    multifamily parcels only, refreshed within a {{COV_MAX_AGE}}-day window from
+    verified public sources.
   </li>
 </ul>
 <p>
-  Hosted lookups are open now for the counties marked hosted:
+  Hosted lookups are open now for:
   <!-- hosted:places -->Maryland (all 24 jurisdictions), the District of
   Columbia, 21 counties in Utah, eighteen Texas counties (Harris, Dallas,
   Travis, Collin, Cameron, Bell, Nueces, Denton, Williamson, Galveston,

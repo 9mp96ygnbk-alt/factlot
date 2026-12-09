@@ -1,27 +1,25 @@
-export interface Inset {
+export interface TexasHub {
   id: string;
   name: string;
-  view: [number, number, number, number];
-  states: string[];
-  labels: [string, string, string][];
+  sub?: string;
+  x: number;
+  y: number;
+  lx: number;
+  ly: number;
+  anchor: "start" | "middle" | "end";
+  major: boolean;
 }
-export interface InsetCounty {
-  fips: string;
-  cls: string;
-  title: string;
-  href?: string;
-}
-export const INSETS: Inset[];
+export const TEXAS_VIEW: [number, number, number, number];
+export const TEXAS_HUBS: TexasHub[];
 export function box(d: string): {
   x0: number;
   x1: number;
   y0: number;
   y1: number;
 };
-export function insetSvg(
+export function regionForSlug(slug?: string | null): string | null;
+export function texasOverviewSvg(
   geo: unknown,
-  inset: Inset,
-  counties: InsetCounty[],
-  o?: { width?: number; idPrefix?: string; refs?: boolean },
+  o?: { idPrefix?: string; focusHub?: string | null; standalone?: boolean },
 ): string;
-export function miniMapSvg(geo: unknown, hostedFips: string[]): string;
+export function miniMapSvg(geo: unknown, hostedFips?: string[]): string;
