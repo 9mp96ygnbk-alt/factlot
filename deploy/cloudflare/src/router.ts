@@ -1344,6 +1344,7 @@ async function route(
     path === "/.well-known/agent-card.json" ||
     path === "/.well-known/mcp.json" ||
     path === "/.well-known/mcp/server-card.json" ||
+    path === "/.well-known/mcp-registry-auth" ||
     path === "/llms.txt" ||
     path === "/llms-full.txt"
   ) {
@@ -1354,7 +1355,13 @@ async function route(
       const asset = await env.ASSETS.fetch(
         new Request(new URL(path, `${site}/`), { method: request.method }),
       );
-      if (asset.ok) return withHeaders(asset, corsHeaders());
+      if (asset.ok) {
+        const extra =
+          path === "/.well-known/mcp-registry-auth"
+            ? { ...corsHeaders(), "content-type": "text/plain; charset=utf-8" }
+            : corsHeaders();
+        return withHeaders(asset, extra);
+      }
     }
   }
 
