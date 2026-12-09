@@ -613,6 +613,8 @@
           "snippet": {
             "format": "shell",
             "lines": [
+              "npx -y @factlot/mcp",
+              "# or offline release tarball:",
               "npx -y https://github.com/factlot/factlot/releases/download/v{VERSION}/factlot-mcp-standalone-{VERSION}.tgz"
             ]
           },

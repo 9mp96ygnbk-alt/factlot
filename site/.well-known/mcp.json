@@ -48,10 +48,11 @@
       "command": "npx",
       "args": [
         "-y",
-        "https://github.com/factlot/factlot/releases/download/v0.5.0/factlot-mcp-standalone-0.5.0.tgz"
+        "@factlot/mcp"
       ],
       "license": "Apache-2.0",
-      "repository": "https://github.com/factlot/factlot"
+      "repository": "https://github.com/factlot/factlot",
+      "npm": "https://www.npmjs.com/package/@factlot/mcp"
     }
   ]
 }
