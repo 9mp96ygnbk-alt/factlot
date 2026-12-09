@@ -174,7 +174,11 @@
     "example_case": "30-year fully amortizing at 6%, monthly, 30/360: payment 5,995.51 (standard annuity tables); the final payment trues up the cents",
     "vector_file": "amortization_schedule.json",
     "workbook": null,
-    "related": ["debt-sizing", "yield-maintenance-defeasance", "direct-capitalization"]
+    "related": [
+      "debt-sizing",
+      "yield-maintenance-defeasance",
+      "direct-capitalization"
+    ]
   },
   {
     "slug": "commercial-real-estate-irr",
@@ -185,7 +189,11 @@
     "example_case": "simple bond-like flows",
     "vector_file": "irr.json",
     "workbook": null,
-    "related": ["commercial-real-estate-npv", "dcf-pro-forma", "equity-waterfall"]
+    "related": [
+      "commercial-real-estate-npv",
+      "dcf-pro-forma",
+      "equity-waterfall"
+    ]
   },
   {
     "slug": "commercial-real-estate-npv",
@@ -229,7 +237,11 @@
     "example_case": "natural breakpoint",
     "vector_file": "percentage_rent.json",
     "workbook": null,
-    "related": ["cam-reconciliation", "net-effective-rent", "commercial-rent-schedule"]
+    "related": [
+      "cam-reconciliation",
+      "net-effective-rent",
+      "commercial-rent-schedule"
+    ]
   },
   {
     "slug": "capex-amortization-recovery",
@@ -240,7 +252,11 @@
     "example_case": "straight-line over 5 years with 8% interest on the declining balance, two tenants",
     "vector_file": "capex_recovery.json",
     "workbook": null,
-    "related": ["cam-reconciliation", "commercial-rent-schedule", "net-effective-rent"]
+    "related": [
+      "cam-reconciliation",
+      "commercial-rent-schedule",
+      "net-effective-rent"
+    ]
   },
   {
     "slug": "commercial-rent-schedule",

@@ -277,8 +277,6 @@ export interface Env {
   POSTAL_ADDRESS?: string;
   /** "true" turns watch lists on (watch.ts). Unset or anything else: off, tools unlisted, routes 404, no checks. */
   WATCH_LISTS_ENABLED?: string;
-  /** Optional Microsoft Clarity project ID (e.g. "q7x9k2m4p1"). When set, /try/telemetry.js loads Clarity for heatmaps and session replays. */
-  CLARITY_PROJECT_ID?: string;
   /** Watch-list storage (set by worker.ts over the LIMITER namespace). */
   WATCH?: WatchService;
 }

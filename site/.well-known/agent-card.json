@@ -45,7 +45,12 @@
     "reference": "https://github.com/factlot/factlot"
   },
   "defaultInputModes": ["application/json", "text/plain"],
-  "defaultOutputModes": ["application/json", "text/plain", "text/csv", "application/pdf"],
+  "defaultOutputModes": [
+    "application/json",
+    "text/plain",
+    "text/csv",
+    "application/pdf"
+  ],
   "skills": [
     {
       "id": "houston-cre-hcad-intelligence",

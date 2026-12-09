@@ -170,7 +170,7 @@ describe("the page shell", () => {
       assert.doesNotMatch(html, /<style\b|\sstyle=/);
       assert.doesNotMatch(
         html,
-        /(?:src|href)="https?:\/\/(?!factlot\.com|factlease\.com|github\.com\/factlot\/factlot)/,
+        /(?:src|href)="https?:\/\/(?!factlot\.com|record\.factlot\.com|factlease\.com|github\.com\/factlot|www\.npmjs\.com\/package\/@factlot)/,
       );
     }
   });
@@ -551,17 +551,17 @@ describe("the brand images", () => {
 // page changes its hash: update it in the same commit as the change, on purpose.
 const LEGAL_TEXT = {
   "privacy.html":
-    "a998958acd3583d7380dfed93340b32cd645e451080740c8931339e201c059df",
+    "4cabc4dfb39d25a9866a190f9270e599d2542b560a7f24a3f24bc1f5cc7c45b6",
   "terms.html":
-    "827a2e13661cbb76f52050b80f098fadf1c87327fa4f218d345f354235aa8f92",
+    "a1f072d67b272bbe13f5e0930a9ad3ace471a0bbf01df32d0b50778d95fb3d45",
 };
 // The same pages' <main>, byte for byte: every tag, attribute and link target as well as the
 // words. Only the chrome outside <main> was meant to change when the pages took the shell.
 const LEGAL_MAIN = {
   "privacy.html":
-    "d2c5ead67e45f46890990636a4163bfcadc7ed7264e7270075205a44e940a46f",
+    "a1b542a46a8b3c9c6b71299264ce8bb42651606c3c3cdbdf816a887bcb917e35",
   "terms.html":
-    "91e6c61d2632a142bfe5420f1191d2738251aeed55371fbdfce65e5c0ace24fe",
+    "ab5092c79ea9e7b65411276a1afef8177bbe04566d27d395edd80506c4e34e9a",
 };
 const mainOf = (html: string) =>
   /<main\b[^>]*>([\s\S]*?)<\/main>/.exec(html)![1]!;
@@ -1048,7 +1048,7 @@ describe("the built site", () => {
       )!;
       assert.equal(
         words(lede[1]!),
-        "The tools are open source and free to run yourself, with no limits. The hosted endpoint at https://api.factlot.com saves you running it.",
+        "The core calculators, IDs, rules, document checks, and MCP server are open source (Apache-2.0 / MIT) and free to run yourself with no limits. These Hosted API &amp; MCP plans cover the managed endpoint at https://api.factlot.com (including the hosted registry, reports, and optional model-backed tools).",
       );
       assert.ok(lede[2]!.startsWith('<div class="plans">'));
       assert.ok(

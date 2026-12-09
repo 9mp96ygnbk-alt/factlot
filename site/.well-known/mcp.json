@@ -46,10 +46,7 @@
     {
       "type": "stdio",
       "command": "npx",
-      "args": [
-        "-y",
-        "@factlot/mcp"
-      ],
+      "args": ["-y", "@factlot/mcp"],
       "license": "Apache-2.0",
       "repository": "https://github.com/factlot/factlot",
       "npm": "https://www.npmjs.com/package/@factlot/mcp"

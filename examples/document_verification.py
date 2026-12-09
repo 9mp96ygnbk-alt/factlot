@@ -3,7 +3,7 @@
 The lease, amendment and estoppel below are SYNTHETIC test text written for this example. They
 are not real documents and describe no real parties or property.
 
-    pip install "git+https://github.com/9mp96ygnbk-alt/factlot.git#subdirectory=python"
+    pip install "git+https://github.com/factlot/factlot.git#subdirectory=python"
     python3 examples/document_verification.py
 
 In a real run the page text comes from your PDF's text layer (or OCR) and the candidates come

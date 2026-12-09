@@ -11,10 +11,11 @@ from. Free to use hosted, free to run yourself, open source.
 
 [![CI](https://github.com/factlot/factlot/actions/workflows/ci.yml/badge.svg)](https://github.com/factlot/factlot/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/factlot/factlot?sort=semver)](https://github.com/factlot/factlot/releases/latest)
+[![npm](https://img.shields.io/npm/v/%40factlot%2Fmcp?label=%40factlot%2Fmcp)](https://www.npmjs.com/package/@factlot/mcp)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-com.factlot%2Ffactlot-blue)](https://registry.modelcontextprotocol.io/v0.1/servers?search=com.factlot/factlot)
 [![Hosted MCP](https://img.shields.io/badge/hosted%20MCP-api.factlot.com%2Fmcp-brightgreen)](https://api.factlot.com/)
 [![FactLot MCP connector](https://glama.ai/mcp/connectors/io.github.9mp96ygnbk-alt/factlot/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.9mp96ygnbk-alt/factlot)
-[![9mp96ygnbk-alt/factlot MCP server](https://glama.ai/mcp/servers/9mp96ygnbk-alt/factlot/badges/score.svg)](https://glama.ai/mcp/servers/9mp96ygnbk-alt/factlot)
+[![FactLot MCP server](https://glama.ai/mcp/servers/9mp96ygnbk-alt/factlot/badges/score.svg)](https://glama.ai/mcp/servers/9mp96ygnbk-alt/factlot)
 [![License](https://img.shields.io/badge/license-Apache--2.0%20%2F%20MIT-lightgrey)](LICENSE)
 
 ## Try it in ten seconds
@@ -50,14 +51,14 @@ government-tenant leases, not market comps for every use. Search them from any a
 
 ## Connect your agent
 
-| Client                         | How                                                                                                                                                                                                                                        |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Client                         | How                                                                                                                                                                                                                                 |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Claude Code plugin             | `/plugin marketplace add factlot/factlot`, then `/plugin install factlot@factlot`: twelve CRE skills (loan sizing, lease economics, CAM, ASC 842, returns and more) wired to the hosted tools ([plugin](plugins/factlot/README.md)) |
-| Claude Code                    | `claude mcp add --transport http factlot https://api.factlot.com/mcp`                                                                                                                                                                      |
+| Claude Code                    | `claude mcp add --transport http factlot https://api.factlot.com/mcp`                                                                                                                                                               |
 | Claude (web and Desktop)       | Customize, then Connectors, then + Add, then Add custom connector: `https://api.factlot.com/mcp`. Or open [`factlot-0.5.0.mcpb`](https://github.com/factlot/factlot/releases/download/v0.5.0/factlot-0.5.0.mcpb)                    |
-| ChatGPT                        | Developer mode app with `https://api.factlot.com/mcp`, or a Custom GPT Action importing `https://api.factlot.com/openapi-3.0.json`                                                                                                         |
-| Cursor, VS Code, other clients | Remote MCP URL `https://api.factlot.com/mcp` ([guides](connectors/README.md))                                                                                                                                                              |
-| Any MCP client, run locally    | `npx -y @factlot/mcp` (Node.js 22.6+, published on npm, no network calls)                                                                                                                                                                     |
+| ChatGPT                        | Developer mode app with `https://api.factlot.com/mcp`, or a Custom GPT Action importing `https://api.factlot.com/openapi-3.0.json`                                                                                                  |
+| Cursor, VS Code, other clients | Remote MCP URL `https://api.factlot.com/mcp` ([guides](connectors/README.md))                                                                                                                                                       |
+| Any MCP client, run locally    | `npx -y @factlot/mcp` (Node.js 22.6+, published on npm, no network calls)                                                                                                                                                           |
 | Python agents                  | `pip install "git+https://github.com/factlot/factlot.git@v0.5.0#subdirectory=python"`                                                                                                                                               |
 | Self-hosted REST and MCP       | `docker run -p 8787:8787 ghcr.io/factlot/factlot:0.5.0`                                                                                                                                                                             |
 
@@ -184,14 +185,15 @@ Every surface serves the same tools, generated from one catalog. See **[connecto
 
 ## Quick start: use FactLot from an agent
 
-FactLot is not on npm or PyPI yet. These work without either: they run the stdio MCP server
-from a GitHub release, from a clone, or in Docker. On every release tag the release workflows
+`@factlot/mcp` is published on npm (`npx -y @factlot/mcp`, Node.js 22.6+); the Python SDK installs
+from git and is not on PyPI yet. You can also run the stdio MCP server from a standalone GitHub
+release tarball, from a local clone, or in Docker. On every release tag the release workflows
 install each release file the way a user would and test it, and test the Docker image; the last
 hand-run pass over every install path was made on version 0.1.0
 ([install verification](docs/install-verification.md) says what it covered).
 
 ```bash
-# From the GitHub release: one file, dependencies bundled
+# From npm (live): runs the local stdio MCP server with no network calls
 claude mcp add factlot -- npx -y @factlot/mcp
 
 # From a clone

@@ -59,8 +59,7 @@ const manifest = {
     "FactLot gives Claude trusted tools for commercial real estate work: rent schedules, net effective rent, lease proposal comparison, CAM reconciliation with explicit cap methods, percentage rent, loan sizing, WALT, NPV, and IRR, each with a step-by-step audit trail and a versioned formula ID; canonical FactLot IDs for parcels, legal entities, suites, and documents; and validation of facts with source citations and AI-use rights. Everything runs locally on your computer: no account, no API key, and no data leaves your machine.",
   author: { name: "FactLot contributors", url: "https://factlot.com" },
   homepage: "https://factlot.com",
-  documentation:
-    "https://github.com/factlot/factlot/blob/main/docs/agents.md",
+  documentation: "https://github.com/factlot/factlot/blob/main/docs/agents.md",
   repository: { type: "git", url: "https://github.com/factlot/factlot" },
   license: "Apache-2.0",
   keywords: [

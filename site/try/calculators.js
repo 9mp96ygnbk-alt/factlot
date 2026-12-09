@@ -164,9 +164,15 @@
       if (v.walt_years != null)
         kpis.push(["WALT (Years)", v.walt_years.toFixed(2) + " yrs"]);
       if (v.area_weighted_years != null)
-        kpis.push(["Area-Weighted WALT", v.area_weighted_years.toFixed(2) + " yrs"]);
+        kpis.push([
+          "Area-Weighted WALT",
+          v.area_weighted_years.toFixed(2) + " yrs",
+        ]);
       if (v.rent_weighted_years != null)
-        kpis.push(["Rent-Weighted WALT", v.rent_weighted_years.toFixed(2) + " yrs"]);
+        kpis.push([
+          "Rent-Weighted WALT",
+          v.rent_weighted_years.toFixed(2) + " yrs",
+        ]);
       if (v.active_leases != null)
         kpis.push(["Active Leases", String(v.active_leases)]);
     } else if (slug === "dcf-pro-forma") {
@@ -182,13 +188,23 @@
       if (v.gp && v.gp.total_distributions != null)
         kpis.push(["GP Distributions", fmtMoney(v.gp.total_distributions)]);
       if (v.lp && v.lp.equity_multiple != null)
-        kpis.push(["LP Equity Multiple", v.lp.equity_multiple.toFixed(2) + "x"]);
+        kpis.push([
+          "LP Equity Multiple",
+          v.lp.equity_multiple.toFixed(2) + "x",
+        ]);
       if (v.gp && v.gp.equity_multiple != null)
-        kpis.push(["GP Equity Multiple", v.gp.equity_multiple.toFixed(2) + "x"]);
+        kpis.push([
+          "GP Equity Multiple",
+          v.gp.equity_multiple.toFixed(2) + "x",
+        ]);
     } else if (slug === "renew-vs-relocate") {
       if (v.recommendation)
-        kpis.push(["Lower-Cost Option", String(v.recommendation).toUpperCase()]);
-      if (v.renew_npv != null) kpis.push(["Renew NPV Cost", fmtMoney(v.renew_npv)]);
+        kpis.push([
+          "Lower-Cost Option",
+          String(v.recommendation).toUpperCase(),
+        ]);
+      if (v.renew_npv != null)
+        kpis.push(["Renew NPV Cost", fmtMoney(v.renew_npv)]);
       if (v.relocate_npv != null)
         kpis.push(["Relocate NPV Cost", fmtMoney(v.relocate_npv)]);
       if (v.npv_savings != null)
@@ -325,7 +341,8 @@
           if (serialized.length <= 1800) {
             var params = new URLSearchParams();
             params.set("state", serialized);
-            shareUrl = location.origin + location.pathname + "?" + params.toString();
+            shareUrl =
+              location.origin + location.pathname + "?" + params.toString();
             try {
               history.replaceState(null, "", "?" + params.toString());
             } catch {
@@ -340,7 +357,8 @@
               if (shareMsg) shareMsg.textContent = "Copied shareable URL!";
             })
             .catch(function () {
-              if (shareMsg) shareMsg.textContent = "URL updated in address bar.";
+              if (shareMsg)
+                shareMsg.textContent = "URL updated in address bar.";
             });
         } else if (shareMsg) {
           shareMsg.textContent = "URL updated in address bar.";
@@ -989,9 +1007,21 @@
         year: 2026,
         pro_rata_share: numVal("share", 10) / 100,
         expenses: [
-          { category: "real estate taxes", amount: numVal("tax", 300000), controllable: false },
-          { category: "insurance", amount: numVal("ins", 50000), controllable: false },
-          { category: "janitorial", amount: numVal("jan", 200000), variable: true },
+          {
+            category: "real estate taxes",
+            amount: numVal("tax", 300000),
+            controllable: false,
+          },
+          {
+            category: "insurance",
+            amount: numVal("ins", 50000),
+            controllable: false,
+          },
+          {
+            category: "janitorial",
+            amount: numVal("jan", 200000),
+            variable: true,
+          },
           { category: "repairs & maintenance", amount: numVal("rm", 150000) },
         ],
         estimates_paid: numVal("est", 60000),
@@ -1003,7 +1033,11 @@
         payload.cap = {
           method: "compounding_from_base",
           rate: capRate,
-          reference_amount: Math.round((numVal("jan", 200000) + numVal("rm", 150000)) * (numVal("share", 10) / 100) * 0.85),
+          reference_amount: Math.round(
+            (numVal("jan", 200000) + numVal("rm", 150000)) *
+              (numVal("share", 10) / 100) *
+              0.85,
+          ),
           years_elapsed: 3,
         };
       }
@@ -1011,8 +1045,28 @@
     }
 
     var presets = {
-      office: { share: 10, tax: 300000, ins: 50000, jan: 200000, rm: 150000, occ: 80, target: 95, cap: 5, est: 60000 },
-      retail: { share: 18, tax: 185000, ins: 42000, jan: 45000, rm: 95000, occ: 96, target: 95, cap: 5, est: 64000 },
+      office: {
+        share: 10,
+        tax: 300000,
+        ins: 50000,
+        jan: 200000,
+        rm: 150000,
+        occ: 80,
+        target: 95,
+        cap: 5,
+        est: 60000,
+      },
+      retail: {
+        share: 18,
+        tax: 185000,
+        ins: 42000,
+        jan: 45000,
+        rm: 95000,
+        occ: 96,
+        target: 95,
+        cap: 5,
+        est: 64000,
+      },
     };
     mount.querySelectorAll("[data-preset]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -1071,7 +1125,11 @@
           new_debt: numVal("ndebt", 1400000),
         },
         identified_properties: [
-          { name: "Replacement Asset", fair_market_value: rprice, received: true },
+          {
+            name: "Replacement Asset",
+            fair_market_value: rprice,
+            received: true,
+          },
         ],
       };
     }
@@ -1249,7 +1307,8 @@
 
     function freeList(n) {
       var a = [];
-      for (var i = 1; i <= Math.min(24, Math.max(0, Math.round(n))); i++) a.push(i);
+      for (var i = 1; i <= Math.min(24, Math.max(0, Math.round(n))); i++)
+        a.push(i);
       return a;
     }
     function collect() {

@@ -4,8 +4,7 @@
  * Accepts tiny JSON beacons from factlot.com (same-origin) and factlease.com (CORS), strips any
  * automated crawler traffic, normalizes every dimension to a bounded slug (<=32 chars, no PII, no
  * IP addresses, no emails or query strings), and records counts into the existing usage counters
- * (KV + Workers Analytics Engine). On initial page views, also returns the optional Microsoft
- * Clarity project ID (CLARITY_PROJECT_ID) when configured.
+ * (KV + Workers Analytics Engine). No third-party scripts or cookies are loaded.
  */
 import type { Env } from "./types.ts";
 import { countEvent } from "./usage.ts";
@@ -14,8 +13,6 @@ const MAX_BODY_BYTES = 2048;
 
 const BOT_UA =
   /bot|crawl|spider|slurp|headless|lighthouse|pingdom|uptime|pagespeed|curl\/|wget\/|python-requests|go-http-client|chatgpt-user|claudebot|perplexitybot|oai-searchbot|gptbot|bytespider|semrush|ahrefs|mj12bot/i;
-
-const CLARITY_ID_RE = /^[a-z0-9]{6,20}$/i;
 
 const ALLOWED_REFS = new Set([
   "direct",
@@ -52,12 +49,6 @@ const ALLOWED_ENGAGE_KINDS = new Set([
   "copy_cmd",
   "outbound",
 ]);
-
-export function validClarityId(raw: unknown): string | null {
-  if (typeof raw !== "string") return null;
-  const trimmed = raw.trim();
-  return CLARITY_ID_RE.test(trimmed) ? trimmed : null;
-}
 
 /** Compact, human-readable slug bounded to 32 chars so usage.ts dim() never collapses it to "other". */
 export function telemetrySlug(raw: unknown, fallback = "other"): string {
@@ -126,10 +117,8 @@ export async function telemetryRoute(
     return new Response(null, { status: 204, headers: cors });
   }
 
-  const clarity = validClarityId(env.CLARITY_PROJECT_ID);
-
   if (request.method === "GET") {
-    return new Response(JSON.stringify({ ok: true, clarity }), {
+    return new Response(JSON.stringify({ ok: true }), {
       status: 200,
       headers: {
         "content-type": "application/json; charset=utf-8",
@@ -189,7 +178,7 @@ export async function telemetryRoute(
         telemetrySlug(payload.utm_c, "none"),
       ]);
     }
-    return new Response(JSON.stringify({ ok: true, clarity }), {
+    return new Response(JSON.stringify({ ok: true }), {
       status: 200,
       headers: {
         "content-type": "application/json; charset=utf-8",

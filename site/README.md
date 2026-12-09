@@ -1,14 +1,14 @@
 # factlot.com
 
 The site is static HTML with no framework, no external scripts, stylesheets or fonts, and no
-tracking. Its two typefaces are served from the site itself: Instrument Sans and Geist Mono, as
-variable Latin `woff2` files in `site/fonts/`, each under the SIL Open Font License 1.1 with its
-licence text beside it. The
-`<script>` elements are `application/ld+json` blocks (schema.org data), which the browser does not
-execute, and one same-origin file, `/try/freekey.js`, on the pricing and MCP server pages, which
-shows the free-key link when the API offers a free key. The build fails on any other script. The
-site has no lookup form: the address lookup at `/try/` and `/lookup/` was withdrawn on
-14 November 2026; the Worker sends `/try/` to `/texas/` and `/lookup/` to `/coverage/`.
+third-party tracking or cookies. Its two typefaces are served from the site itself: Instrument Sans
+and Geist Mono, as variable Latin `woff2` files in `site/fonts/`, each under the SIL Open Font
+License 1.1 with its licence text beside it. The `<script>` elements are `application/ld+json`
+blocks (schema.org data), which the browser does not execute, and same-origin scripts under `/try/`
+(`/try/freekey.js`, `/try/calculators.js`, `/try/hcad-lookup.js`, and cookie-free first-party
+aggregate telemetry `/try/telemetry.js`). The build fails on any external script. The site has no
+lookup form: the address lookup at `/try/` and `/lookup/` was withdrawn on 14 November 2026; the
+Worker sends `/try/` to `/texas/` and `/lookup/` to `/coverage/`.
 
 - `site/` holds the hand-written pages (`index.html`, `privacy.html`, `terms.html`, `404.html`),
   `styles.css`, `fonts/`, icons, `robots.txt`, the IndexNow key file, and `llms.txt` (a copy of the

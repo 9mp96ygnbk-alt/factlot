@@ -3,7 +3,7 @@
 How FactLot's hosted service is run, what it keeps and does not keep, how keys and secrets are
 handled, and what is not in place yet. Everything here can be checked in this repository or on the
 live service; where a claim rests on a GitHub setting or on a live response instead, the text says
-so. Written 7 November 2026; the free key and the daily usage totals added 13 November 2026. The same text is on [factlot.com/security](https://factlot.com/security/).
+so. Written 7 November 2026; updated 9 December 2026 (first-party cookie-free telemetry, npm publication of `@factlot/mcp`, and zero third-party analytics scripts). The same text is on [factlot.com/security](https://factlot.com/security/).
 
 Related: [service status](https://factlot.com/status/), [service levels](sla.md),
 [how the numbers are proven](https://factlot.com/assurance/), the vulnerability policy in
@@ -60,8 +60,9 @@ Not stored or logged:
 - Request headers (the key is read to authorise, then dropped)
 - IP addresses in usage records
 - API keys in readable form
-- Cookies, tracking or third-party analytics on factlot.com (page views are counted in daily totals
-  only; see the privacy notice)
+- Third-party analytics, advertising trackers, or analytics cookies on factlot.com (aggregate
+  first-party interaction counts via `/try/telemetry.js` use tab-scoped `sessionStorage` only, with
+  no cookies and no PII; see the [privacy notice](https://factlot.com/privacy))
 
 Stored:
 
@@ -157,13 +158,16 @@ names the provider and says how long it may keep what it receives. Lease extract
 - `main` requires the three CI checks to pass before a change merges, and force pushes and deletions
   of `main` are blocked (a repository setting, checked on 7 November 2026). The maintainer is the sole
   code owner and can override these rules.
-- Releases are published as GitHub release assets. The release workflow can publish to npm with
-  provenance and to PyPI with trusted publishing; the packages are not on those registries yet.
+- Releases are published as GitHub release assets, and `@factlot/mcp` is published on npm
+  ([npmjs.com/package/@factlot/mcp](https://www.npmjs.com/package/@factlot/mcp)). The Python SDK
+  installs from git and is not published on PyPI yet.
 
 ## What you can review
 
 The Worker that serves the hosted API, its billing and rate-limit code, the registry Worker, the
-calculators, the collector and every workflow are in this repository under Apache-2.0 and MIT. What is
+calculators, the collector and every workflow are in this repository under Apache-2.0 and MIT. The
+separate FactLot OS multi-tenant application (`record.factlot.com`) is source-available under
+FSL-1.1-Apache-2.0 at [github.com/factlot/factlot-os](https://github.com/factlot/factlot-os). What is
 not public: the registry data pack the registry Worker serves, the maintainers' private release drafts
 of raw source files (they name natural persons; see below), and the secrets. The repository does not
 publish a reproducible-build proof that the deployed Worker equals a given commit.
@@ -197,9 +201,11 @@ repository's Security tab ("Report a vulnerability").
   your network, self-host: the same tools run on your machine and make no network calls. Please do not
   email confidential documents to us.
 - The API does not send a `Strict-Transport-Security` header, and the static site sends no
-  `Content-Security-Policy` header (its only script is a same-origin file, /try/freekey.js, that
-  shows the free key link when the API offers it). The plain-HTTP redirect above is what
-  protects first visits.
+  `Content-Security-Policy` header. The static site loads only same-origin scripts for optional
+  interactive features (`/try/freekey.js`, `/try/calculators.js`, `/try/hcad-lookup.js`) and
+  cookie-free first-party aggregate page counts (`/try/telemetry.js` -> `/v1/telemetry`, as
+  described in [factlot.com/privacy](https://factlot.com/privacy)), with zero third-party scripts or
+  trackers. The plain-HTTP redirect above is what protects first visits.
 - Enterprise customers can ask about a signed data-processing agreement and private deployment
   (contact@factlot.com); neither is published terms today.
 

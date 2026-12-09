@@ -138,9 +138,9 @@
         <code
           >npx -y
           https://github.com/factlot/factlot/releases/download/v{{VERSION}}/factlot-mcp-standalone-{{VERSION}}.tgz</code
-        >; the local server makes no network calls). This
-        is release v{{VERSION}}. Its next release brings what the hosted server
-        already runs: the tools <code>registry_lookup_batch</code>,
+        >; the local server makes no network calls). This is release
+        v{{VERSION}}. Its next release brings what the hosted server already
+        runs: the tools <code>registry_lookup_batch</code>,
         <code>registry_recorded_facts</code>,
         <code>audit_expense_statement</code>,
         <code>audit_expense_portfolio</code>, <code>estoppel_prepare</code>,
@@ -167,10 +167,7 @@
     <tr>
       <th scope="row">Docker</th>
       <td>
-        <code
-          >docker run -p 8787:8787
-          ghcr.io/factlot/factlot:{{VERSION}}</code
-        >
+        <code>docker run -p 8787:8787 ghcr.io/factlot/factlot:{{VERSION}}</code>
         serves MCP at <code>/mcp</code> and REST at <code>/v1</code>.
       </td>
     </tr>
@@ -179,8 +176,7 @@
 <p class="small">
   Menu names change between client releases; the URL stays the same. Per-client
   guides:
-  <a
-    href="https://github.com/factlot/factlot/blob/main/connectors/README.md"
+  <a href="https://github.com/factlot/factlot/blob/main/connectors/README.md"
     >connectors</a
   >.
 </p>
@@ -224,8 +220,7 @@
     XLSX workbook, a PDF or an ICS calendar from a tool result, by code with no
     model. It returns a download link that works 24 hours, after which the file
     is deleted. 3 a month free per IP address, 50 on Pro, 1,000 on Team. See the
-    <a
-      href="https://github.com/factlot/factlot/blob/main/docs/reports.md"
+    <a href="https://github.com/factlot/factlot/blob/main/docs/reports.md"
       >reports guide</a
     >.
   </li>
@@ -286,8 +281,7 @@
 </ul>
 <p class="small">
   Full definitions with every input described:
-  <a
-    href="https://github.com/factlot/factlot/blob/main/spec/schemas/tools.json"
+  <a href="https://github.com/factlot/factlot/blob/main/spec/schemas/tools.json"
     >tools.json</a
   >
   · REST and OpenAPI:
@@ -307,7 +301,9 @@
   your client, and sending a key.
 </p>
 
-<h2 id="cre-prompts">Commercial real estate MCP prompts for Claude, Cursor &amp; ChatGPT</h2>
+<h2 id="cre-prompts">
+  Commercial real estate MCP prompts for Claude, Cursor &amp; ChatGPT
+</h2>
 <p>
   Unlike closed enterprise CRE data feeds, FactLot is published in
   <a href="https://claude.ai/directory/factlot" rel="noopener"

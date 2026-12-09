@@ -30,10 +30,10 @@ Send a descriptive `User-Agent` header from scripts (for example `my-agent/1.0`)
 can tell your traffic from a script's and contact you if it misbehaves. Default library agents,
 including Python's `urllib`, are accepted.
 
-> **What works today.** FactLot is not on npm or PyPI yet. Each section
-> below lists the commands that work now first: from a clone, from git, or from the files
-> attached to each [GitHub release](https://github.com/factlot/factlot/releases). The
-> `npx -y @factlot/mcp` and `pip install factlot` forms are marked **after first publish**.
+> **What works today.** `@factlot/mcp` is published on npm (`npx -y @factlot/mcp`, Node.js 22.6+);
+> the Python SDK installs from git and is not on PyPI yet (`pip install factlot` is marked
+> **after first PyPI publish**). Standalone release tarballs and the Desktop `.mcpb` bundle are also
+> attached to each [GitHub release](https://github.com/factlot/factlot/releases).
 > The latest release is `v0.5.0`. The next release brings what the hosted server already runs: the tools `registry_lookup_batch`, `registry_recorded_facts`, `audit_expense_statement`, `audit_expense_portfolio`, `estoppel_prepare`, `rent_roll_certify`, `fact_package_send` and `fact_package_status`, new inputs on existing tools (`registry_search_address` `address`, `city`, `state`, `postal_code` and `county_fips`; `registry_coverage` `fields`; `same_building_class`, `same_local_use_code` and `local_use_codes` on the equity-candidate tools; `address` and `label` on the subject and comparables of `calc_tx_unequal_appraisal`; `as_of` on the Texas deadline rules), and MCP resources and prompts. `report_create`, the account tools and the model-backed tools are hosted only.
 > On every release tag the release
 > workflows install each release file the way a user would and test it; the last hand-run pass

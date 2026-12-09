@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  normalizeTelemetryPath,
-  telemetryRoute,
-  validClarityId,
-} from "./telemetry.ts";
+import { normalizeTelemetryPath, telemetryRoute } from "./telemetry.ts";
 import type { Env } from "./types.ts";
 import { resetUsageForTests } from "./usage.ts";
 
@@ -62,19 +58,12 @@ describe("telemetry route (/v1/telemetry)", () => {
     );
   });
 
-  it("validates Microsoft Clarity project IDs safely", () => {
-    assert.equal(validClarityId("q7x9k2m4p1"), "q7x9k2m4p1");
-    assert.equal(validClarityId("  abc12345  "), "abc12345");
-    assert.equal(validClarityId(""), null);
-    assert.equal(validClarityId("<script>alert(1)</script>"), null);
-  });
-
-  it("records view, click, engage, funnel, and UTM events and returns clarity ID", async () => {
+  it("records view, click, engage, funnel, and UTM events without third-party trackers", async () => {
     resetUsageForTests({
       now: () => Date.UTC(2026, 11, 8, 22, 0, 0),
       sleep: async () => {},
     });
-    const { env, ae } = fakeEnv({ CLARITY_PROJECT_ID: "factlot123" });
+    const { env, ae } = fakeEnv();
 
     const viewRes = await telemetryRoute(
       new Request("https://factlot.com/v1/telemetry", {
@@ -97,8 +86,8 @@ describe("telemetry route (/v1/telemetry)", () => {
       { "access-control-allow-origin": "*" },
     );
     assert.equal(viewRes.status, 200);
-    const body = (await viewRes.json()) as { ok: boolean; clarity: string };
-    assert.deepEqual(body, { ok: true, clarity: "factlot123" });
+    const body = (await viewRes.json()) as { ok: boolean };
+    assert.deepEqual(body, { ok: true });
 
     const clickRes = await telemetryRoute(
       new Request("https://factlot.com/v1/telemetry", {

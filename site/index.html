@@ -69,9 +69,11 @@
               "url": "https://factlease.com/"
             },
             "sameAs": [
+              "https://github.com/factlot",
               "https://github.com/factlot/factlot",
               "https://github.com/factlot/factlot-core",
               "https://github.com/factlot/factlot-os",
+              "https://www.npmjs.com/package/@factlot/mcp",
               "https://record.factlot.com"
             ]
           },
@@ -161,7 +163,7 @@
                 "name": "Is FactLot open source?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. FactLot follows a three-layer open-core architecture: Layer 1 (factlot-core, Apache 2.0) contains canonical IDs, deterministic underwriting calculators, RFC 6962 custody proofs, and MCP tools; Layer 2 (factlot-os, FSL 1.1) provides the self-hostable multi-tenant PostgreSQL 17 RLS CRE operating system; Layer 3 is FactLot Cloud."
+                  "text": "FactLot uses an open-core model. The core fact layer (github.com/factlot/factlot and factlot-core: 26 calculators, canonical IDs, schemas, rules, document verification, and @factlot/mcp) is open source under Apache-2.0 and MIT. FactLot OS (github.com/factlot/factlot-os, the multi-tenant CRE workspace) is source-available under FSL-1.1-Apache-2.0 (free for internal use; converts to Apache-2.0 after two years). Hosted-only features on api.factlot.com include the 87-county registry data pack, report_create, account tools, and optional model-backed tools."
                 }
               }
             ]
@@ -1113,12 +1115,19 @@
             </dd>
             <dt>Is FactLot open source?</dt>
             <dd>
-              Yes. FactLot follows a three-layer open-core architecture: Layer 1
-              (<code>factlot-core</code>, Apache 2.0) contains canonical IDs,
-              deterministic underwriting calculators, RFC 6962 custody proofs,
-              and MCP tools; Layer 2 (<code>factlot-os</code>, FSL 1.1) provides
-              the self-hostable multi-tenant PostgreSQL 17 RLS CRE operating
-              system; Layer 3 is FactLot Cloud.
+              FactLot uses an open-core model. The core fact layer (<code
+                >factlot</code
+              >
+              and <code>factlot-core</code>, Apache-2.0 and MIT) — calculators,
+              canonical IDs, schemas, rules, local document checks, and
+              <code>@factlot/mcp</code> — is open source and runs offline with
+              no network calls. <code>factlot-os</code> (the multi-tenant
+              PostgreSQL 17 RLS CRE workspace) is source-available under
+              FSL-1.1-Apache-2.0 (free for internal use; converts to Apache-2.0
+              after two years). Hosted-only services on
+              <code>api.factlot.com</code> include the 87-county registry data
+              pack, <code>report_create</code>, account tools, and optional
+              model-backed tools.
             </dd>
           </dl>
         </div>
@@ -1385,11 +1394,19 @@
       <section class="band" id="pricing" aria-labelledby="pricing-title">
         <div class="wrap">
           <div class="sec-head">
-            <h2 id="pricing-title">Pricing</h2>
+            <h2 id="pricing-title">Hosted API &amp; MCP Pricing</h2>
             <p>
-              The tools are open source and free to run yourself, with no
-              limits. The hosted endpoint at
-              <code>https://api.factlot.com</code> saves you running it.
+              The core calculators, IDs, rules, document checks, and MCP server
+              are open source (Apache-2.0 / MIT) and free to run yourself with
+              no limits. The hosted endpoint at
+              <code>https://api.factlot.com</code> adds the 87-county
+              public-record registry, hosted reports, and optional model-backed
+              tools. Need multi-seat brokerage workspaces and custom-domain
+              sites? See
+              <a href="https://record.factlot.com/#growth" rel="noopener"
+                >FactLot OS Workspace Plans</a
+              >
+              (same 5,000 Pro and 100,000 Team monthly API/MCP quotas).
             </p>
           </div>
           <div class="plans">
@@ -1570,13 +1587,23 @@
       <section id="open-source" aria-labelledby="os-title">
         <div class="wrap two-col">
           <div>
-            <h2 id="os-title">Open source</h2>
+            <h2 id="os-title">Open source &amp; licensing</h2>
             <p>
-              Every tool is open source and self-hostable, which matters when
-              leases are confidential. The hosted endpoint runs the same code.
+              The core fact layer — calculators, IDs, rules, document
+              verification, and the local MCP server (<code>@factlot/mcp</code>)
+              — is open source under Apache-2.0 and MIT and runs on your own
+              machine with no network calls when leases are confidential.
+              FactLot OS is source-available under FSL-1.1-Apache-2.0, and
+              several cloud conveniences (<code>report_create</code>, account
+              tools, model-backed tools, and the prebuilt 87-county registry
+              pack) are hosted-only on <code>api.factlot.com</code>.
             </p>
             <p class="linkrow">
-              <a href="https://github.com/factlot/factlot">Source</a>
+              <a href="https://github.com/factlot">GitHub Org</a>
+              ·
+              <a href="https://github.com/factlot/factlot">Core Source</a>
+              ·
+              <a href="https://www.npmjs.com/package/@factlot/mcp">npm</a>
               ·
               <a
                 href="https://github.com/factlot/factlot/blob/main/CONTRIBUTING.md"
@@ -1595,16 +1622,27 @@
           </div>
           <ul class="plain toollist">
             <li>
-              <strong>Schema and SDKs</strong>: <code>@factlot/schema</code>,
-              <code>@factlot/tools</code> and the client SDKs. MIT.
+              <strong>Core fact layer (open source)</strong>:
+              <code>@factlot/schema</code>, <code>@factlot/tools</code> and
+              client SDKs (<strong>MIT</strong>); calculators, IDs, rules, local
+              document checks, <code>@factlot/mcp</code>, remote connector, and
+              ingest/registry code (<strong>Apache-2.0</strong>).
             </li>
             <li>
-              <strong>Platform</strong>: calculators, IDs, rules, the MCP
-              server, the remote connector, and the ingest and registry code.
-              Apache-2.0.
+              <strong>FactLot OS (source-available)</strong>: multi-tenant
+              PostgreSQL 17 RLS brokerage &amp; owner workspaces at
+              <a href="https://github.com/factlot/factlot-os" rel="noopener"
+                >github.com/factlot/factlot-os</a
+              >
+              (<strong>FSL-1.1-Apache-2.0</strong> — free for internal use;
+              converts to Apache-2.0 two years after release).
             </li>
             <li>
-              <strong>Hosted</strong>: <code>https://api.factlot.com</code>,
+              <strong>Hosted API &amp; Cloud</strong>:
+              <code>https://api.factlot.com</code> hosts the 87-county
+              (1,099,275-parcel) registry pack plus hosted-only tools
+              (<code>report_create</code>, <code>account_*</code>,
+              <code>doc_extract_lease</code>, <code>report_narrative</code>),
               free at {{PLAN_FREE_RPM}} requests a minute, with paid plans for
               higher limits. Registry lookups are on every plan:
               {{PLAN_FREE_LOOKUPS_DAY}} a day free, {{PLAN_PRO_LOOKUPS}} a month

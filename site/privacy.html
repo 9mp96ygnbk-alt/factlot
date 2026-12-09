@@ -25,7 +25,7 @@
         <div class="wrap">
           <h1>Privacy</h1>
           <p class="small">
-            Effective 8 December 2026. The revision history is at the end.
+            Effective 9 December 2026. The revision history is at the end.
           </p>
           <p>
             FactLot collects as little as it can. This notice covers
@@ -52,37 +52,34 @@
           <h2 id="collect">What we collect</h2>
           <h3>The website</h3>
           <p>
-            factlot.com uses no advertising trackers and sells no visitor data.
-            FactLot's own server counts page views, aggregate navigation and CTA
-            clicks, scroll depth, calculator/tool interactions, traffic source
-            categories (such as search engines or AI assistants), and anonymous
-            tab-scoped funnel milestones in daily totals only: how many requests
-            and interactions each group of pages received in a day, and an
-            estimate of how many distinct visitors there were, made from a
-            one-way hash of the IP address that changes every day. Those
-            first-party counts hold no IP address, no email, no typed calculator
-            values, and nothing that identifies a visitor across days, and are
-            deleted after 40 days (90 days in Workers Analytics Engine). The
-            site's first-party script (<code>/try/telemetry.js</code>) sends
-            those aggregate interaction beacons to
-            <code>/v1/telemetry</code> using only temporary browser
-            <code>sessionStorage</code> (cleared when you close the tab). When
-            enabled by the operator, it may also load Microsoft Clarity to
-            provide aggregate click heatmaps and masked session replays for
-            usability and conversion improvements (under Microsoft's privacy
-            statement; sensitive input fields are masked). On the pricing and
-            MCP server pages, a second first-party script
-            (<code>/try/freekey.js</code>) asks the hosted API whether the free
-            key (see below) is offered and shows a link to it if so. Cloudflare,
-            which hosts the site, processes your IP address, browser user agent
-            and the page you ask for, to deliver the page and protect the site
-            from abuse. Cloudflare may keep request logs under its own privacy
-            policy; FactLot keeps no access log of its own. The site has no
-            lookup form: an old link to /try/ or /lookup/ is sent to another
-            page with whatever it carried in its address dropped, and nothing is
-            looked up. When a request fails, FactLot's error logs record only
-            the error's name; its page-view totals record only the group of
-            pages; and Cloudflare's request logs may hold the page address.
+            factlot.com uses no third-party analytics, no advertising trackers,
+            no tracking cookies, and sells no visitor data. FactLot's own server
+            counts page views, aggregate navigation and CTA clicks, scroll
+            depth, calculator/tool interactions, traffic source categories (such
+            as search engines or AI assistants), and anonymous tab-scoped funnel
+            milestones in daily totals only: how many requests and interactions
+            each group of pages received in a day, and an estimate of how many
+            distinct visitors there were, made from a one-way hash of the IP
+            address that changes every day. Those first-party counts hold no IP
+            address, no email, no typed calculator values, and nothing that
+            identifies a visitor across days, and are deleted after 40 days (90
+            days in Workers Analytics Engine). The site's first-party script
+            (<code>/try/telemetry.js</code>) sends those aggregate interaction
+            beacons to <code>/v1/telemetry</code> using only temporary browser
+            <code>sessionStorage</code> (cleared when you close the tab) and
+            loads no third-party scripts. On the pricing and MCP server pages, a
+            second first-party script (<code>/try/freekey.js</code>) asks the
+            hosted API whether the free key (see below) is offered and shows a
+            link to it if so. Cloudflare, which hosts the site, processes your
+            IP address, browser user agent and the page you ask for, to deliver
+            the page and protect the site from abuse. Cloudflare may keep
+            request logs under its own privacy policy; FactLot keeps no access
+            log of its own. The site has no lookup form: an old link to /try/ or
+            /lookup/ is sent to another page with whatever it carried in its
+            address dropped, and nothing is looked up. When a request fails,
+            FactLot's error logs record only the error's name; its page-view
+            totals record only the group of pages; and Cloudflare's request logs
+            may hold the page address.
           </p>
           <h3>The hosted API</h3>
           <ul class="plain">
@@ -877,8 +874,7 @@
             No system is perfectly secure. If a breach affects your personal
             information, we will tell you as the law requires. To report a
             vulnerability, see
-            <a
-              href="https://github.com/factlot/factlot/blob/main/SECURITY.md"
+            <a href="https://github.com/factlot/factlot/blob/main/SECURITY.md"
               >SECURITY.md</a
             >.
           </p>
@@ -909,6 +905,13 @@
 
           <h2 id="history">Revision history</h2>
           <ul class="plain small">
+            <li>
+              9 December 2026: removed Microsoft Clarity from factlot.com so
+              public pages load zero third-party analytics scripts and set no
+              analytics cookies; first-party cookie-free aggregate counts via
+              <code>/try/telemetry.js</code> → <code>/v1/telemetry</code> remain
+              as described above.
+            </li>
             <li>
               8 December 2026: described first-party aggregate web interaction
               and funnel telemetry (<code>/try/telemetry.js</code> →

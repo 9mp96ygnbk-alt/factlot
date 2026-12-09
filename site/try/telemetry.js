@@ -1,9 +1,8 @@
 /* global window, location, URL, URLSearchParams, Blob */
 // First-party visitor & conversion funnel telemetry for factlot.com (and factlease.com).
 // Sends small aggregate events (page views, CTA clicks, scroll depth, calculator interaction,
-// and anonymous tab-scoped funnel milestones) to /v1/telemetry with no cookies and no PII.
-// When the operator sets CLARITY_PROJECT_ID on the Worker, also loads Microsoft Clarity for
-// click heatmaps and session replays.
+// and anonymous tab-scoped funnel milestones) to /v1/telemetry with no cookies, no third-party
+// scripts, and no PII.
 (function () {
   "use strict";
   if (
@@ -156,24 +155,7 @@
     });
   }
 
-  function loadClarity(projectId) {
-    if (!projectId || window.__flClarityLoaded) return;
-    if (!/^[a-z0-9]{6,20}$/i.test(projectId)) return;
-    window.__flClarityLoaded = true;
-    window.clarity =
-      window.clarity ||
-      function () {
-        (window.clarity.q = window.clarity.q || []).push(arguments);
-      };
-    var s = document.createElement("script");
-    s.async = true;
-    s.src = "https://www.clarity.ms/tag/" + encodeURIComponent(projectId);
-    var first = document.getElementsByTagName("script")[0];
-    if (first && first.parentNode) first.parentNode.insertBefore(s, first);
-    else if (document.head) document.head.appendChild(s);
-  }
-
-  // 1. Initial page view + Clarity config check (one round-trip).
+  // 1. Initial page view beacon (first-party only; no third-party scripts or cookies).
   var viewPayload = {
     t: "view",
     site: site,
@@ -186,26 +168,7 @@
     if (utmCampaign) viewPayload.utm_c = utmCampaign;
   }
 
-  if (typeof fetch === "function") {
-    fetch(endpoint, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(viewPayload),
-      credentials: "omit",
-      keepalive: true,
-    })
-      .then(function (res) {
-        return res.ok ? res.json() : null;
-      })
-      .then(function (data) {
-        if (data && typeof data.clarity === "string" && data.clarity) {
-          loadClarity(data.clarity);
-        }
-      })
-      .catch(function () {});
-  } else {
-    sendBeaconJson(viewPayload);
-  }
+  sendBeaconJson(viewPayload);
 
   // Session funnel milestones on arrival.
   funnel("1_land");

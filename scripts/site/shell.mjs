@@ -154,7 +154,9 @@ ${column(
 ${column(
   "Project",
   [
-    [REPO, "GitHub"],
+    ["https://github.com/factlot", "GitHub"],
+    ["https://www.npmjs.com/package/@factlot/mcp", "npm (@factlot/mcp)"],
+    ["https://record.factlot.com/", "FactLot OS"],
     [`${REPO}/blob/main/docs/getting-started.md`, "Docs"],
     [`mailto:${CONTACT}`, CONTACT],
   ],
@@ -162,7 +164,7 @@ ${column(
 )}
 </div>
 <div class="foot-legal">
-<p><a href="${REPO}/blob/main/LICENSE">Apache-2.0 (platform) and MIT (schema and SDKs)</a></p>
+<p><a href="${REPO}/blob/main/LICENSE">Apache-2.0 &amp; MIT (core fact layer)</a> · <a href="https://github.com/factlot/factlot-os/blob/main/LICENSE">FSL-1.1 (FactLot OS)</a></p>
 <p class="small">FactLot is run by ${OPERATOR}. It is not a real estate brokerage and is not licensed to broker real estate. <a href="${at(base, "/about/")}">About FactLot</a>.</p>
 <p class="small">"FactLot" and the FactLot logo are trademarks of their owner. The open-source licences cover the code, not the name.</p>
 </div>
