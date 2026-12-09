@@ -909,7 +909,7 @@ ${houstonSubmarkets
     {
       urlPath: "/houston/",
       title: "Houston Commercial Real Estate (CRE) & HCAD Data | FactLot",
-      description: `Greater Houston commercial real estate (CRE) intelligence on FactLot: ${harrisCount} Harris County (HCAD) commercial parcels, ${galvestonCount} Galveston parcels, 5-year tax rolls (2022–2026), 8 Houston submarket benchmarks, live HCAD lookup, and 26 interactive CRE calculators.`,
+      description: `Greater Houston commercial real estate (CRE) intelligence on FactLot: ${harrisCount} Harris County (HCAD) commercial parcels, ${galvestonCount} Galveston parcels, 5-year tax rolls (2022–2026), 8 Houston submarket benchmarks, live HCAD lookup, and 26 deterministic CRE calculators (22 interactive in browser).`,
       h1: "Houston Commercial Real Estate (CRE): cited HCAD data, submarkets & calculators",
       crumbs: [
         ["/texas/", "Texas"],
@@ -1235,7 +1235,7 @@ ${houstonSubmarkets
               name: "What percentage of Houston commercial asking rent goes to property taxes in 2026?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Joining FactLot's cited 2026 Harris County (HCAD) commercial appraisals with Fact Lease's live asking rents at an illustrative 2.20% composite commercial tax rate shows implied annual property taxes ranging from 3.2% of median asking rent in North Houston / IAH ($0.54/SF) and 5.5% in Westchase ($0.98/SF) up to 16.5% median in Downtown Houston CBD ($3.55/SF) and 39.4% on trophy 609 Main St ($8.49/SF).",
+                text: "Joining FactLot's cited 2026 Harris County (HCAD) commercial appraisals with Fact Lease's office-weighted pooled asking rents at an illustrative 2.20% composite commercial tax rate shows implied annual property taxes ranging from 3.2% of pooled asking rent in North Houston / IAH ($0.54/SF) and 5.5% in Westchase ($0.98/SF) up to 16.5% median in Downtown Houston CBD ($3.55/SF). On trophy towers such as 609 Main St ($8.49/SF implied tax), that equals 39.4% of the pooled CBD median ($21.52/SF) or roughly 15%–19% of typical Class-A trophy gross rents ($45–$55/SF).",
               },
             },
             {
@@ -1265,9 +1265,9 @@ ${houstonSubmarkets
 
 <h2 id="key-findings">Key 2026 Houston CRE Findings</h2>
 <ul>
-  <li><strong>Submarket asking-rent spread (2.0× across Greater Houston):</strong> Texas Medical Center commands Houston's highest median asking rent at <strong>$24.90/SF/yr</strong> (P25–P75 $22.51–$25.30), followed by Katy / West Houston (<strong>$24.00/SF/yr</strong>, n=101), Galleria / Uptown (<strong>$23.32/SF/yr</strong>, n=141), Downtown CBD (<strong>$21.52/SF/yr</strong>, n=66), Energy Corridor (<strong>$19.50/SF/yr</strong>, n=111), Westchase (<strong>$18.01/SF/yr</strong>, n=363), North Houston / IAH (<strong>$16.61/SF/yr</strong>, n=204), and Port / Ship Channel industrial &amp; flex (<strong>$12.50/SF/yr</strong>, n=25).</li>
-  <li><strong>16.5× HCAD commercial assessment dispersion:</strong> Verified 2026 Harris County appraised values span <strong>$${flagshipsByPsf.at(-1).psf.toFixed(2)}/SF</strong> (${esc(flagshipsByPsf.at(-1).label)}, North Houston / IAH) and <strong>$26.14/SF</strong> (580 Westlake Park Blvd, Energy Corridor) up to <strong>$280.62/SF</strong> (6624 Fannin St, TMC) and <strong>$${flagshipsByPsf[0].psf.toFixed(2)}/SF</strong> (${esc(flagshipsByPsf[0].label)}, Downtown CBD).</li>
-  <li><strong>5.2× submarket spread in Effective Property Tax Burden (% of Asking Rent):</strong> Joining cited 2026 HCAD appraisals with live Fact Lease asking rents at an illustrative <strong>2.20% Harris County composite commercial tax rate</strong> shows implied annual property taxes consuming just <strong>3.2% of median asking rent in North Houston / IAH ($0.54/SF)</strong> and <strong>5.5% in Westchase ($0.98/SF)</strong> versus <strong>16.5% median in Downtown Houston CBD ($3.55/SF)</strong> — reaching <strong>39.4% ($8.49/SF/yr)</strong> on trophy 609 Main St. (Suburban MUD or TIRZ tax stacks of 2.5%–3.4% push effective burdens higher still.)</li>
+  <li><strong>Submarket asking-rent spread (office-weighted pooled ledger):</strong> Across ${totalObservedSuites.toLocaleString("en-US")} non-overlapping suites in 8 submarkets (mostly office &amp; flex; NNN and FSG quotes pooled), Texas Medical Center leads at <strong>$24.90/SF/yr</strong> (n=16), followed by Katy / West Houston (<strong>$24.00/SF/yr</strong>, n=59), Galleria / Uptown (<strong>$23.32/SF/yr</strong>, n=141), Downtown CBD (<strong>$21.52/SF/yr</strong>, n=66), Energy Corridor (<strong>$19.50/SF/yr</strong>, n=111), Westchase (<strong>$18.01/SF/yr</strong>, n=363), North Houston / IAH (<strong>$16.61/SF/yr</strong>, n=204, office-weighted), and Port / Ship Channel (<strong>$12.50/SF/yr</strong>, n=25, office/flex-weighted; pure bulk industrial NNN rents quote separately).</li>
+  <li><strong>16.5× HCAD commercial assessment dispersion:</strong> Verified 2026 Harris County appraised values per HCAD gross building SF span <strong>$${flagshipsByPsf.at(-1).psf.toFixed(2)}/SF</strong> (${esc(flagshipsByPsf.at(-1).label)}, North Houston / IAH) and <strong>$26.14/SF</strong> (580 Westlake Park Blvd, Energy Corridor) up to <strong>$280.62/SF</strong> (6624 Fannin St, TMC) and <strong>$${flagshipsByPsf[0].psf.toFixed(2)}/SF</strong> (${esc(flagshipsByPsf[0].label)}, Downtown CBD). <em>Note:</em> HCAD improvement area is gross building area and on some high-rises (e.g. 2800 Post Oak Blvd / Williams Tower, 3.10M gross SF vs. ~1.48M office RSF) includes structured parking garages.</li>
+  <li><strong>5.2× submarket spread in Implied Property Tax Burden (vs. Pooled Asking Rent @ 2.20%):</strong> Applying an illustrative <strong>2.20% Harris County composite commercial tax rate</strong> to cited 2026 HCAD flagship medians vs. each submarket's pooled asking rent yields <strong>3.2% in North Houston / IAH ($0.54/SF)</strong> and <strong>5.5% in Westchase ($0.98/SF)</strong> versus <strong>16.5% median in Downtown CBD ($3.55/SF)</strong>. On trophy 609 Main St ($8.49/SF implied tax), that equals <strong>39.4% of the pooled CBD median ($21.52/SF)</strong> — or roughly <strong>15%–19%</strong> against typical Class-A trophy gross asking rents ($45–$55/SF). (MUD/TIRZ tax stacks of 2.5%–3.4% raise effective tax burdens further.)</li>
   <li><strong>Sharp intra-submarket §42.26 tax equity gaps:</strong> Within the same or adjacent HCAD commercial neighborhood codes, 2026 appraisals diverge dramatically — Downtown CBD (<code>5900.00</code>/<code>5900.01</code>: <strong>$119.02 to $385.85/SF</strong>), Energy Corridor (<code>9650.20</code>: <strong>$26.14 to $68.20/SF</strong>), and Westchase (<code>9250.00</code> vs <code>5910.12</code>: <strong>$40.32 to $86.28/SF</strong>) — illustrating why Texas Tax Code §41.43(b)(3) and §42.26(a)(3) median-comp equity audits matter ahead of the statutory <a href="/texas/property-tax-protest-deadline/">May 15 (§41.44) protest deadline</a>.</li>
 </ul>
 
@@ -1307,9 +1307,9 @@ ${houstonSubmarkets
       <th scope="col">Property &amp; HCAD Account</th>
       <th scope="col">Submarket</th>
       <th scope="col">2026 HCAD Appraised</th>
-      <th scope="col">Improvement SF</th>
-      <th scope="col">Assessed $/SF</th>
-      <th scope="col">Implied tax % rent</th>
+      <th scope="col">HCAD Gross Area SF</th>
+      <th scope="col">Assessed $/Gross SF</th>
+      <th scope="col">Implied tax vs. pooled rent</th>
       <th scope="col">HCAD Nbhd</th>
       <th scope="col">Tax Equity Check</th>
     </tr>
@@ -1320,7 +1320,10 @@ ${flagshipsByPsf
     const taxPsf = p.psf * COMPOSITE_TAX_RATE;
     const taxPct =
       p.medianRentPsfYr > 0 ? (taxPsf / p.medianRentPsfYr) * 100 : 0;
-    return `    <tr><th scope="row">${esc(p.label)}<br /><span class="small"><code>${esc(p.account)}</code></span></th><td><a href="/houston/${p.submarketSlug}/">${esc(p.submarketName)}</a></td><td>$${p.appraisedValue.toLocaleString("en-US")}</td><td>${p.areaSf.toLocaleString("en-US")} SF</td><td><strong>$${p.psf.toFixed(2)}/SF</strong></td><td>${taxPct.toFixed(1)}% ($${taxPsf.toFixed(2)}/SF)</td><td><code>${esc(p.neighborhood)}</code></td><td><a href="/calculators/texas-unequal-appraisal/?val=${p.appraisedValue}&amp;sf=${p.areaSf}&amp;label=${encodeURIComponent(p.label)}">Run §42.26 math →</a></td></tr>`;
+    const noteHtml = p.sfNote
+      ? `<br /><span class="small">${esc(p.sfNote)}</span>`
+      : "";
+    return `    <tr><th scope="row">${esc(p.label)}<br /><span class="small"><code>${esc(p.account)}</code></span>${noteHtml}</th><td><a href="/houston/${p.submarketSlug}/">${esc(p.submarketName)}</a></td><td>$${p.appraisedValue.toLocaleString("en-US")}</td><td>${p.areaSf.toLocaleString("en-US")} SF</td><td><strong>$${p.psf.toFixed(2)}/SF</strong></td><td>${taxPct.toFixed(1)}% ($${taxPsf.toFixed(2)}/SF)</td><td><code>${esc(p.neighborhood)}</code></td><td><a href="/calculators/texas-unequal-appraisal/?val=${p.appraisedValue}&amp;sf=${p.areaSf}&amp;label=${encodeURIComponent(p.label)}">Run §42.26 math →</a></td></tr>`;
   })
   .join("\n")}
   </tbody>
@@ -1388,10 +1391,12 @@ ${flagshipsByPsf
   // 8 Greater Houston CRE submarket cluster pages (/houston/<slug>/).
   for (const s of houstonSubmarkets) {
     const b = s.benchmarks;
+    const indexableSet = new Set(s.indexableZips ?? []);
     const zipLinks = s.zipCodes
-      .map(
-        (z) =>
-          `<a href="https://factlease.com/search?q=${z}" rel="noopener">${z}</a>`,
+      .map((z) =>
+        indexableSet.has(z)
+          ? `<a href="https://factlease.com/houston/zip/${z}" rel="noopener">${z}</a>`
+          : `<code>${z}</code>`,
       )
       .join(" &middot; ");
     const calcLinks = s.relatedCalculators
@@ -1495,7 +1500,7 @@ ${flagshipHtml}
     <tr><th scope="row">Submarket</th><td>${esc(s.name)}</td></tr>
     <tr><th scope="row">Key corridors</th><td>${esc(s.corridors)}</td></tr>
     <tr><th scope="row">Core ZIP codes (live asking rents)</th><td>${zipLinks}</td></tr>
-    <tr><th scope="row">Observed inventory mix</th><td>${esc(useSummary)}</td></tr>
+    <tr><th scope="row">Observed inventory mix</th><td>${esc(useSummary)}${s.rentSampleNote ? `<br /><span class="small">${esc(s.rentSampleNote)}</span>` : ""}</td></tr>
     <tr><th scope="row">Primary asset classes</th><td>${esc(s.assetClasses)}</td></tr>
     <tr><th scope="row">Appraisal district coverage</th><td>${harrisCount} Harris County (HCAD) commercial parcels (2022–2026) &amp; ${galvestonCount} Galveston parcels</td></tr>
     <tr><th scope="row">Open data exports</th><td><a href="/houston/summary.json">JSON summary</a> &middot; <a href="/houston/submarkets.csv">CSV table</a> &middot; <code>https://api.factlot.com/mcp?pack=houston</code></td></tr>

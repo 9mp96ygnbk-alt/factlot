@@ -142,6 +142,57 @@
             fmtMoney(v.loan_by_constraint.debt_yield),
           ]);
       }
+    } else if (slug === "cam-reconciliation") {
+      if (v.tenant_share_due != null)
+        kpis.push(["Tenant Share Due", fmtMoney(v.tenant_share_due)]);
+      if (v.balance_due != null)
+        kpis.push(["Balance Due / (Credit)", fmtMoney(v.balance_due)]);
+      if (v.recoverable_total != null)
+        kpis.push(["Recoverable Pool", fmtMoney(v.recoverable_total)]);
+      if (v.controllable_capped != null)
+        kpis.push(["Capped Controllable", fmtMoney(v.controllable_capped)]);
+    } else if (slug === "1031-exchange") {
+      if (v.deadlines && v.deadlines.identification_deadline)
+        kpis.push(["45-Day ID Deadline", v.deadlines.identification_deadline]);
+      if (v.deadlines && v.deadlines.exchange_deadline)
+        kpis.push(["180-Day Close Deadline", v.deadlines.exchange_deadline]);
+      if (v.boot && v.boot.total_boot != null)
+        kpis.push(["Total Taxable Boot", fmtMoney(v.boot.total_boot)]);
+      if (v.boot && v.boot.deferred_gain != null)
+        kpis.push(["Deferred Gain", fmtMoney(v.boot.deferred_gain)]);
+    } else if (slug === "walt") {
+      if (v.walt_years != null)
+        kpis.push(["WALT (Years)", v.walt_years.toFixed(2) + " yrs"]);
+      if (v.area_weighted_years != null)
+        kpis.push(["Area-Weighted WALT", v.area_weighted_years.toFixed(2) + " yrs"]);
+      if (v.rent_weighted_years != null)
+        kpis.push(["Rent-Weighted WALT", v.rent_weighted_years.toFixed(2) + " yrs"]);
+      if (v.active_leases != null)
+        kpis.push(["Active Leases", String(v.active_leases)]);
+    } else if (slug === "dcf-pro-forma") {
+      if (v.npv != null) kpis.push(["Indicated Value (NPV)", fmtMoney(v.npv)]);
+      if (v.irr != null) kpis.push(["Unlevered IRR", fmtPct(v.irr)]);
+      if (v.reversion_net != null)
+        kpis.push(["Net Reversion", fmtMoney(v.reversion_net)]);
+      if (v.going_in_cap_rate != null)
+        kpis.push(["Going-In Cap Rate", fmtPct(v.going_in_cap_rate)]);
+    } else if (slug === "equity-waterfall") {
+      if (v.lp && v.lp.total_distributions != null)
+        kpis.push(["LP Distributions", fmtMoney(v.lp.total_distributions)]);
+      if (v.gp && v.gp.total_distributions != null)
+        kpis.push(["GP Distributions", fmtMoney(v.gp.total_distributions)]);
+      if (v.lp && v.lp.equity_multiple != null)
+        kpis.push(["LP Equity Multiple", v.lp.equity_multiple.toFixed(2) + "x"]);
+      if (v.gp && v.gp.equity_multiple != null)
+        kpis.push(["GP Equity Multiple", v.gp.equity_multiple.toFixed(2) + "x"]);
+    } else if (slug === "renew-vs-relocate") {
+      if (v.recommendation)
+        kpis.push(["Lower-Cost Option", String(v.recommendation).toUpperCase()]);
+      if (v.renew_npv != null) kpis.push(["Renew NPV Cost", fmtMoney(v.renew_npv)]);
+      if (v.relocate_npv != null)
+        kpis.push(["Relocate NPV Cost", fmtMoney(v.relocate_npv)]);
+      if (v.npv_savings != null)
+        kpis.push(["NPV Advantage", fmtMoney(Math.abs(v.npv_savings))]);
     } else if (slug === "texas-protest-deadline") {
       kpis.push(["Statutory Filing Deadline", String(v.deadline || "—")]);
       kpis.push([
@@ -901,6 +952,351 @@
     runCalc(collect());
   }
 
+  function buildCamUI() {
+    mount.innerHTML =
+      '<div class="fl-tool-head">' +
+      "<h2>Interactive CAM Reconciliation &amp; 95% Gross-Up Calculator</h2>" +
+      '<div class="fl-presets">' +
+      '<button type="button" class="fl-chip" data-preset="office">Houston Class-A Office (80%→95% Gross-Up)</button>' +
+      '<button type="button" class="fl-chip" data-preset="retail">Houston Retail NNN (5% Cap)</button>' +
+      "</div>" +
+      "</div>" +
+      '<div class="fl-grid">' +
+      '<label>Tenant Pro-Rata Share (%)<input type="number" data-field="share" value="10" step="0.5" /></label>' +
+      '<label>Real Estate Taxes ($)<input type="number" data-field="tax" value="300000" step="5000" /></label>' +
+      '<label>Insurance ($)<input type="number" data-field="ins" value="50000" step="1000" /></label>' +
+      '<label>Variable Janitorial ($)<input type="number" data-field="jan" value="200000" step="5000" /></label>' +
+      '<label>Repairs &amp; Maint. ($)<input type="number" data-field="rm" value="150000" step="5000" /></label>' +
+      '<label>Actual Occupancy (%)<input type="number" data-field="occ" value="80" step="1" /></label>' +
+      '<label>Gross-Up Target (%)<input type="number" data-field="target" value="95" step="1" /></label>' +
+      '<label>Controllable Cap (%/yr)<input type="number" data-field="cap" value="5" step="0.5" /></label>' +
+      '<label>Monthly Estimates Paid ($/yr)<input type="number" data-field="est" value="60000" step="1000" /></label>' +
+      "</div>" +
+      '<div class="fl-actions">' +
+      '<button type="button" class="button primary" data-run>Reconcile CAM Balance</button>' +
+      '<span class="fl-status" data-status></span>' +
+      "</div>" +
+      '<div class="fl-output" data-output></div>';
+
+    outputEl = mount.querySelector("[data-output]");
+    statusEl = mount.querySelector("[data-status]");
+
+    function collect() {
+      var occ = numVal("occ", 80) / 100;
+      var tgt = numVal("target", 95) / 100;
+      var capRate = numVal("cap", 5) / 100;
+      var payload = {
+        year: 2026,
+        pro_rata_share: numVal("share", 10) / 100,
+        expenses: [
+          { category: "real estate taxes", amount: numVal("tax", 300000), controllable: false },
+          { category: "insurance", amount: numVal("ins", 50000), controllable: false },
+          { category: "janitorial", amount: numVal("jan", 200000), variable: true },
+          { category: "repairs & maintenance", amount: numVal("rm", 150000) },
+        ],
+        estimates_paid: numVal("est", 60000),
+      };
+      if (tgt > occ && occ > 0) {
+        payload.gross_up = { actual_occupancy: occ, target_occupancy: tgt };
+      }
+      if (capRate > 0) {
+        payload.cap = {
+          method: "compounding_from_base",
+          rate: capRate,
+          reference_amount: Math.round((numVal("jan", 200000) + numVal("rm", 150000)) * (numVal("share", 10) / 100) * 0.85),
+          years_elapsed: 3,
+        };
+      }
+      return payload;
+    }
+
+    var presets = {
+      office: { share: 10, tax: 300000, ins: 50000, jan: 200000, rm: 150000, occ: 80, target: 95, cap: 5, est: 60000 },
+      retail: { share: 18, tax: 185000, ins: 42000, jan: 45000, rm: 95000, occ: 96, target: 95, cap: 5, est: 64000 },
+    };
+    mount.querySelectorAll("[data-preset]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var p = presets[btn.getAttribute("data-preset")];
+        Object.keys(p).forEach(function (k) {
+          var el = mount.querySelector('[data-field="' + k + '"]');
+          if (el) el.value = p[k];
+        });
+        runCalc(collect());
+      });
+    });
+    mount.querySelector("[data-run]").addEventListener("click", function () {
+      runCalc(collect());
+    });
+    runCalc(collect());
+  }
+
+  function build1031UI() {
+    mount.innerHTML =
+      '<div class="fl-tool-head">' +
+      "<h2>Interactive IRC §1031 Exchange Deadlines &amp; Boot Calculator</h2>" +
+      "</div>" +
+      '<div class="fl-grid">' +
+      '<label>Relinquished Close Date<input type="date" data-field="tdate" value="2026-10-01" /></label>' +
+      '<label>Sale Price ($)<input type="number" data-field="sale" value="3000000" step="50000" /></label>' +
+      '<label>Selling Expenses ($)<input type="number" data-field="sexp" value="150000" step="5000" /></label>' +
+      '<label>Existing Debt Paid Off ($)<input type="number" data-field="odebt" value="1200000" step="25000" /></label>' +
+      '<label>Adjusted Tax Basis ($)<input type="number" data-field="basis" value="1000000" step="25000" /></label>' +
+      '<label>Replacement Purchase Price ($)<input type="number" data-field="rprice" value="3200000" step="50000" /></label>' +
+      '<label>Replacement New Debt ($)<input type="number" data-field="ndebt" value="1400000" step="25000" /></label>' +
+      '<label>Cash Taken Out at Sale ($)<input type="number" data-field="cash" value="0" step="5000" /></label>' +
+      "</div>" +
+      '<div class="fl-actions">' +
+      '<button type="button" class="button primary" data-run>Compute §1031 Deadlines &amp; Boot</button>' +
+      '<span class="fl-status" data-status></span>' +
+      "</div>" +
+      '<div class="fl-output" data-output></div>';
+
+    outputEl = mount.querySelector("[data-output]");
+    statusEl = mount.querySelector("[data-status]");
+
+    function collect() {
+      var rprice = numVal("rprice", 3200000);
+      return {
+        relinquished_transfer_date: strVal("tdate", "2026-10-01"),
+        relinquished: {
+          sale_price: numVal("sale", 3000000),
+          selling_expenses: numVal("sexp", 150000),
+          debt_relieved: numVal("odebt", 1200000),
+          adjusted_basis: numVal("basis", 1000000),
+        },
+        cash_received_at_sale: numVal("cash", 0),
+        replacement: {
+          purchase_price: rprice,
+          acquisition_costs: 30000,
+          new_debt: numVal("ndebt", 1400000),
+        },
+        identified_properties: [
+          { name: "Replacement Asset", fair_market_value: rprice, received: true },
+        ],
+      };
+    }
+
+    mount.querySelector("[data-run]").addEventListener("click", function () {
+      runCalc(collect());
+    });
+    runCalc(collect());
+  }
+
+  function buildWaltUI() {
+    mount.innerHTML =
+      '<div class="fl-tool-head">' +
+      "<h2>Interactive Weighted Average Lease Term (WALT) Calculator</h2>" +
+      "</div>" +
+      '<div class="fl-grid">' +
+      '<label>As-Of Valuation Date<input type="date" data-field="asof" value="2026-12-01" /></label>' +
+      "</div>" +
+      '<div class="tablewrap"><table class="fl-comp-table"><thead><tr><th>Tenant</th><th>Expiration</th><th>Area (SF)</th><th>Annual Rent ($)</th></tr></thead><tbody>' +
+      '<tr><td>Tenant A</td><td><input type="date" data-w="exp0" value="2031-12-31" /></td><td><input type="number" data-w="sf0" value="25000" step="500" /></td><td><input type="number" data-w="r0" value="600000" step="5000" /></td></tr>' +
+      '<tr><td>Tenant B</td><td><input type="date" data-w="exp1" value="2029-06-30" /></td><td><input type="number" data-w="sf1" value="18000" step="500" /></td><td><input type="number" data-w="r1" value="396000" step="5000" /></td></tr>' +
+      '<tr><td>Tenant C</td><td><input type="date" data-w="exp2" value="2028-03-31" /></td><td><input type="number" data-w="sf2" value="12000" step="500" /></td><td><input type="number" data-w="r2" value="228000" step="5000" /></td></tr>' +
+      "</tbody></table></div>" +
+      '<div class="fl-actions">' +
+      '<button type="button" class="button primary" data-run>Compute WALT</button>' +
+      '<span class="fl-status" data-status></span>' +
+      "</div>" +
+      '<div class="fl-output" data-output></div>';
+
+    outputEl = mount.querySelector("[data-output]");
+    statusEl = mount.querySelector("[data-status]");
+
+    function wv(key, fb) {
+      var el = mount.querySelector('[data-w="' + key + '"]');
+      return el && el.value ? el.value : fb;
+    }
+    function collect() {
+      var leases = [];
+      for (var i = 0; i < 3; i++) {
+        var sf = parseFloat(wv("sf" + i, "0"));
+        var rent = parseFloat(wv("r" + i, "0"));
+        var exp = wv("exp" + i, "");
+        if (sf > 0 && exp) {
+          leases.push({ expiration_date: exp, area_sf: sf, annual_rent: rent });
+        }
+      }
+      return { as_of: strVal("asof", "2026-12-01"), leases: leases };
+    }
+
+    mount.querySelector("[data-run]").addEventListener("click", function () {
+      runCalc(collect());
+    });
+    runCalc(collect());
+  }
+
+  function buildDcfUI() {
+    mount.innerHTML =
+      '<div class="fl-tool-head">' +
+      "<h2>Interactive Commercial Real Estate DCF Pro Forma Calculator</h2>" +
+      "</div>" +
+      '<div class="fl-grid">' +
+      '<label>Hold Period (Years)<input type="number" data-field="hold" value="5" min="1" max="15" /></label>' +
+      '<label>Building Area (SF)<input type="number" data-field="sf" value="50000" step="1000" /></label>' +
+      '<label>In-Place Rent ($/SF/yr)<input type="number" data-field="rent" value="24" step="0.5" /></label>' +
+      '<label>Market Rent ($/SF/yr)<input type="number" data-field="mrent" value="26" step="0.5" /></label>' +
+      '<label>Remaining Term (Months)<input type="number" data-field="rem" value="48" step="6" /></label>' +
+      '<label>Operating Expenses ($/SF/yr)<input type="number" data-field="opex" value="8.5" step="0.25" /></label>' +
+      '<label>Exit Cap Rate (%)<input type="number" data-field="ecap" value="7.5" step="0.25" /></label>' +
+      '<label>Discount Rate (%)<input type="number" data-field="disc" value="9.0" step="0.25" /></label>' +
+      "</div>" +
+      '<div class="fl-actions">' +
+      '<button type="button" class="button primary" data-run>Run DCF Valuation</button>' +
+      '<span class="fl-status" data-status></span>' +
+      "</div>" +
+      '<div class="fl-output" data-output></div>';
+
+    outputEl = mount.querySelector("[data-output]");
+    statusEl = mount.querySelector("[data-status]");
+
+    function collect() {
+      return {
+        hold_years: Math.max(1, Math.round(numVal("hold", 5))),
+        leases: [
+          {
+            name: "Primary Commercial Tenant",
+            area_sf: numVal("sf", 50000),
+            rent_psf_annual: numVal("rent", 24),
+            months_remaining: Math.round(numVal("rem", 48)),
+            market_rent_psf_annual: numVal("mrent", 26),
+          },
+        ],
+        market_leasing: {
+          renewal_probability: 0.7,
+          lease_term_months: 60,
+          downtime_months: 6,
+        },
+        operating_expenses_psf_annual: numVal("opex", 8.5),
+        exit_cap_rate: numVal("ecap", 7.5) / 100,
+        discount_rate: numVal("disc", 9.0) / 100,
+      };
+    }
+
+    mount.querySelector("[data-run]").addEventListener("click", function () {
+      runCalc(collect());
+    });
+    runCalc(collect());
+  }
+
+  function buildWaterfallUI() {
+    mount.innerHTML =
+      '<div class="fl-tool-head">' +
+      "<h2>Interactive LP / GP Equity Waterfall Calculator</h2>" +
+      "</div>" +
+      '<div class="fl-grid">' +
+      '<label>Total Equity Invested ($)<input type="number" data-field="eq" value="5000000" step="100000" /></label>' +
+      '<label>Annual Operating CF ($/yr)<input type="number" data-field="cf" value="350000" step="10000" /></label>' +
+      '<label>Year-5 Sale Proceeds ($)<input type="number" data-field="exit" value="7800000" step="100000" /></label>' +
+      '<label>LP Equity Share (%)<input type="number" data-field="lp" value="90" step="1" /></label>' +
+      '<label>Preferred Return (%/yr)<input type="number" data-field="pref" value="8" step="0.5" /></label>' +
+      '<label>Target Promote / Catch-Up (%)<input type="number" data-field="prom" value="20" step="1" /></label>' +
+      "</div>" +
+      '<div class="fl-actions">' +
+      '<button type="button" class="button primary" data-run>Calculate LP / GP Splits</button>' +
+      '<span class="fl-status" data-status></span>' +
+      "</div>" +
+      '<div class="fl-output" data-output></div>';
+
+    outputEl = mount.querySelector("[data-output]");
+    statusEl = mount.querySelector("[data-status]");
+
+    function collect() {
+      var eq = Math.abs(numVal("eq", 5000000));
+      var cf = numVal("cf", 350000);
+      var ex = numVal("exit", 7800000);
+      var prom = numVal("prom", 20) / 100;
+      return {
+        cash_flows: [-eq, cf, cf, cf, cf, cf + ex],
+        lp_share: numVal("lp", 90) / 100,
+        pref: { rate_annual: numVal("pref", 8) / 100 },
+        catch_up: { gp_share: 1, target_promote: prom },
+        residual_promote: prom,
+      };
+    }
+
+    mount.querySelector("[data-run]").addEventListener("click", function () {
+      runCalc(collect());
+    });
+    runCalc(collect());
+  }
+
+  function buildRenewVsRelocateUI() {
+    mount.innerHTML =
+      '<div class="fl-tool-head">' +
+      "<h2>Interactive Commercial Lease Renew vs. Relocate Calculator</h2>" +
+      "</div>" +
+      '<div class="fl-grid">' +
+      '<label>Suite Area (SF)<input type="number" data-field="sf" value="15000" step="500" /></label>' +
+      '<label>Lease Term (Months)<input type="number" data-field="term" value="60" step="12" /></label>' +
+      '<label>Discount Rate (%)<input type="number" data-field="disc" value="8" step="0.5" /></label>' +
+      '<label>Renew Rent ($/SF/yr)<input type="number" data-field="rrent" value="24" step="0.5" /></label>' +
+      '<label>Renew Free Months<input type="number" data-field="rfree" value="3" min="0" max="12" /></label>' +
+      '<label>Renew Net TI Cost ($)<input type="number" data-field="rti" value="75000" step="5000" /></label>' +
+      '<label>Relocate Rent ($/SF/yr)<input type="number" data-field="mrent" value="21.5" step="0.5" /></label>' +
+      '<label>Relocate Free Months<input type="number" data-field="mfree" value="6" min="0" max="12" /></label>' +
+      '<label>Relocate Moving + Net TI ($)<input type="number" data-field="mcost" value="240000" step="10000" /></label>' +
+      "</div>" +
+      '<div class="fl-actions">' +
+      '<button type="button" class="button primary" data-run>Compare Renew vs. Relocate</button>' +
+      '<span class="fl-status" data-status></span>' +
+      "</div>" +
+      '<div class="fl-output" data-output></div>';
+
+    outputEl = mount.querySelector("[data-output]");
+    statusEl = mount.querySelector("[data-status]");
+
+    function freeList(n) {
+      var a = [];
+      for (var i = 1; i <= Math.min(24, Math.max(0, Math.round(n))); i++) a.push(i);
+      return a;
+    }
+    function collect() {
+      var sf = numVal("sf", 15000);
+      var rrent = numVal("rrent", 24);
+      var mcost = numVal("mcost", 240000);
+      return {
+        horizon_months: Math.max(12, Math.round(numVal("term", 60))),
+        discount_rate_annual: numVal("disc", 8) / 100,
+        current_rent_monthly: Math.round((sf * rrent) / 12),
+        renew: {
+          schedule: {
+            commencement_date: "2027-01-01",
+            area_sf: sf,
+            starting_rent_psf_annual: rrent,
+            escalation: { type: "percent", rate: 0.03 },
+            abated_months: freeList(numVal("rfree", 3)),
+          },
+          ti_cost: numVal("rti", 75000) + 150000,
+          ti_allowance: 150000,
+          renewal_fee: 0,
+        },
+        relocate: {
+          schedule: {
+            commencement_date: "2027-01-01",
+            area_sf: sf,
+            starting_rent_psf_annual: numVal("mrent", 21.5),
+            escalation: { type: "percent", rate: 0.03 },
+            abated_months: freeList(numVal("mfree", 6)),
+          },
+          buildout_cost: Math.round(mcost * 0.65) + 450000,
+          ti_allowance: 450000,
+          moving_cost: Math.round(mcost * 0.35),
+          downtime_months: 0,
+          downtime_cost_monthly: 0,
+          overlap_months: 0,
+          disruption_cost: 0,
+        },
+      };
+    }
+
+    mount.querySelector("[data-run]").addEventListener("click", function () {
+      runCalc(collect());
+    });
+    runCalc(collect());
+  }
+
   function buildJsonScenarioUI() {
     var initJson = sharedState || exampleInput;
     mount.innerHTML =
@@ -938,6 +1334,12 @@
   else if (slug === "direct-capitalization") buildDirectCapUI();
   else if (slug === "debt-sizing") buildDebtSizingUI();
   else if (slug === "texas-protest-deadline") buildTxDeadlineUI();
+  else if (slug === "cam-reconciliation") buildCamUI();
+  else if (slug === "1031-exchange") build1031UI();
+  else if (slug === "walt") buildWaltUI();
+  else if (slug === "dcf-pro-forma") buildDcfUI();
+  else if (slug === "equity-waterfall") buildWaterfallUI();
+  else if (slug === "renew-vs-relocate") buildRenewVsRelocateUI();
   else buildJsonScenarioUI();
   if (
     sharedState &&
@@ -945,7 +1347,13 @@
       slug === "net-effective-rent" ||
       slug === "direct-capitalization" ||
       slug === "debt-sizing" ||
-      slug === "texas-protest-deadline")
+      slug === "texas-protest-deadline" ||
+      slug === "cam-reconciliation" ||
+      slug === "1031-exchange" ||
+      slug === "walt" ||
+      slug === "dcf-pro-forma" ||
+      slug === "equity-waterfall" ||
+      slug === "renew-vs-relocate")
   ) {
     runCalc(sharedState);
   }

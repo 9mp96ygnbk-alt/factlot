@@ -7,6 +7,8 @@
     "description": "Downtown Houston CBD commercial real estate data: $21.52/SF/yr median asking rent (n=66), cited Harris County HCAD 2022–2026 Class-A office rolls, and §42.26 tax protest calculators.",
     "corridors": "Louisiana St, Travis St, Main St, Bagby St, Smith St, I-45 & US-59",
     "zipCodes": ["77002", "77010"],
+    "indexableZips": ["77002"],
+    "rentSampleNote": "Office-weighted pooled public-web sample (259 office / 9 retail; mixes NNN & FSG quotes; Class-A trophy CBD gross asking rents typically run $45–$55+/SF).",
     "assetClasses": "Class-A & trophy office towers, adaptive-reuse hospitality, urban mixed-use retail, structured parking",
     "benchmarks": {
       "observedSuites": 271,
@@ -91,6 +93,8 @@
     "description": "Houston Energy Corridor CRE data: $19.50/SF/yr median asking rent (n=111 across 276 suites), cited HCAD 2022–2026 office campus rolls ($26–$68/SF), and §42.26 tax protest calculators.",
     "corridors": "I-10 West (Katy Fwy), Eldridge Pkwy, Dairy Ashford Rd, Kirkwood Rd, Park Row",
     "zipCodes": ["77077", "77079", "77084", "77094"],
+    "indexableZips": ["77077", "77079", "77084", "77094"],
+    "rentSampleNote": "Office-weighted pooled public-web sample (208 office / 5 retail; mixes NNN & FSG quotes).",
     "assetClasses": "Corporate headquarters campuses, Class-A multi-tenant office, energy engineering centers, highway retail pads",
     "benchmarks": {
       "observedSuites": 276,
@@ -157,6 +161,8 @@
     "description": "Galleria & Uptown Houston CRE data: $23.32/SF/yr median asking rent (n=141 across 456 suites), cited HCAD 2022–2026 Post Oak & Westheimer rolls, and CAM/cap-rate tools.",
     "corridors": "Post Oak Blvd, Westheimer Rd, San Felipe St, Loop 610 West, Richmond Ave",
     "zipCodes": ["77027", "77056", "77057"],
+    "indexableZips": ["77027", "77056", "77057"],
+    "rentSampleNote": "Office-weighted pooled public-web sample (410 office / 5 retail; mixes NNN & FSG quotes).",
     "assetClasses": "Trophy & boutique office, high-street & urban infill retail, luxury mixed-use, medical suites",
     "benchmarks": {
       "observedSuites": 456,
@@ -175,7 +181,8 @@
         "appraisedValue": 286180448,
         "areaSf": 3103256,
         "psf": 92.22,
-        "neighborhood": "5906.01"
+        "neighborhood": "5906.01",
+        "sfNote": "HCAD gross building area incl. structured parking garage (~1.48M office RSF)"
       },
       {
         "label": "1700 Post Oak Blvd, Houston TX 77056",
@@ -205,9 +212,11 @@
     "name": "Port of Houston & Ship Channel Industrial",
     "shortName": "Port / Ship Channel",
     "title": "Port of Houston & Ship Channel Industrial CRE | FactLot",
-    "description": "Port of Houston & Ship Channel industrial CRE data: $12.50/SF/yr median asking rent (n=25 across 50 suites), Harris & Galveston 5-year HCAD rolls, WALT, and 1031 tools.",
+    "description": "Port of Houston & Ship Channel commercial CRE data: cited Harris & Galveston 5-year HCAD rolls ($30.75–$119.57/SF), 50 observed corridor suites (office/flex-weighted $12.50/SF), WALT, and 1031 tools.",
     "corridors": "SH 225, Beltway 8 East, I-10 East, Barbours Cut, Bayport Terminal, Pasadena, La Porte, Baytown",
     "zipCodes": ["77015", "77017", "77503", "77507", "77520", "77536", "77571"],
+    "indexableZips": ["77017"],
+    "rentSampleNote": "Pooled corridor sample is office-weighted (25 office, 5 industrial, 2 flex, 3 retail; n=25 stated clustered around $12.50/SF); bulk East Houston industrial NNN leases typically quote separately.",
     "assetClasses": "Container-adjacent cross-dock logistics, rail-served warehouses, heavy-power manufacturing, industrial outdoor storage (IOS)",
     "benchmarks": {
       "observedSuites": 50,
@@ -274,6 +283,8 @@
     "description": "Texas Medical Center (TMC) Houston medical office & life-science CRE data: $24.90/SF/yr median asking rent (n=16 across 171 suites), HCAD rolls, and ASC 842 tools.",
     "corridors": "Fannin St, Holcombe Blvd, Main St, Braeswood Blvd, Old Spanish Trail, SH 288",
     "zipCodes": ["77025", "77030", "77054"],
+    "indexableZips": ["77030", "77054"],
+    "rentSampleNote": "Office/MOB & flex pooled public-web sample (89 office, 20 flex; n=16 stated quotes).",
     "assetClasses": "Medical office buildings (MOB), clinical research campuses, life-science labs, outpatient ambulatory centers",
     "benchmarks": {
       "observedSuites": 171,
@@ -328,23 +339,25 @@
     "name": "Katy Freeway & West Houston",
     "shortName": "Katy / West Houston",
     "title": "Katy & West Houston CRE Data & HCAD Rolls | FactLot",
-    "description": "Katy Freeway & West Houston CRE data: $24.00/SF/yr median asking rent (n=101 across 236 suites), cited Harris County HCAD rolls, industrial/office underwriting, and §42.26 tools.",
+    "description": "Katy Freeway & West Houston CRE data: $24.00/SF/yr office-weighted median asking rent (n=59 across 168 suites), cited Harris County HCAD Memorial City rolls ($91.73–$93.19/SF), and §42.26 tools.",
     "corridors": "I-10 West (Katy Fwy), Grand Parkway (SH 99), Beltway 8 West, Clay Rd, Mason Rd",
-    "zipCodes": ["77024", "77043", "77084", "77094", "77449", "77493"],
+    "zipCodes": ["77024", "77043", "77449", "77450", "77493", "77494"],
+    "indexableZips": ["77024", "77043", "77449", "77450", "77493", "77494"],
+    "rentSampleNote": "Office-weighted pooled sample (107 office, 9 retail, 7 flex, 6 industrial; deduplicated from Energy Corridor ZIPs 77084/77094).",
     "assetClasses": "Modern tilt-wall distribution parks, suburban Class-A office, neighborhood retail centers, flex & service industrial",
     "benchmarks": {
-      "observedSuites": 236,
-      "statedRentN": 101,
+      "observedSuites": 168,
+      "statedRentN": 59,
       "medianRentPsfYr": 24.0,
-      "p25RentPsfYr": 19.51,
+      "p25RentPsfYr": 24.0,
       "p75RentPsfYr": 24.64,
-      "medianSuiteSf": 2678,
+      "medianSuiteSf": 2516,
       "byUse": {
-        "office": 153,
-        "retail": 11,
+        "office": 107,
+        "retail": 9,
         "flex": 7,
         "industrial": 6,
-        "other": 59
+        "other": 39
       }
     },
     "flagshipParcels": [
@@ -388,6 +401,8 @@
     "description": "Westchase Houston CRE data: $18.01/SF/yr median asking rent (n=363 across 570 suites), 5-year Harris County HCAD rolls, and Texas §42.26 unequal-appraisal tools.",
     "corridors": "Beltway 8 West (Sam Houston Tollway), Westheimer Rd, Briar Forest Dr, Richmond Ave, Wilcrest Dr",
     "zipCodes": ["77042", "77063", "77072", "77082"],
+    "indexableZips": ["77042", "77063", "77072", "77082"],
+    "rentSampleNote": "Office-dominated public-web sample (356 office / 5 retail; mixes NNN & FSG quotes).",
     "assetClasses": "Multi-tenant corporate office, value-add office redevelopment, flex R&D, service retail",
     "benchmarks": {
       "observedSuites": 570,
@@ -447,10 +462,12 @@
     "slug": "north-houston-logistics",
     "name": "North Houston, IAH & Beltway 8 Logistics",
     "shortName": "North Houston / IAH",
-    "title": "North Houston & IAH Industrial CRE Data | FactLot",
-    "description": "North Houston, Bush Intercontinental (IAH), & Beltway 8 CRE data: $16.61/SF/yr median asking rent (n=204 across 353 suites), HCAD 2022–2026 rolls, WALT, and debt sizing.",
+    "title": "North Houston, IAH & Greenspoint CRE Data | FactLot",
+    "description": "North Houston, Bush Intercontinental (IAH), & Greenspoint CRE data: $16.61/SF/yr office-weighted asking rent (n=204 across 353 suites), cited HCAD 2022–2026 rolls ($23.43–$25.52/SF), WALT, and debt sizing.",
     "corridors": "I-45 North, Hardy Toll Road, Beltway 8 North, US-59 / I-69, JFK Blvd, Bush Intercontinental (IAH)",
     "zipCodes": ["77032", "77038", "77060", "77073", "77338", "77373", "77396"],
+    "indexableZips": ["77032", "77060", "77073", "77338"],
+    "rentSampleNote": "Office-weighted public-web sample (243 office, 11 industrial, 11 flex, 5 retail); pure North Houston bulk industrial NNN leases typically quote separately at lower $/SF rates.",
     "assetClasses": "Air-cargo & freight-forwarding warehouses, bulk logistics parks, last-mile industrial, corporate flex",
     "benchmarks": {
       "observedSuites": 353,

@@ -356,10 +356,13 @@
   </li>
   <li>
     The API does not send a <code>Strict-Transport-Security</code> header, and
-    the static site sends no <code>Content-Security-Policy</code> header (its
-    only script is a same-origin file, /try/freekey.js, that shows the free key
-    link when the API offers it). The plain-HTTP redirect above is what protects
-    first visits.
+    the static site sends no <code>Content-Security-Policy</code> header. The
+    static site loads same-origin scripts for optional interactive features
+    (<code>/try/freekey.js</code>, <code>/try/calculators.js</code>,
+    <code>/try/hcad-lookup.js</code>) and privacy-respecting page analytics
+    (<code>/try/telemetry.js</code>, which loads Microsoft Clarity on public
+    pages as described in <a href="/privacy">/privacy</a>). The plain-HTTP
+    redirect above is what protects first visits.
   </li>
   <li>
     Enterprise customers can ask about a signed data-processing agreement and
