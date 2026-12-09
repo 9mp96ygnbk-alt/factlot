@@ -11,8 +11,10 @@ from. Free to use hosted, free to run yourself, open source.
 
 [![CI](https://github.com/factlot/factlot/actions/workflows/ci.yml/badge.svg)](https://github.com/factlot/factlot/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/factlot/factlot?sort=semver)](https://github.com/factlot/factlot/releases/latest)
-[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.9mp96ygnbk--alt%2Ffactlot-blue)](https://registry.modelcontextprotocol.io/v0.1/servers?search=com.factlot/factlot)
+[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-com.factlot%2Ffactlot-blue)](https://registry.modelcontextprotocol.io/v0.1/servers?search=com.factlot/factlot)
 [![Hosted MCP](https://img.shields.io/badge/hosted%20MCP-api.factlot.com%2Fmcp-brightgreen)](https://api.factlot.com/)
+[![FactLot MCP connector](https://glama.ai/mcp/connectors/io.github.9mp96ygnbk-alt/factlot/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.9mp96ygnbk-alt/factlot)
+[![9mp96ygnbk-alt/factlot MCP server](https://glama.ai/mcp/servers/9mp96ygnbk-alt/factlot/badges/score.svg)](https://glama.ai/mcp/servers/9mp96ygnbk-alt/factlot)
 [![License](https://img.shields.io/badge/license-Apache--2.0%20%2F%20MIT-lightgrey)](LICENSE)
 
 ## Try it in ten seconds
