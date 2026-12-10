@@ -296,12 +296,15 @@ function withContentSignal(res: Response, request: Request): Response {
     const host = u.hostname.toLowerCase();
     const p = u.pathname;
     if (
-      !isApiHost(host) &&
-      !isApiPath(p) &&
-      !p.startsWith("/billing") &&
-      !p.startsWith("/account") &&
-      !p.startsWith("/property/") &&
-      !isRetiredLookupPath(p)
+      p === "/llms.txt" ||
+      p === "/llms-full.txt" ||
+      p.startsWith("/.well-known/") ||
+      (!isApiHost(host) &&
+        !isApiPath(p) &&
+        !p.startsWith("/billing") &&
+        !p.startsWith("/account") &&
+        !p.startsWith("/property/") &&
+        !isRetiredLookupPath(p))
     ) {
       signal = SITE_CONTENT_SIGNAL;
     }
@@ -1402,7 +1405,8 @@ async function route(
     return withHeaders(
       json(200, {
         name: "FactLot",
-        description: "An open fact layer for commercial real estate AI agents.",
+        description:
+          "FactLot — Houston & US Commercial Real Estate (CRE) MCP Server & Open Fact Layer: 87,717 Harris County (HCAD) commercial parcels (2022–2026), 1,099,275 US parcels, 26 deterministic CRE calculators, and Texas §42.26 tax protest tools.",
         mcp: `${apiBase}/mcp`,
         mcp_core: `${apiBase}/mcp?pack=core`,
         mcp_houston: `${apiBase}/mcp?pack=houston`,
@@ -2973,18 +2977,20 @@ function compactMcpSchema(node: unknown, depth = 0, maxDepth = 2): unknown {
   return out;
 }
 
-function compactListedTool(tool: unknown): unknown {
+function compactListedTool(tool: unknown, scoped = false): unknown {
   if (!tool || typeof tool !== "object") return tool;
   const t = tool as Record<string, unknown>;
+  const maxDesc = scoped ? 600 : 220;
+  const maxDepth = scoped ? 4 : 2;
   const desc =
-    typeof t.description === "string" && t.description.length > 220
-      ? `${t.description.slice(0, 217).trimEnd()}…`
+    typeof t.description === "string" && t.description.length > maxDesc
+      ? `${t.description.slice(0, maxDesc - 3).trimEnd()}…`
       : t.description;
   return {
     ...t,
     ...(desc !== undefined ? { description: desc } : {}),
     ...(t.inputSchema !== undefined
-      ? { inputSchema: compactMcpSchema(t.inputSchema) }
+      ? { inputSchema: compactMcpSchema(t.inputSchema, 0, maxDepth) }
       : {}),
   };
 }
@@ -2993,12 +2999,14 @@ function compactListedTool(tool: unknown): unknown {
 const MCP_TOOL_PACKS: Record<string, ReadonlySet<string>> = {
   houston: new Set([
     "registry_search_address",
+    "registry_resolve_parcel",
     "registry_get",
     "registry_resolve_external",
     "registry_tx_equity_candidates",
     "registry_coverage",
     "calc_tx_unequal_appraisal",
     "rules_tx_property_tax_protest_deadline",
+    "report_create",
     "calc_net_effective_rent",
     "calc_cam_reconciliation",
     "calc_direct_cap",
@@ -3008,12 +3016,13 @@ const MCP_TOOL_PACKS: Record<string, ReadonlySet<string>> = {
   ]),
   core: new Set([
     "registry_search_address",
+    "registry_resolve_parcel",
     "registry_get",
-    "registry_resolve_external",
     "registry_tx_equity_candidates",
     "registry_coverage",
     "calc_tx_unequal_appraisal",
     "rules_tx_property_tax_protest_deadline",
+    "report_create",
     "calc_net_effective_rent",
     "calc_cam_reconciliation",
     "calc_direct_cap",
@@ -3024,7 +3033,6 @@ const MCP_TOOL_PACKS: Record<string, ReadonlySet<string>> = {
     "calc_equity_waterfall",
     "calc_lease_remeasurement_asc842",
     "calc_walt",
-    "id_parcel",
     "search",
     "fetch",
   ]),
@@ -3074,7 +3082,9 @@ async function withAccountTools(
               allowedPack.has((t as { name: string }).name),
           )
         : m.result.tools;
-      m.result.tools = filtered.map(compactListedTool);
+      m.result.tools = filtered.map((t) =>
+        compactListedTool(t, Boolean(allowedPack)),
+      );
     } else withHostedIndexEntries(m.result?.contents?.[0], listed);
   }
   const all = [...inner, ...answers];

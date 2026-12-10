@@ -713,7 +713,91 @@ for (const m of manifest) {
                 ],
               },
             ]
-          : []),
+          : m.slug === "net-effective-rent"
+            ? [
+                {
+                  "@context": "https://schema.org",
+                  "@type": "FAQPage",
+                  mainEntity: [
+                    {
+                      "@type": "Question",
+                      name: "How do you calculate commercial Net Effective Rent (NER) with TI and free rent?",
+                      acceptedAnswer: {
+                        "@type": "Answer",
+                        text: "Discount the tenant's base rent cash flows (including escalations and free-rent abatement months) minus landlord concessions (tenant improvement allowances and leasing commissions) to present value, then amortize over the lease term. FactLot computes both straight-line and PV-based NER with a full step-by-step audit trail.",
+                      },
+                    },
+                    {
+                      "@type": "Question",
+                      name: "How do NNN and Full-Service Gross (FSG) leases compare in Houston commercial real estate?",
+                      acceptedAnswer: {
+                        "@type": "Answer",
+                        text: "In Houston NNN leases (common in retail, industrial, and many suburban offices), the tenant pays base rent plus property taxes, insurance, and CAM directly ($6–$14+/SF/yr depending on asset class and ISD/MUD tax stack). In Full-Service Gross (FSG) office towers (Downtown CBD & Galleria Class A), base-year operating expenses are bundled into the stated rent.",
+                      },
+                    },
+                  ],
+                },
+              ]
+            : m.slug === "cam-reconciliation"
+              ? [
+                  {
+                    "@context": "https://schema.org",
+                    "@type": "FAQPage",
+                    mainEntity: [
+                      {
+                        "@type": "Question",
+                        name: "What is a 95% gross-up in commercial CAM reconciliation?",
+                        acceptedAnswer: {
+                          "@type": "Answer",
+                          text: "A 95% gross-up adjusts variable building operating expenses (such as janitorial, utilities, and management fees) to what they would have been at 95% occupancy so tenants in a partially vacant building pay their fair pro-rata share of variable costs rather than fixed building vacancy.",
+                        },
+                      },
+                      {
+                        "@type": "Question",
+                        name: "What is the difference between a cumulative and non-cumulative CAM cap?",
+                        acceptedAnswer: {
+                          "@type": "Answer",
+                          text: "A non-cumulative cap limits controllable operating expense growth to a fixed annual percentage over the prior year's actual expense, while a cumulative cap compounds the ceiling from the base year so unused cap headroom from low-inflation years carries forward.",
+                        },
+                      },
+                    ],
+                  },
+                ]
+              : m.slug === "direct-capitalization"
+                ? [
+                    {
+                      "@context": "https://schema.org",
+                      "@type": "FAQPage",
+                      mainEntity: [
+                        {
+                          "@type": "Question",
+                          name: "How do you calculate commercial real estate value using direct capitalization (cap rate)?",
+                          acceptedAnswer: {
+                            "@type": "Answer",
+                            text: "Divide stabilized Year-1 Net Operating Income (NOI) by the market capitalization rate (Value = NOI / Cap Rate). Because Texas has no state income tax and relies heavily on local property taxes (often 2.2%–3.2% of assessed value in Greater Houston), accurate HCAD tax underwriting directly impacts NOI and implied asset value.",
+                          },
+                        },
+                      ],
+                    },
+                  ]
+                : m.slug === "debt-sizing"
+                  ? [
+                      {
+                        "@context": "https://schema.org",
+                        "@type": "FAQPage",
+                        mainEntity: [
+                          {
+                            "@type": "Question",
+                            name: "How do commercial lenders size a CRE loan across LTV, DSCR, and Debt Yield?",
+                            acceptedAnswer: {
+                              "@type": "Answer",
+                              text: "Lenders compute the maximum loan under each constraint independently — Loan-to-Value (Value × Max LTV), Debt Service Coverage Ratio (NOI / Min DSCR capitalized by the mortgage constant), and Debt Yield (NOI / Min Debt Yield) — and the lowest of the three is the binding maximum loan amount.",
+                            },
+                          },
+                        ],
+                      },
+                    ]
+                  : []),
       ],
       figure: spec([
         ["Tool", `<code>${esc(m.tool)}</code>`],
@@ -1300,7 +1384,7 @@ ${houstonSubmarkets
               name: "Which Houston CRE submarket has the highest median commercial asking rent in 2026?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Across FactLot and Fact Lease's observed Greater Houston ledger, Texas Medical Center leads at $24.90/SF/yr (n=16 stated suites), followed by Katy / West Houston ($24.00/SF/yr, n=101), Galleria / Uptown ($23.32/SF/yr, n=141), and Downtown Houston CBD ($21.52/SF/yr, n=66).",
+                text: "Across FactLot and Fact Lease's observed Greater Houston public-web ledger (predominantly direct small-to-midsize suites mixing NNN and FSG quotes), Texas Medical Center leads at $24.90/SF/yr (n=16 stated suites), followed by Katy / West Houston ($24.00/SF/yr, n=59), Galleria / Uptown ($23.32/SF/yr, n=141), and Downtown Houston CBD ($21.52/SF/yr, n=66). Class-A trophy FSG office towers in Downtown CBD and Galleria typically quote higher ($38–$55+/SF gross).",
               },
             },
             {
@@ -1609,6 +1693,368 @@ ${siblingLinks}
     );
   }
 
+  // 4 high-intent Greater Houston CRE stakeholder guides targeting soft SERPs & AI Overviews.
+  addPage(
+    {
+      urlPath: "/houston/commercial-property-tax-rates/",
+      title: "2026 Houston & Harris County Commercial Property Tax Rates | FactLot",
+      description:
+        "2026 Harris County (HCAD) & Houston commercial property tax rate stack (City of Houston, Harris County, ISDs, MUDs, TIRZ/Management Districts), NNN tax $/SF math, and §42.26 protest check.",
+      h1: "2026 Houston & Harris County commercial property tax rates (HCAD NNN stack)",
+      crumbs: [
+        ["/texas/", "Texas"],
+        ["/houston/", "Houston CRE"],
+        ["/houston/commercial-property-tax-rates/", "2026 Tax Rates"],
+      ],
+      scripts: ["/try/hcad-lookup.js"],
+      jsonld: [
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "What is the typical commercial property tax rate in Houston and Harris County in 2026?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Inside the City of Houston and Houston ISD, combined Harris County commercial property tax rates typically cluster around 2.0% to 2.4% of HCAD appraised value (county, flood control, port, hospital district, HCC, City of Houston, and ISD). Suburban commercial parcels inside Municipal Utility Districts (MUDs) or management districts along Katy Freeway, West Houston, and North Houston commonly carry 2.5% to 3.4% composite rates.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "How do Harris County commercial property taxes translate into NNN $/SF/yr?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Multiply the building's HCAD appraised value per square foot by the parcel's combined taxing-unit rate. For example, at a 2.20% illustrative Houston composite rate, a $161.47/SF Downtown CBD tower carries ~$3.55/SF/yr in annual property taxes, while a $60.75/SF Energy Corridor office building carries ~$1.34/SF/yr.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "How do commercial owners reduce Harris County (HCAD) property taxes?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "File a protest by May 15 (or 30 days after notice mail date under Texas Tax Code §41.44), check both 'Incorrect appraised (market) value' and 'Value is unequal as compared to other properties,' request HCAD's §41.461 evidence packet, and run a §41.43(b)(3) / §42.26(a)(3) median adjusted comparable grid.",
+              },
+            },
+          ],
+        },
+      ],
+      body: `<p class="lede"><strong>Quick answer:</strong> Greater Houston commercial properties inside Harris County carry combined tax rates of roughly <strong>2.0%–2.4%</strong> inside the City of Houston (county + city + ISD + special districts) and <strong>2.5%–3.4%</strong> in suburban MUD / management-district corridors — translating to <strong>$0.54 to $8.49+/SF/yr</strong> in NNN property-tax pass-through depending on HCAD appraised value.</p>
+
+<p class="cta-row">
+  <a class="button primary" href="/calculators/texas-unequal-appraisal/">Run &sect;42.26 Unequal Appraisal Calculator &rarr;</a>
+  <a class="button" href="/houston/hcad-commercial-property-tax-protest-guide/">Step-by-Step HCAD Protest Guide</a>
+  <a class="button" href="/texas/property-tax-protest-deadline/">Check May 15 Deadline</a>
+</p>
+
+<h2 id="stack">Typical Harris County commercial tax stack by corridor</h2>
+<p>Unlike states with a single county levy, Texas commercial parcels are taxed by overlapping jurisdictions. Always verify your exact taxing units on your Harris County Tax Office statement or HCAD account record.</p>
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Jurisdiction / Corridor Profile</th>
+      <th scope="col">Typical Combined Rate</th>
+      <th scope="col">Key Taxing Units Included</th>
+      <th scope="col">Annual Tax per $100/SF Assessed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">City of Houston + Houston ISD (Downtown, Galleria, TMC, Heights)</th><td>~2.0% – 2.3%</td><td>Harris County, Flood Control, Port, Hospital, HCC, City of Houston, HISD (+ Management District where applicable)</td><td>$2.00 – $2.30/SF/yr</td></tr>
+    <tr><th scope="row">West Houston / Spring Branch ISD &amp; Energy Corridor</th><td>~2.1% – 2.5%</td><td>Harris County units, City of Houston / Memorial Villages, SBISD or Katy ISD, Energy Corridor / Westchase Mgmt Dist.</td><td>$2.10 – $2.50/SF/yr</td></tr>
+    <tr><th scope="row">Suburban MUD Corridors (Katy, Cy-Fair, IAH / North Beltway 8)</th><td>~2.5% – 3.4%</td><td>Harris County units, Katy ISD / CFISD / Aldine ISD / Humble ISD + Municipal Utility District (MUD) debt &amp; O&amp;M</td><td>$2.50 – $3.40/SF/yr</td></tr>
+    <tr><th scope="row">East Houston / Pasadena / Ship Channel Industrial</th><td>~2.1% – 2.7%</td><td>Harris County units, City of Pasadena / La Porte / Baytown / Deer Park, local ISD, San Jacinto College</td><td>$2.10 – $2.70/SF/yr</td></tr>
+  </tbody>
+</table>
+
+<h2 id="submarket-burden">2026 Houston submarket implied property-tax burden (at 2.20%)</h2>
+<p>Joining 22 cited 2026 HCAD flagship commercial parcels (<a href="https://doi.org/10.5281/zenodo.25018690" rel="noopener">Zenodo DOI 10.5281/zenodo.25018690</a>) against submarket asking rents shows how sharply NNN property taxes vary across Greater Houston:</p>
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Houston Submarket</th>
+      <th scope="col">Median Flagship HCAD $/SF</th>
+      <th scope="col">Implied Tax @ 2.20% ($/SF/yr)</th>
+      <th scope="col">Pooled Asking Rent ($/SF/yr)</th>
+      <th scope="col">Landmark HCAD Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row"><a href="/houston/texas-medical-center/">Texas Medical Center</a></th><td>$185.60/SF</td><td><strong>$4.08/SF/yr</strong></td><td>$24.90/SF (n=16)</td><td><a href="/houston/properties/6624-fannin-st/">6624 Fannin St ($280.62/SF)</a></td></tr>
+    <tr><th scope="row"><a href="/houston/downtown/">Downtown Houston CBD</a></th><td>$161.47/SF</td><td><strong>$3.55/SF/yr</strong></td><td>$21.52/SF pooled* (n=66)</td><td><a href="/houston/properties/609-main-st/">609 Main at Texas ($385.85/SF → $8.49/SF tax)</a></td></tr>
+    <tr><th scope="row"><a href="/houston/galleria-uptown/">Galleria / Uptown</a></th><td>$140.09/SF</td><td><strong>$3.08/SF/yr</strong></td><td>$23.32/SF pooled* (n=141)</td><td><a href="/houston/properties/2800-post-oak-blvd/">Williams Tower ($92.22/gross SF)</a></td></tr>
+    <tr><th scope="row"><a href="/houston/katy-west-houston/">Katy Freeway / West Houston</a></th><td>$92.46/SF</td><td><strong>$2.03/SF/yr</strong></td><td>$24.00/SF (n=59)</td><td><a href="/houston/properties/820-gessner-rd/">820 Gessner Rd ($91.73/SF)</a></td></tr>
+    <tr><th scope="row"><a href="/houston/energy-corridor/">Energy Corridor</a></th><td>$60.75/SF</td><td><strong>$1.34/SF/yr</strong></td><td>$19.50/SF (n=111)</td><td><a href="/houston/properties/580-westlake-park-blvd/">580 Westlake Park ($26.14/SF)</a></td></tr>
+    <tr><th scope="row"><a href="/houston/westchase/">Westchase District</a></th><td>$44.73/SF</td><td><strong>$0.98/SF/yr</strong></td><td>$18.01/SF (n=363)</td><td><a href="/houston/properties/2500-citywest-blvd/">2500 CityWest Blvd ($86.28/SF)</a></td></tr>
+    <tr><th scope="row"><a href="/houston/north-houston-logistics/">North Houston / IAH</a></th><td>$24.48/SF</td><td><strong>$0.54/SF/yr</strong></td><td>$16.61/SF (n=204)</td><td><a href="/houston/properties/15600-john-f-kennedy-blvd/">15600 JFK Blvd ($23.43/SF)</a></td></tr>
+  </tbody>
+</table>
+<p class="small">*Pooled public-web medians from Fact Lease mix small-to-midsize NNN and FSG suites; Class-A trophy CBD &amp; Galleria gross office asking rents typically run $38–$55+/SF. See the full <a href="/houston/2026-hcad-commercial-valuations/">2026 Houston HCAD Benchmark Report</a>.</p>
+
+<h2 id="lookup">Look up any Harris County (HCAD) commercial account</h2>
+<section class="fl-tool-box" data-fl-hcad-lookup="1"></section>
+<p class="small">FactLot provides cited public-record data and deterministic arithmetic software — not legal, tax, or appraisal advice.</p>`,
+    },
+    [houstonSubmarketsRel],
+  );
+
+  addPage(
+    {
+      urlPath: "/houston/cam-nnn-expenses/",
+      title: "Houston CAM Charges & NNN Operating Expenses per Sq Ft (2026) | FactLot",
+      description:
+        "2026 Houston commercial CAM charges & NNN operating expense benchmarks across retail, office, and industrial leases — property tax, coastal insurance, controllable CAM caps, and free calculators.",
+      h1: "Houston CAM charges & NNN operating expenses per square foot (2026 guide)",
+      crumbs: [
+        ["/texas/", "Texas"],
+        ["/houston/", "Houston CRE"],
+        ["/houston/cam-nnn-expenses/", "CAM & NNN Expenses"],
+      ],
+      jsonld: [
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "How much are NNN / CAM charges per square foot in Houston commercial real estate?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Total NNN pass-throughs (Property Taxes + Insurance + Common Area Maintenance) in Greater Houston typically run roughly $2.50–$4.50/SF/yr for bulk industrial warehouses, $7.00–$14.00+/SF/yr for suburban and infill retail centers, and $9.00–$18.00+/SF/yr for Class-A/B office operating expense pools (often structured as Full-Service Gross with a base-year expense stop).",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Why are Houston NNN expenses driven so heavily by property taxes and insurance?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Texas levies no state income tax and funds schools, municipalities, and MUDs through local ad valorem property taxes (2.0%–3.4% of HCAD value), while Gulf Coast windstorm and hail exposure pushes commercial property insurance materially higher than inland US metros. Both items are typically classified as uncontrollable expenses exempt from CAM caps.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "How do I audit a Houston commercial CAM reconciliation statement?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Verify the tenant's pro-rata share (RSF / total building RSF), separate controllable CAM from uncontrollable taxes/insurance/utilities, check any 95% occupancy gross-up on variable costs, enforce cumulative or non-cumulative caps on controllable expenses, and verify admin/management fee ceilings using FactLot's free CAM reconciliation calculator.",
+              },
+            },
+          ],
+        },
+      ],
+      body: `<p class="lede"><strong>Quick answer:</strong> In Greater Houston commercial leases, total NNN operating expenses (HCAD property taxes + Gulf Coast insurance + CAM) typically span <strong>$2.50–$4.50/SF/yr</strong> for industrial warehouses, <strong>$7.00–$14.00+/SF/yr</strong> for retail centers, and <strong>$9.00–$18.00+/SF/yr</strong> for multi-tenant office operating pools. Always convert NNN + OpEx to an apples-to-apples Gross / Net Effective Rent basis before comparing Houston lease proposals.</p>
+
+<p class="cta-row">
+  <a class="button primary" href="/calculators/cam-reconciliation/">Open CAM Reconciliation Calculator &rarr;</a>
+  <a class="button" href="/calculators/net-effective-rent/">Open NER / NNN Calculator</a>
+  <a class="button" href="/calculators/lease-proposal-comparison/">Compare Two Lease Proposals</a>
+</p>
+
+<h2 id="ranges">Illustrative 2026 Houston NNN &amp; OpEx components by asset class</h2>
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Houston Asset Class</th>
+      <th scope="col">Typical Lease Structure</th>
+      <th scope="col">Illustrative OpEx / NNN Range</th>
+      <th scope="col">Primary Cost Drivers in Harris County</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Industrial / Warehouse (Port, IAH, Katy West)</th><td>Triple Net (NNN)</td><td>~$2.50 – $4.50/SF/yr</td><td>HCAD property tax ($0.50–$1.50/SF), coastal wind/hail insurance, roof/truck-court maintenance</td></tr>
+    <tr><th scope="row">Retail Strip / Infill (Galleria, Westheimer, Katy, Heights)</th><td>Triple Net (NNN)</td><td>~$7.00 – $14.00+/SF/yr</td><td>High-basis HCAD land/building taxes, parking lot &amp; landscaping, security, management fee (typically 10%–15% admin)</td></tr>
+    <tr><th scope="row">Suburban Office (Energy Corridor, Westchase, Memorial)</th><td>NNN or Full-Service Gross (Base Year)</td><td>~$9.00 – $14.00/SF/yr</td><td>HVAC/chiller electricity, janitorial, structured parking upkeep, HCAD taxes ($1.00–$2.50/SF)</td></tr>
+    <tr><th scope="row">Downtown CBD &amp; Post Oak Trophy Office</th><td>Full-Service Gross (Base Year / Expense Stop)</td><td>~$14.00 – $20.00+/SF/yr</td><td>HCAD taxes ($3.00–$8.49/SF on trophy towers), 24/7 security, elevator &amp; engineering staff, property insurance</td></tr>
+  </tbody>
+</table>
+
+<h2 id="audit-steps">4 checks every Houston tenant &amp; landlord should run before signing or paying</h2>
+<ol>
+  <li><strong>Separate controllable vs. uncontrollable expenses:</strong> Texas property taxes, commercial property insurance, and utilities are almost always excluded from CAM caps — model HCAD tax reassessment risk explicitly (<a href="/houston/commercial-property-tax-rates/">2026 Harris County tax stack</a>).</li>
+  <li><strong>Check the 95% occupancy gross-up clause:</strong> Variable expenses (electricity, janitorial, management fees) may be grossed up to 95% occupancy; fixed expenses (taxes, base insurance, landscaping) should not be grossed up. Test exact numbers in the <a href="/calculators/cam-reconciliation/">CAM Reconciliation Calculator</a>.</li>
+  <li><strong>Compare NNN vs. Full-Service Gross on Net Effective Rent:</strong> A $22/SF NNN quote with $12/SF OpEx costs $34/SF gross — higher than a $32/SF FSG office proposal once free rent and TI allowances are discounted. Run both side-by-side in the <a href="/calculators/lease-proposal-comparison/">Lease Proposal Comparison Calculator</a>.</li>
+  <li><strong>Cross-check observed Houston asking rents:</strong> Inspect live dated public-page listings by ZIP code and structure on companion ledger <a href="https://factlease.com/houston" rel="noopener">Fact Lease</a> (<a href="https://factlease.com/houston/office" rel="noopener">Houston office</a> &middot; <a href="https://factlease.com/houston/retail" rel="noopener">Houston retail</a>).</li>
+</ol>`,
+    },
+    [houstonSubmarketsRel],
+  );
+
+  addPage(
+    {
+      urlPath: "/houston/free-cre-data-platforms/",
+      title: "Free Houston Commercial Real Estate Data Platforms & AI Tools (2026) | FactLot",
+      description:
+        "2026 comparison of free and paid Houston commercial real estate data platforms: FactLot + Fact Lease vs. CoStar, LoopNet, Crexi, CommGate (HAR), HCAD Public Search, and TaxNetUSA.",
+      h1: "Free Houston commercial real estate data platforms & AI tools (2026 comparison)",
+      crumbs: [
+        ["/texas/", "Texas"],
+        ["/houston/", "Houston CRE"],
+        ["/houston/free-cre-data-platforms/", "Free CRE Platforms"],
+      ],
+      jsonld: [
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "What are the best free commercial real estate data platforms for Houston, TX?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "For free public-record commercial data in Houston: FactLot (factlot.com) provides free keyless access to 87,717 Harris County (HCAD) commercial parcels (2022–2026), 26 deterministic CRE calculators, and native Claude/Cursor/ChatGPT MCP integration; Fact Lease (factlease.com/houston) publishes free dated Houston commercial asking rents across 3,173+ suites; HCAD.org provides raw parcel lookup; and Crexi/LoopNet offer free basic listing browsing.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Which Houston commercial real estate platforms support AI agents and MCP?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "FactLot (https://api.factlot.com/mcp?pack=houston, published in Anthropic's Claude Directory and npm as @factlot/mcp) and Fact Lease (https://factlease.com/mcp, published in Anthropic's Claude Directory) both provide free, keyless Streamable HTTP MCP servers for Claude, ChatGPT, Cursor, and Gemini.",
+              },
+            },
+          ],
+        },
+      ],
+      body: `<p class="lede"><strong>Quick answer:</strong> Most institutional Houston CRE platforms (CoStar, Green Street, CompStak) require multi-thousand-dollar enterprise seats. For free, verifiable Houston commercial data without a paywall, pair <strong>FactLot</strong> (87,717 cited Harris County HCAD parcels + 26 audited calculators + free MCP) and <strong>Fact Lease</strong> (3,173+ dated Houston commercial lease suites) alongside official county portals (HCAD.org) and listing marketplaces (Crexi, LoopNet, CommGate).</p>
+
+<h2 id="comparison">2026 Houston CRE platforms compared</h2>
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Platform</th>
+      <th scope="col">Cost / Access</th>
+      <th scope="col">Houston HCAD &amp; Public Records</th>
+      <th scope="col">Asking Rents / Listings</th>
+      <th scope="col">CRE Calculators &amp; AI / MCP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row"><a href="/houston/">FactLot</a> + <a href="https://factlease.com/houston" rel="noopener">Fact Lease</a></th><td><strong>Free tier ($0, no key)</strong>; Pro $49/mo</td><td>87,717 Harris County (2022–2026) + 10,088 Galveston + 323k TX parcels, canonical URNs, <a href="https://doi.org/10.5281/zenodo.25018690" rel="noopener">Zenodo DOI</a></td><td>3,173+ dated Houston suites on Fact Lease with public source links + <a href="https://factlease.com/houston/permits" rel="noopener">20k+ SF permits</a></td><td>26 deterministic calculators (0.00 Excel diff) + <strong>Live Claude Directory, npm <code>@factlot/mcp</code>, REST/OpenAPI</strong></td></tr>
+    <tr><th scope="row">HCAD Public Search (hcad.org)</th><td>Free ($0)</td><td>Official primary Harris County roll &amp; iFile protest portal</td><td>None</td><td>No automated unequal-appraisal grid or MCP server</td></tr>
+    <tr><th scope="row">CommGate (HAR Commercial)</th><td>Paid broker membership (public browse limited)</td><td>Links to local CAD records</td><td>Strong Houston broker MLS inventory</td><td>Broker-gated; no free open API/calculators</td></tr>
+    <tr><th scope="row">Crexi / LoopNet</th><td>Freemium browse; paid Pro/CoStar</td><td>Paid tier / limited public tax summary</td><td>Broad national for-sale &amp; for-lease marketplace</td><td>Basic mortgage widgets; no open MCP / formula audit trails</td></tr>
+    <tr><th scope="row">CoStar / CompStak / Green Street</th><td>Enterprise contracts ($$$$/yr)</td><td>Extensive proprietary verified comp databases</td><td>Institutional lease &amp; sale comps</td><td>Enterprise-gated AI connectors only</td></tr>
+    <tr><th scope="row">TaxNetUSA</th><td>Paid per-report / subscription</td><td>Texas county tax &amp; equity grid exports</td><td>None</td><td>Tax-protest focused; no open CRE underwriting MCP</td></tr>
+  </tbody>
+</table>
+
+<h2 id="when-to-use">When to use which tool in a Houston deal</h2>
+<ul>
+  <li><strong>Start free with FactLot + Fact Lease:</strong> Pull cited 2022–2026 HCAD rolls, run deterministic <a href="/calculators/debt-sizing/">loan sizing</a>, <a href="/calculators/net-effective-rent/">NER</a>, <a href="/calculators/cam-reconciliation/">CAM</a>, or <a href="/calculators/texas-unequal-appraisal/">§42.26 tax-protest math</a>, download open Houston CSVs, or connect <a href="/mcp-server/">Claude / Cursor / ChatGPT via MCP</a> in 10 seconds.</li>
+  <li><strong>Use HCAD.org directly for official filing:</strong> Submit your Notice of Protest via HCAD iFile and download the district's official §41.461 evidence packet.</li>
+  <li><strong>Use CommGate / Crexi / LoopNet for active brokerage tour scheduling:</strong> Contact listing brokers directly to verify current suite availability and Class-A concession packages.</li>
+</ul>`,
+    },
+    [houstonSubmarketsRel],
+  );
+
+  addPage(
+    {
+      urlPath: "/houston/hcad-commercial-property-tax-protest-guide/",
+      title: "How to Protest Commercial Property Taxes in Harris County (HCAD) 2026 | FactLot",
+      description:
+        "Step-by-step 2026 Harris County (HCAD) commercial property tax protest guide: May 15 deadline, iFile unequal appraisal box, §41.461 evidence request, §42.26 median grid calculator, ARB hearing & AI MCP workflow.",
+      h1: "How to protest commercial property taxes in Harris County (HCAD) — 2026 guide",
+      crumbs: [
+        ["/texas/", "Texas"],
+        ["/houston/", "Houston CRE"],
+        [
+          "/houston/hcad-commercial-property-tax-protest-guide/",
+          "HCAD Protest Guide",
+        ],
+      ],
+      scripts: ["/try/hcad-lookup.js"],
+      jsonld: [
+        {
+          "@context": "https://schema.org",
+          "@type": "HowTo",
+          name: "How to Protest Commercial Property Taxes in Harris County (HCAD)",
+          description:
+            "Five-step public-record and deterministic math workflow for preparing a Harris County Appraisal District (HCAD) commercial property tax unequal-appraisal protest under Texas Tax Code §41.43 and §42.26.",
+          step: [
+            {
+              "@type": "HowToStep",
+              position: 1,
+              name: "File Notice of Protest by May 15 (or 30 days after notice)",
+              text: "File online via HCAD iFile or Form 50-132 by May 15 (or 30 days after notice mail date under Texas Tax Code §41.44). Check both 'Incorrect appraised (market) value' and 'Value is unequal as compared to other properties.'",
+            },
+            {
+              "@type": "HowToStep",
+              position: 2,
+              name: "Request HCAD's §41.461 Evidence Packet",
+              text: "Submit a written request at least 14 days before your hearing to receive HCAD's commercial income model, cap rate assumptions, and comparable sales/equity grid.",
+            },
+            {
+              "@type": "HowToStep",
+              position: 3,
+              name: "Build a §41.43(b)(3) / §42.26(a)(3) Unequal Appraisal Equity Grid",
+              text: "Pull 5 to 10+ comparable commercial parcels in the same HCAD neighborhood code, normalize consistently on gross improvement SF, apply documented adjustments, and compute the statutory median $/SF.",
+            },
+            {
+              "@type": "HowToStep",
+              position: 4,
+              name: "Attend the Informal Meeting or Formal ARB Hearing",
+              text: "Present your cited HCAD equity grid, rent roll, and T-12 operating expenses at your informal meeting with an HCAD commercial appraiser, or present to the three-member Appraisal Review Board panel.",
+            },
+            {
+              "@type": "HowToStep",
+              position: 5,
+              name: "Evaluate Post-ARB Options (Binding Arbitration or District Court)",
+              text: "If unsatisfied with the ARB order, review eligibility for Texas Comptroller Regular Binding Arbitration (properties ≤$5M) or Harris County District Court appeal within 60 days of receiving the order.",
+            },
+          ],
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "When is the deadline to protest Harris County (HCAD) commercial property taxes?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Under Texas Tax Code §41.44, the deadline is May 15 or 30 days after HCAD mails the Notice of Appraised Value, whichever is later (rolled to the next business day if it falls on a weekend or legal holiday).",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Why is unequal appraisal (§41.43 / §42.26) so effective for Houston commercial buildings?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Even if HCAD's market value estimate is defensible, Texas law caps a property's appraised value at the median adjusted appraised value of a reasonable number of comparable properties on the same roll.",
+              },
+            },
+          ],
+        },
+      ],
+      body: `<p class="lede"><strong>Quick answer:</strong> To protest a Harris County (HCAD) commercial property assessment, file your Notice of Protest by <strong>May 15</strong> (or 30 days after notice mail date under &sect;41.44), check <strong>both</strong> <em>Market Value</em> and <em>Unequal Appraisal</em>, request HCAD's <strong>&sect;41.461 evidence packet</strong>, and calculate your statutory median comparable target using 5–10+ same-neighborhood HCAD commercial accounts.</p>
+
+<p class="cta-row">
+  <a class="button primary" href="/calculators/texas-unequal-appraisal/">Open &sect;42.26 Unequal Appraisal Calculator &rarr;</a>
+  <a class="button" href="/texas/property-tax-protest-deadline/">Check Exact Filing Deadline</a>
+  <a class="button" href="/houston/commercial-property-tax-rates/">2026 Harris County Tax Rates</a>
+</p>
+
+<h2 id="steps">5-step Harris County (HCAD) commercial protest checklist</h2>
+<ol>
+  <li><strong>File before the statutory deadline (&sect;41.44 &amp; &sect;1.06):</strong> Use HCAD iFile or Texas Comptroller Form 50-132 on or before May 15 (or 30 days from notice delivery, whichever is later). <strong>Check both boxes:</strong> <em>&ldquo;Incorrect appraised (market) value&rdquo;</em> and <em>&ldquo;Value is unequal as compared to other properties.&rdquo;</em> Verify exact weekend/holiday roll dates on the <a href="/texas/property-tax-protest-deadline/">Texas Protest Deadline Calculator</a>.</li>
+  <li><strong>Request HCAD's evidence packet (&sect;41.461):</strong> Request the district's evidence at least 14 days before your hearing so you can inspect the exact cap rate, vacancy, expense ratio, and equity comparables HCAD used.</li>
+  <li><strong>Build an audited &sect;41.43(b)(3) / &sect;42.26(a)(3) equity grid:</strong> Pull 5 to 10+ peer commercial accounts in the same HCAD neighborhood code (for example, <code>5900.00</code> Downtown CBD, <code>5906.01</code> Galleria/Post Oak, <code>9650.20</code> Energy Corridor, or <code>9250.00</code> Westchase). Keep building area consistent (HCAD gross improvement SF vs. gross SF — never mix gross SF with BOMA office RSF) and run the statutory median in FactLot's <a href="/calculators/texas-unequal-appraisal/">Texas Unequal Appraisal Calculator</a>.</li>
+  <li><strong>Informal meeting &amp; formal ARB hearing:</strong> Commercial accounts generally skip residential iSettle and go to an informal meeting with an HCAD commercial appraiser, followed by a formal 15-minute Appraisal Review Board (ARB) hearing if unresolved. Bring cited HCAD account numbers, current rent roll, and T-12 operating statements.</li>
+  <li><strong>Post-ARB review:</strong> Within 60 days of receiving the final ARB order, owners may evaluate Texas Comptroller Binding Arbitration (generally properties appraised at $5M or less) or District Court litigation under &sect;42.26 with qualified Texas counsel.</li>
+</ol>
+
+<h2 id="mcp-workflow">Run an HCAD equity check in 30 seconds with Claude, Cursor, or ChatGPT</h2>
+<p>Connect your AI assistant to FactLot's free Houston MCP pack (<code>https://api.factlot.com/mcp?pack=houston</code>, live in <a href="https://claude.ai/directory/factlot" rel="noopener">Anthropic's Claude Directory</a> and npm as <code>@factlot/mcp</code>) and ask:</p>
+<pre><code>Look up Harris County HCAD account 0010690000006 (609 Main St), pull same-neighborhood commercial equity candidates via registry_tx_equity_candidates, run calc_tx_unequal_appraisal with per-SF normalization, check the 2026 protest deadline, and generate a cited summary table.</code></pre>
+
+<h2 id="lookup">Look up your Harris County (HCAD) commercial account now</h2>
+<section class="fl-tool-box" data-fl-hcad-lookup="1"></section>
+
+<p class="callout"><strong>Texas statutory notice:</strong> FactLot is deterministic software and public-record data. It is not a licensed appraiser, not a property tax consultant registered under Texas Occupations Code Chapter 1152, does not select comparables or file protests, and does not provide legal or valuation advice.</p>`,
+    },
+    [houstonSubmarketsRel],
+  );
+
   // 22 curated Greater Houston Flagship HCAD Commercial Property pages (/houston/properties/<slug>/).
   for (const p of allFlagships) {
     const valM = (p.appraisedValue / 1e6).toFixed(2);
@@ -1657,12 +2103,15 @@ ${peers
 </table>`
         : "";
 
+    const displayTitle = p.commonName
+      ? `${p.commonName} (${p.street}, Houston TX ${p.zip})`
+      : `${p.street}, Houston TX ${p.zip}`;
     addPage(
       {
         urlPath: `/houston/properties/${p.slug}/`,
-        title: `${p.street}, Houston TX ${p.zip} — 2026 HCAD Appraisal ($${valM}M) | FactLot`,
-        description: `Verified 2026 Harris County (HCAD) commercial appraisal for ${p.label} (Account ${p.account}): $${p.appraisedValue.toLocaleString("en-US")} appraised value ($${p.psf.toFixed(2)}/SF across ${p.areaSf.toLocaleString("en-US")} gross SF), HCAD neighborhood ${p.neighborhood}, implied tax at 2.20%, and Texas §42.26 unequal-appraisal check.`,
-        h1: `${p.label} — 2026 HCAD commercial appraisal & tax profile`,
+        title: `${displayTitle} — 2026 HCAD Appraisal ($${valM}M) | FactLot`,
+        description: `Verified 2026 Harris County (HCAD) commercial appraisal for ${displayTitle} (Account ${p.account}): $${p.appraisedValue.toLocaleString("en-US")} appraised value ($${p.psf.toFixed(2)}/SF across ${p.areaSf.toLocaleString("en-US")} gross SF), HCAD neighborhood ${p.neighborhood}, implied tax at 2.20%, and Texas §42.26 unequal-appraisal check.`,
+        h1: `${displayTitle} — 2026 HCAD commercial appraisal & tax profile`,
         crumbs: [
           ["/houston/", "Houston CRE"],
           [`/houston/${p.submarketSlug}/`, p.submarketName],
@@ -1773,6 +2222,368 @@ ${peersHtml}
       [houstonSubmarketsRel, "site/_data/texas-counties.json"],
     );
   }
+
+  // 4 high-intent Greater Houston CRE stakeholder guides targeting soft SERPs & AI Overviews.
+  addPage(
+    {
+      urlPath: "/houston/commercial-property-tax-rates/",
+      title: "2026 Houston & Harris County Commercial Property Tax Rates | FactLot",
+      description:
+        "2026 Harris County (HCAD) & Houston commercial property tax rate stack (City of Houston, Harris County, ISDs, MUDs, TIRZ/Management Districts), NNN tax $/SF math, and §42.26 protest check.",
+      h1: "2026 Houston & Harris County commercial property tax rates (HCAD NNN stack)",
+      crumbs: [
+        ["/texas/", "Texas"],
+        ["/houston/", "Houston CRE"],
+        ["/houston/commercial-property-tax-rates/", "2026 Tax Rates"],
+      ],
+      scripts: ["/try/hcad-lookup.js"],
+      jsonld: [
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "What is the typical commercial property tax rate in Houston and Harris County in 2026?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Inside the City of Houston and Houston ISD, combined Harris County commercial property tax rates typically cluster around 2.0% to 2.4% of HCAD appraised value (county, flood control, port, hospital district, HCC, City of Houston, and ISD). Suburban commercial parcels inside Municipal Utility Districts (MUDs) or management districts along Katy Freeway, West Houston, and North Houston commonly carry 2.5% to 3.4% composite rates.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "How do Harris County commercial property taxes translate into NNN $/SF/yr?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Multiply the building's HCAD appraised value per square foot by the parcel's combined taxing-unit rate. For example, at a 2.20% illustrative Houston composite rate, a $161.47/SF Downtown CBD tower carries ~$3.55/SF/yr in annual property taxes, while a $60.75/SF Energy Corridor office building carries ~$1.34/SF/yr.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "How do commercial owners reduce Harris County (HCAD) property taxes?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "File a protest by May 15 (or 30 days after notice mail date under Texas Tax Code §41.44), check both 'Incorrect appraised (market) value' and 'Value is unequal as compared to other properties,' request HCAD's §41.461 evidence packet, and run a §41.43(b)(3) / §42.26(a)(3) median adjusted comparable grid.",
+              },
+            },
+          ],
+        },
+      ],
+      body: `<p class="lede"><strong>Quick answer:</strong> Greater Houston commercial properties inside Harris County carry combined tax rates of roughly <strong>2.0%–2.4%</strong> inside the City of Houston (county + city + ISD + special districts) and <strong>2.5%–3.4%</strong> in suburban MUD / management-district corridors — translating to <strong>$0.54 to $8.49+/SF/yr</strong> in NNN property-tax pass-through depending on HCAD appraised value.</p>
+
+<p class="cta-row">
+  <a class="button primary" href="/calculators/texas-unequal-appraisal/">Run &sect;42.26 Unequal Appraisal Calculator &rarr;</a>
+  <a class="button" href="/houston/hcad-commercial-property-tax-protest-guide/">Step-by-Step HCAD Protest Guide</a>
+  <a class="button" href="/texas/property-tax-protest-deadline/">Check May 15 Deadline</a>
+</p>
+
+<h2 id="stack">Typical Harris County commercial tax stack by corridor</h2>
+<p>Unlike states with a single county levy, Texas commercial parcels are taxed by overlapping jurisdictions. Always verify your exact taxing units on your Harris County Tax Office statement or HCAD account record.</p>
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Jurisdiction / Corridor Profile</th>
+      <th scope="col">Typical Combined Rate</th>
+      <th scope="col">Key Taxing Units Included</th>
+      <th scope="col">Annual Tax per $100/SF Assessed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">City of Houston + Houston ISD (Downtown, Galleria, TMC, Heights)</th><td>~2.0% – 2.3%</td><td>Harris County, Flood Control, Port, Hospital, HCC, City of Houston, HISD (+ Management District where applicable)</td><td>$2.00 – $2.30/SF/yr</td></tr>
+    <tr><th scope="row">West Houston / Spring Branch ISD &amp; Energy Corridor</th><td>~2.1% – 2.5%</td><td>Harris County units, City of Houston / Memorial Villages, SBISD or Katy ISD, Energy Corridor / Westchase Mgmt Dist.</td><td>$2.10 – $2.50/SF/yr</td></tr>
+    <tr><th scope="row">Suburban MUD Corridors (Katy, Cy-Fair, IAH / North Beltway 8)</th><td>~2.5% – 3.4%</td><td>Harris County units, Katy ISD / CFISD / Aldine ISD / Humble ISD + Municipal Utility District (MUD) debt &amp; O&amp;M</td><td>$2.50 – $3.40/SF/yr</td></tr>
+    <tr><th scope="row">East Houston / Pasadena / Ship Channel Industrial</th><td>~2.1% – 2.7%</td><td>Harris County units, City of Pasadena / La Porte / Baytown / Deer Park, local ISD, San Jacinto College</td><td>$2.10 – $2.70/SF/yr</td></tr>
+  </tbody>
+</table>
+
+<h2 id="submarket-burden">2026 Houston submarket implied property-tax burden (at 2.20%)</h2>
+<p>Joining 22 cited 2026 HCAD flagship commercial parcels (<a href="https://doi.org/10.5281/zenodo.25018690" rel="noopener">Zenodo DOI 10.5281/zenodo.25018690</a>) against submarket asking rents shows how sharply NNN property taxes vary across Greater Houston:</p>
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Houston Submarket</th>
+      <th scope="col">Median Flagship HCAD $/SF</th>
+      <th scope="col">Implied Tax @ 2.20% ($/SF/yr)</th>
+      <th scope="col">Pooled Asking Rent ($/SF/yr)</th>
+      <th scope="col">Landmark HCAD Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row"><a href="/houston/texas-medical-center/">Texas Medical Center</a></th><td>$185.60/SF</td><td><strong>$4.08/SF/yr</strong></td><td>$24.90/SF (n=16)</td><td><a href="/houston/properties/6624-fannin-st/">6624 Fannin St ($280.62/SF)</a></td></tr>
+    <tr><th scope="row"><a href="/houston/downtown/">Downtown Houston CBD</a></th><td>$161.47/SF</td><td><strong>$3.55/SF/yr</strong></td><td>$21.52/SF pooled* (n=66)</td><td><a href="/houston/properties/609-main-st/">609 Main at Texas ($385.85/SF → $8.49/SF tax)</a></td></tr>
+    <tr><th scope="row"><a href="/houston/galleria-uptown/">Galleria / Uptown</a></th><td>$140.09/SF</td><td><strong>$3.08/SF/yr</strong></td><td>$23.32/SF pooled* (n=141)</td><td><a href="/houston/properties/2800-post-oak-blvd/">Williams Tower ($92.22/gross SF)</a></td></tr>
+    <tr><th scope="row"><a href="/houston/katy-west-houston/">Katy Freeway / West Houston</a></th><td>$92.46/SF</td><td><strong>$2.03/SF/yr</strong></td><td>$24.00/SF (n=59)</td><td><a href="/houston/properties/820-gessner-rd/">820 Gessner Rd ($91.73/SF)</a></td></tr>
+    <tr><th scope="row"><a href="/houston/energy-corridor/">Energy Corridor</a></th><td>$60.75/SF</td><td><strong>$1.34/SF/yr</strong></td><td>$19.50/SF (n=111)</td><td><a href="/houston/properties/580-westlake-park-blvd/">580 Westlake Park ($26.14/SF)</a></td></tr>
+    <tr><th scope="row"><a href="/houston/westchase/">Westchase District</a></th><td>$44.73/SF</td><td><strong>$0.98/SF/yr</strong></td><td>$18.01/SF (n=363)</td><td><a href="/houston/properties/2500-citywest-blvd/">2500 CityWest Blvd ($86.28/SF)</a></td></tr>
+    <tr><th scope="row"><a href="/houston/north-houston-logistics/">North Houston / IAH</a></th><td>$24.48/SF</td><td><strong>$0.54/SF/yr</strong></td><td>$16.61/SF (n=204)</td><td><a href="/houston/properties/15600-john-f-kennedy-blvd/">15600 JFK Blvd ($23.43/SF)</a></td></tr>
+  </tbody>
+</table>
+<p class="small">*Pooled public-web medians from Fact Lease mix small-to-midsize NNN and FSG suites; Class-A trophy CBD &amp; Galleria gross office asking rents typically run $38–$55+/SF. See the full <a href="/houston/2026-hcad-commercial-valuations/">2026 Houston HCAD Benchmark Report</a>.</p>
+
+<h2 id="lookup">Look up any Harris County (HCAD) commercial account</h2>
+<section class="fl-tool-box" data-fl-hcad-lookup="1"></section>
+<p class="small">FactLot provides cited public-record data and deterministic arithmetic software — not legal, tax, or appraisal advice.</p>`,
+    },
+    [houstonSubmarketsRel],
+  );
+
+  addPage(
+    {
+      urlPath: "/houston/cam-nnn-expenses/",
+      title: "Houston CAM Charges & NNN Operating Expenses per Sq Ft (2026) | FactLot",
+      description:
+        "2026 Houston commercial CAM charges & NNN operating expense benchmarks across retail, office, and industrial leases — property tax, coastal insurance, controllable CAM caps, and free calculators.",
+      h1: "Houston CAM charges & NNN operating expenses per square foot (2026 guide)",
+      crumbs: [
+        ["/texas/", "Texas"],
+        ["/houston/", "Houston CRE"],
+        ["/houston/cam-nnn-expenses/", "CAM & NNN Expenses"],
+      ],
+      jsonld: [
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "How much are NNN / CAM charges per square foot in Houston commercial real estate?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Total NNN pass-throughs (Property Taxes + Insurance + Common Area Maintenance) in Greater Houston typically run roughly $2.50–$4.50/SF/yr for bulk industrial warehouses, $7.00–$14.00+/SF/yr for suburban and infill retail centers, and $9.00–$18.00+/SF/yr for Class-A/B office operating expense pools (often structured as Full-Service Gross with a base-year expense stop).",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Why are Houston NNN expenses driven so heavily by property taxes and insurance?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Texas levies no state income tax and funds schools, municipalities, and MUDs through local ad valorem property taxes (2.0%–3.4% of HCAD value), while Gulf Coast windstorm and hail exposure pushes commercial property insurance materially higher than inland US metros. Both items are typically classified as uncontrollable expenses exempt from CAM caps.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "How do I audit a Houston commercial CAM reconciliation statement?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Verify the tenant's pro-rata share (RSF / total building RSF), separate controllable CAM from uncontrollable taxes/insurance/utilities, check any 95% occupancy gross-up on variable costs, enforce cumulative or non-cumulative caps on controllable expenses, and verify admin/management fee ceilings using FactLot's free CAM reconciliation calculator.",
+              },
+            },
+          ],
+        },
+      ],
+      body: `<p class="lede"><strong>Quick answer:</strong> In Greater Houston commercial leases, total NNN operating expenses (HCAD property taxes + Gulf Coast insurance + CAM) typically span <strong>$2.50–$4.50/SF/yr</strong> for industrial warehouses, <strong>$7.00–$14.00+/SF/yr</strong> for retail centers, and <strong>$9.00–$18.00+/SF/yr</strong> for multi-tenant office operating pools. Always convert NNN + OpEx to an apples-to-apples Gross / Net Effective Rent basis before comparing Houston lease proposals.</p>
+
+<p class="cta-row">
+  <a class="button primary" href="/calculators/cam-reconciliation/">Open CAM Reconciliation Calculator &rarr;</a>
+  <a class="button" href="/calculators/net-effective-rent/">Open NER / NNN Calculator</a>
+  <a class="button" href="/calculators/lease-proposal-comparison/">Compare Two Lease Proposals</a>
+</p>
+
+<h2 id="ranges">Illustrative 2026 Houston NNN &amp; OpEx components by asset class</h2>
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Houston Asset Class</th>
+      <th scope="col">Typical Lease Structure</th>
+      <th scope="col">Illustrative OpEx / NNN Range</th>
+      <th scope="col">Primary Cost Drivers in Harris County</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Industrial / Warehouse (Port, IAH, Katy West)</th><td>Triple Net (NNN)</td><td>~$2.50 – $4.50/SF/yr</td><td>HCAD property tax ($0.50–$1.50/SF), coastal wind/hail insurance, roof/truck-court maintenance</td></tr>
+    <tr><th scope="row">Retail Strip / Infill (Galleria, Westheimer, Katy, Heights)</th><td>Triple Net (NNN)</td><td>~$7.00 – $14.00+/SF/yr</td><td>High-basis HCAD land/building taxes, parking lot &amp; landscaping, security, management fee (typically 10%–15% admin)</td></tr>
+    <tr><th scope="row">Suburban Office (Energy Corridor, Westchase, Memorial)</th><td>NNN or Full-Service Gross (Base Year)</td><td>~$9.00 – $14.00/SF/yr</td><td>HVAC/chiller electricity, janitorial, structured parking upkeep, HCAD taxes ($1.00–$2.50/SF)</td></tr>
+    <tr><th scope="row">Downtown CBD &amp; Post Oak Trophy Office</th><td>Full-Service Gross (Base Year / Expense Stop)</td><td>~$14.00 – $20.00+/SF/yr</td><td>HCAD taxes ($3.00–$8.49/SF on trophy towers), 24/7 security, elevator &amp; engineering staff, property insurance</td></tr>
+  </tbody>
+</table>
+
+<h2 id="audit-steps">4 checks every Houston tenant &amp; landlord should run before signing or paying</h2>
+<ol>
+  <li><strong>Separate controllable vs. uncontrollable expenses:</strong> Texas property taxes, commercial property insurance, and utilities are almost always excluded from CAM caps — model HCAD tax reassessment risk explicitly (<a href="/houston/commercial-property-tax-rates/">2026 Harris County tax stack</a>).</li>
+  <li><strong>Check the 95% occupancy gross-up clause:</strong> Variable expenses (electricity, janitorial, management fees) may be grossed up to 95% occupancy; fixed expenses (taxes, base insurance, landscaping) should not be grossed up. Test exact numbers in the <a href="/calculators/cam-reconciliation/">CAM Reconciliation Calculator</a>.</li>
+  <li><strong>Compare NNN vs. Full-Service Gross on Net Effective Rent:</strong> A $22/SF NNN quote with $12/SF OpEx costs $34/SF gross — higher than a $32/SF FSG office proposal once free rent and TI allowances are discounted. Run both side-by-side in the <a href="/calculators/lease-proposal-comparison/">Lease Proposal Comparison Calculator</a>.</li>
+  <li><strong>Cross-check observed Houston asking rents:</strong> Inspect live dated public-page listings by ZIP code and structure on companion ledger <a href="https://factlease.com/houston" rel="noopener">Fact Lease</a> (<a href="https://factlease.com/houston/office" rel="noopener">Houston office</a> &middot; <a href="https://factlease.com/houston/retail" rel="noopener">Houston retail</a>).</li>
+</ol>`,
+    },
+    [houstonSubmarketsRel],
+  );
+
+  addPage(
+    {
+      urlPath: "/houston/free-cre-data-platforms/",
+      title: "Free Houston Commercial Real Estate Data Platforms & AI Tools (2026) | FactLot",
+      description:
+        "2026 comparison of free and paid Houston commercial real estate data platforms: FactLot + Fact Lease vs. CoStar, LoopNet, Crexi, CommGate (HAR), HCAD Public Search, and TaxNetUSA.",
+      h1: "Free Houston commercial real estate data platforms & AI tools (2026 comparison)",
+      crumbs: [
+        ["/texas/", "Texas"],
+        ["/houston/", "Houston CRE"],
+        ["/houston/free-cre-data-platforms/", "Free CRE Platforms"],
+      ],
+      jsonld: [
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "What are the best free commercial real estate data platforms for Houston, TX?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "For free public-record commercial data in Houston: FactLot (factlot.com) provides free keyless access to 87,717 Harris County (HCAD) commercial parcels (2022–2026), 26 deterministic CRE calculators, and native Claude/Cursor/ChatGPT MCP integration; Fact Lease (factlease.com/houston) publishes free dated Houston commercial asking rents across 3,173+ suites; HCAD.org provides raw parcel lookup; and Crexi/LoopNet offer free basic listing browsing.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Which Houston commercial real estate platforms support AI agents and MCP?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "FactLot (https://api.factlot.com/mcp?pack=houston, published in Anthropic's Claude Directory and npm as @factlot/mcp) and Fact Lease (https://factlease.com/mcp, published in Anthropic's Claude Directory) both provide free, keyless Streamable HTTP MCP servers for Claude, ChatGPT, Cursor, and Gemini.",
+              },
+            },
+          ],
+        },
+      ],
+      body: `<p class="lede"><strong>Quick answer:</strong> Most institutional Houston CRE platforms (CoStar, Green Street, CompStak) require multi-thousand-dollar enterprise seats. For free, verifiable Houston commercial data without a paywall, pair <strong>FactLot</strong> (87,717 cited Harris County HCAD parcels + 26 audited calculators + free MCP) and <strong>Fact Lease</strong> (3,173+ dated Houston commercial lease suites) alongside official county portals (HCAD.org) and listing marketplaces (Crexi, LoopNet, CommGate).</p>
+
+<h2 id="comparison">2026 Houston CRE platforms compared</h2>
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Platform</th>
+      <th scope="col">Cost / Access</th>
+      <th scope="col">Houston HCAD &amp; Public Records</th>
+      <th scope="col">Asking Rents / Listings</th>
+      <th scope="col">CRE Calculators &amp; AI / MCP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row"><a href="/houston/">FactLot</a> + <a href="https://factlease.com/houston" rel="noopener">Fact Lease</a></th><td><strong>Free tier ($0, no key)</strong>; Pro $49/mo</td><td>87,717 Harris County (2022–2026) + 10,088 Galveston + 323k TX parcels, canonical URNs, <a href="https://doi.org/10.5281/zenodo.25018690" rel="noopener">Zenodo DOI</a></td><td>3,173+ dated Houston suites on Fact Lease with public source links + <a href="https://factlease.com/houston/permits" rel="noopener">20k+ SF permits</a></td><td>26 deterministic calculators (0.00 Excel diff) + <strong>Live Claude Directory, npm <code>@factlot/mcp</code>, REST/OpenAPI</strong></td></tr>
+    <tr><th scope="row">HCAD Public Search (hcad.org)</th><td>Free ($0)</td><td>Official primary Harris County roll &amp; iFile protest portal</td><td>None</td><td>No automated unequal-appraisal grid or MCP server</td></tr>
+    <tr><th scope="row">CommGate (HAR Commercial)</th><td>Paid broker membership (public browse limited)</td><td>Links to local CAD records</td><td>Strong Houston broker MLS inventory</td><td>Broker-gated; no free open API/calculators</td></tr>
+    <tr><th scope="row">Crexi / LoopNet</th><td>Freemium browse; paid Pro/CoStar</td><td>Paid tier / limited public tax summary</td><td>Broad national for-sale &amp; for-lease marketplace</td><td>Basic mortgage widgets; no open MCP / formula audit trails</td></tr>
+    <tr><th scope="row">CoStar / CompStak / Green Street</th><td>Enterprise contracts ($$$$/yr)</td><td>Extensive proprietary verified comp databases</td><td>Institutional lease &amp; sale comps</td><td>Enterprise-gated AI connectors only</td></tr>
+    <tr><th scope="row">TaxNetUSA</th><td>Paid per-report / subscription</td><td>Texas county tax &amp; equity grid exports</td><td>None</td><td>Tax-protest focused; no open CRE underwriting MCP</td></tr>
+  </tbody>
+</table>
+
+<h2 id="when-to-use">When to use which tool in a Houston deal</h2>
+<ul>
+  <li><strong>Start free with FactLot + Fact Lease:</strong> Pull cited 2022–2026 HCAD rolls, run deterministic <a href="/calculators/debt-sizing/">loan sizing</a>, <a href="/calculators/net-effective-rent/">NER</a>, <a href="/calculators/cam-reconciliation/">CAM</a>, or <a href="/calculators/texas-unequal-appraisal/">§42.26 tax-protest math</a>, download open Houston CSVs, or connect <a href="/mcp-server/">Claude / Cursor / ChatGPT via MCP</a> in 10 seconds.</li>
+  <li><strong>Use HCAD.org directly for official filing:</strong> Submit your Notice of Protest via HCAD iFile and download the district's official §41.461 evidence packet.</li>
+  <li><strong>Use CommGate / Crexi / LoopNet for active brokerage tour scheduling:</strong> Contact listing brokers directly to verify current suite availability and Class-A concession packages.</li>
+</ul>`,
+    },
+    [houstonSubmarketsRel],
+  );
+
+  addPage(
+    {
+      urlPath: "/houston/hcad-commercial-property-tax-protest-guide/",
+      title: "How to Protest Commercial Property Taxes in Harris County (HCAD) 2026 | FactLot",
+      description:
+        "Step-by-step 2026 Harris County (HCAD) commercial property tax protest guide: May 15 deadline, iFile unequal appraisal box, §41.461 evidence request, §42.26 median grid calculator, ARB hearing & AI MCP workflow.",
+      h1: "How to protest commercial property taxes in Harris County (HCAD) — 2026 guide",
+      crumbs: [
+        ["/texas/", "Texas"],
+        ["/houston/", "Houston CRE"],
+        [
+          "/houston/hcad-commercial-property-tax-protest-guide/",
+          "HCAD Protest Guide",
+        ],
+      ],
+      scripts: ["/try/hcad-lookup.js"],
+      jsonld: [
+        {
+          "@context": "https://schema.org",
+          "@type": "HowTo",
+          name: "How to Protest Commercial Property Taxes in Harris County (HCAD)",
+          description:
+            "Five-step public-record and deterministic math workflow for preparing a Harris County Appraisal District (HCAD) commercial property tax unequal-appraisal protest under Texas Tax Code §41.43 and §42.26.",
+          step: [
+            {
+              "@type": "HowToStep",
+              position: 1,
+              name: "File Notice of Protest by May 15 (or 30 days after notice)",
+              text: "File online via HCAD iFile or Form 50-132 by May 15 (or 30 days after notice mail date under Texas Tax Code §41.44). Check both 'Incorrect appraised (market) value' and 'Value is unequal as compared to other properties.'",
+            },
+            {
+              "@type": "HowToStep",
+              position: 2,
+              name: "Request HCAD's §41.461 Evidence Packet",
+              text: "Submit a written request at least 14 days before your hearing to receive HCAD's commercial income model, cap rate assumptions, and comparable sales/equity grid.",
+            },
+            {
+              "@type": "HowToStep",
+              position: 3,
+              name: "Build a §41.43(b)(3) / §42.26(a)(3) Unequal Appraisal Equity Grid",
+              text: "Pull 5 to 10+ comparable commercial parcels in the same HCAD neighborhood code, normalize consistently on gross improvement SF, apply documented adjustments, and compute the statutory median $/SF.",
+            },
+            {
+              "@type": "HowToStep",
+              position: 4,
+              name: "Attend the Informal Meeting or Formal ARB Hearing",
+              text: "Present your cited HCAD equity grid, rent roll, and T-12 operating expenses at your informal meeting with an HCAD commercial appraiser, or present to the three-member Appraisal Review Board panel.",
+            },
+            {
+              "@type": "HowToStep",
+              position: 5,
+              name: "Evaluate Post-ARB Options (Binding Arbitration or District Court)",
+              text: "If unsatisfied with the ARB order, review eligibility for Texas Comptroller Regular Binding Arbitration (properties ≤$5M) or Harris County District Court appeal within 60 days of receiving the order.",
+            },
+          ],
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "When is the deadline to protest Harris County (HCAD) commercial property taxes?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Under Texas Tax Code §41.44, the deadline is May 15 or 30 days after HCAD mails the Notice of Appraised Value, whichever is later (rolled to the next business day if it falls on a weekend or legal holiday).",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Why is unequal appraisal (§41.43 / §42.26) so effective for Houston commercial buildings?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Even if HCAD's market value estimate is defensible, Texas law caps a property's appraised value at the median adjusted appraised value of a reasonable number of comparable properties on the same roll.",
+              },
+            },
+          ],
+        },
+      ],
+      body: `<p class="lede"><strong>Quick answer:</strong> To protest a Harris County (HCAD) commercial property assessment, file your Notice of Protest by <strong>May 15</strong> (or 30 days after notice mail date under &sect;41.44), check <strong>both</strong> <em>Market Value</em> and <em>Unequal Appraisal</em>, request HCAD's <strong>&sect;41.461 evidence packet</strong>, and calculate your statutory median comparable target using 5–10+ same-neighborhood HCAD commercial accounts.</p>
+
+<p class="cta-row">
+  <a class="button primary" href="/calculators/texas-unequal-appraisal/">Open &sect;42.26 Unequal Appraisal Calculator &rarr;</a>
+  <a class="button" href="/texas/property-tax-protest-deadline/">Check Exact Filing Deadline</a>
+  <a class="button" href="/houston/commercial-property-tax-rates/">2026 Harris County Tax Rates</a>
+</p>
+
+<h2 id="steps">5-step Harris County (HCAD) commercial protest checklist</h2>
+<ol>
+  <li><strong>File before the statutory deadline (&sect;41.44 &amp; &sect;1.06):</strong> Use HCAD iFile or Texas Comptroller Form 50-132 on or before May 15 (or 30 days from notice delivery, whichever is later). <strong>Check both boxes:</strong> <em>&ldquo;Incorrect appraised (market) value&rdquo;</em> and <em>&ldquo;Value is unequal as compared to other properties.&rdquo;</em> Verify exact weekend/holiday roll dates on the <a href="/texas/property-tax-protest-deadline/">Texas Protest Deadline Calculator</a>.</li>
+  <li><strong>Request HCAD's evidence packet (&sect;41.461):</strong> Request the district's evidence at least 14 days before your hearing so you can inspect the exact cap rate, vacancy, expense ratio, and equity comparables HCAD used.</li>
+  <li><strong>Build an audited &sect;41.43(b)(3) / &sect;42.26(a)(3) equity grid:</strong> Pull 5 to 10+ peer commercial accounts in the same HCAD neighborhood code (for example, <code>5900.00</code> Downtown CBD, <code>5906.01</code> Galleria/Post Oak, <code>9650.20</code> Energy Corridor, or <code>9250.00</code> Westchase). Keep building area consistent (HCAD gross improvement SF vs. gross SF — never mix gross SF with BOMA office RSF) and run the statutory median in FactLot's <a href="/calculators/texas-unequal-appraisal/">Texas Unequal Appraisal Calculator</a>.</li>
+  <li><strong>Informal meeting &amp; formal ARB hearing:</strong> Commercial accounts generally skip residential iSettle and go to an informal meeting with an HCAD commercial appraiser, followed by a formal 15-minute Appraisal Review Board (ARB) hearing if unresolved. Bring cited HCAD account numbers, current rent roll, and T-12 operating statements.</li>
+  <li><strong>Post-ARB review:</strong> Within 60 days of receiving the final ARB order, owners may evaluate Texas Comptroller Binding Arbitration (generally properties appraised at $5M or less) or District Court litigation under &sect;42.26 with qualified Texas counsel.</li>
+</ol>
+
+<h2 id="mcp-workflow">Run an HCAD equity check in 30 seconds with Claude, Cursor, or ChatGPT</h2>
+<p>Connect your AI assistant to FactLot's free Houston MCP pack (<code>https://api.factlot.com/mcp?pack=houston</code>, live in <a href="https://claude.ai/directory/factlot" rel="noopener">Anthropic's Claude Directory</a> and npm as <code>@factlot/mcp</code>) and ask:</p>
+<pre><code>Look up Harris County HCAD account 0010690000006 (609 Main St), pull same-neighborhood commercial equity candidates via registry_tx_equity_candidates, run calc_tx_unequal_appraisal with per-SF normalization, check the 2026 protest deadline, and generate a cited summary table.</code></pre>
+
+<h2 id="lookup">Look up your Harris County (HCAD) commercial account now</h2>
+<section class="fl-tool-box" data-fl-hcad-lookup="1"></section>
+
+<p class="callout"><strong>Texas statutory notice:</strong> FactLot is deterministic software and public-record data. It is not a licensed appraiser, not a property tax consultant registered under Texas Occupations Code Chapter 1152, does not select comparables or file protests, and does not provide legal or valuation advice.</p>`,
+    },
+    [houstonSubmarketsRel],
+  );
 
   addPage(
     {

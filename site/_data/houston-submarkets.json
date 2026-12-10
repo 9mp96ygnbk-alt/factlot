@@ -3,7 +3,7 @@
     "slug": "downtown",
     "name": "Downtown Houston CBD",
     "shortName": "Downtown Houston",
-    "title": "Downtown Houston CRE Data & HCAD Rolls | FactLot",
+    "title": "Downtown Houston CBD Office Lease Rates & 2026 HCAD Data | FactLot",
     "description": "Downtown Houston CBD commercial real estate data: $21.52/SF/yr median asking rent (n=66), cited Harris County HCAD 2022–2026 Class-A office rolls, and §42.26 tax protest calculators.",
     "corridors": "Louisiana St, Travis St, Main St, Bagby St, Smith St, I-45 & US-59",
     "zipCodes": ["77002", "77010"],
@@ -22,6 +22,7 @@
     "flagshipParcels": [
       {
         "label": "609 Main St, Houston TX 77002",
+        "commonName": "609 Main at Texas",
         "urn": "fl:parcel:us-48201:0010690000006",
         "account": "0010690000006",
         "appraisedValue": 510444156,
@@ -31,6 +32,7 @@
       },
       {
         "label": "1000 Louisiana St, Houston TX 77002",
+        "commonName": "Wells Fargo Plaza",
         "urn": "fl:parcel:us-48201:0011440000001",
         "account": "0011440000001",
         "appraisedValue": 303755215,
@@ -40,6 +42,7 @@
       },
       {
         "label": "700 Louisiana St, Houston TX 77002",
+        "commonName": "TC Energy Center",
         "urn": "fl:parcel:us-48201:0010840000015",
         "account": "0010840000015",
         "appraisedValue": 214388305,
@@ -49,6 +52,7 @@
       },
       {
         "label": "1000 Main St, Houston TX 77002",
+        "commonName": "1000 Main Tower",
         "urn": "fl:parcel:us-48201:0011390000002",
         "account": "0011390000002",
         "appraisedValue": 190756291,
@@ -58,6 +62,7 @@
       },
       {
         "label": "1200 Smith St, Houston TX 77002",
+        "commonName": "Two Allen Center",
         "urn": "fl:parcel:us-48201:1035350000017",
         "account": "1035350000017",
         "appraisedValue": 140647957,
@@ -89,11 +94,11 @@
     "slug": "energy-corridor",
     "name": "Houston Energy Corridor",
     "shortName": "Energy Corridor",
-    "title": "Houston Energy Corridor CRE & HCAD Data | FactLot",
-    "description": "Houston Energy Corridor CRE data: $19.50/SF/yr median asking rent (n=111 across 276 suites), cited HCAD 2022–2026 office campus rolls ($26–$68/SF), and §42.26 tax protest calculators.",
+    "title": "Houston Energy Corridor Office Lease Rates & 2026 HCAD Data | FactLot",
+    "description": "Houston Energy Corridor office lease rates & CRE data: $19.50/SF/yr pooled asking rent (n=111 across 276 suites), cited HCAD 2022–2026 office campus rolls ($26–$68/SF), and §42.26 tax protest calculators.",
     "corridors": "I-10 West (Katy Fwy), Eldridge Pkwy, Dairy Ashford Rd, Kirkwood Rd, Park Row",
     "zipCodes": ["77077", "77079", "77084", "77094"],
-    "indexableZips": ["77077", "77079", "77084", "77094"],
+    "indexableZips": ["77077"],
     "rentSampleNote": "Office-weighted pooled public-web sample (208 office / 5 retail; mixes NNN & FSG quotes).",
     "assetClasses": "Corporate headquarters campuses, Class-A multi-tenant office, energy engineering centers, highway retail pads",
     "benchmarks": {
@@ -157,7 +162,7 @@
     "slug": "galleria-uptown",
     "name": "Galleria & Uptown Houston",
     "shortName": "Galleria / Uptown",
-    "title": "Galleria & Uptown Houston CRE Data | FactLot",
+    "title": "Houston Galleria & Uptown Office Lease Rates & 2026 HCAD Data | FactLot",
     "description": "Galleria & Uptown Houston CRE data: $23.32/SF/yr median asking rent (n=141 across 456 suites), cited HCAD 2022–2026 Post Oak & Westheimer rolls, and CAM/cap-rate tools.",
     "corridors": "Post Oak Blvd, Westheimer Rd, San Felipe St, Loop 610 West, Richmond Ave",
     "zipCodes": ["77027", "77056", "77057"],
@@ -176,6 +181,7 @@
     "flagshipParcels": [
       {
         "label": "2800 Post Oak Blvd, Houston TX 77056",
+        "commonName": "Williams Tower",
         "urn": "fl:parcel:us-48201:0451400040245",
         "account": "0451400040245",
         "appraisedValue": 286180448,
@@ -215,7 +221,7 @@
     "description": "Port of Houston & Ship Channel commercial CRE data: cited Harris & Galveston 5-year HCAD rolls ($30.75–$119.57/SF), 50 observed corridor suites (office/flex-weighted $12.50/SF), WALT, and 1031 tools.",
     "corridors": "SH 225, Beltway 8 East, I-10 East, Barbours Cut, Bayport Terminal, Pasadena, La Porte, Baytown",
     "zipCodes": ["77015", "77017", "77503", "77507", "77520", "77536", "77571"],
-    "indexableZips": ["77017"],
+    "indexableZips": [],
     "rentSampleNote": "Pooled corridor sample is office-weighted (25 office, 5 industrial, 2 flex, 3 retail; n=25 stated clustered around $12.50/SF); bulk East Houston industrial NNN leases typically quote separately.",
     "assetClasses": "Container-adjacent cross-dock logistics, rail-served warehouses, heavy-power manufacturing, industrial outdoor storage (IOS)",
     "benchmarks": {
@@ -283,7 +289,7 @@
     "description": "Texas Medical Center (TMC) Houston medical office & life-science CRE data: $24.90/SF/yr median asking rent (n=16 across 171 suites), HCAD rolls, and ASC 842 tools.",
     "corridors": "Fannin St, Holcombe Blvd, Main St, Braeswood Blvd, Old Spanish Trail, SH 288",
     "zipCodes": ["77025", "77030", "77054"],
-    "indexableZips": ["77030", "77054"],
+    "indexableZips": ["77054"],
     "rentSampleNote": "Office/MOB & flex pooled public-web sample (89 office, 20 flex; n=16 stated quotes).",
     "assetClasses": "Medical office buildings (MOB), clinical research campuses, life-science labs, outpatient ambulatory centers",
     "benchmarks": {
@@ -342,7 +348,7 @@
     "description": "Katy Freeway & West Houston CRE data: $24.00/SF/yr office-weighted median asking rent (n=59 across 168 suites), cited Harris County HCAD Memorial City rolls ($91.73–$93.19/SF), and §42.26 tools.",
     "corridors": "I-10 West (Katy Fwy), Grand Parkway (SH 99), Beltway 8 West, Clay Rd, Mason Rd",
     "zipCodes": ["77024", "77043", "77449", "77450", "77493", "77494"],
-    "indexableZips": ["77024", "77043", "77449", "77450", "77493", "77494"],
+    "indexableZips": ["77024"],
     "rentSampleNote": "Office-weighted pooled sample (107 office, 9 retail, 7 flex, 6 industrial; deduplicated from Energy Corridor ZIPs 77084/77094).",
     "assetClasses": "Modern tilt-wall distribution parks, suburban Class-A office, neighborhood retail centers, flex & service industrial",
     "benchmarks": {
@@ -381,7 +387,7 @@
       }
     ],
     "hcadContext": "West Houston and Memorial City commercial corridors inside Harris County (HCAD neighborhood code 9854.13) carry tightly clustered Class-A valuations — e.g. $91.73/SF at 820 Gessner Rd (772,874 SF, $70.90M) and $93.19/SF at 800 Gessner Rd (502,216 SF, $46.80M). Adjacent Fort Bend County parcels such as ZIP 77494 are covered in Fact Lease asking-rent data and on the appraisal-roll roadmap.",
-    "brokerWorkflow": "Pair live West Houston asking-rent benchmarks ($24.00/SF/yr median across 101 stated suites) with FactLot's proposal comparison, NER, and lease-vs-own calculators for growing industrial and suburban office occupiers.",
+    "brokerWorkflow": "Pair live West Houston asking-rent benchmarks ($24.00/SF/yr median across 59 stated suites) with FactLot's proposal comparison, NER, and lease-vs-own calculators for growing industrial and suburban office occupiers.",
     "ownerWorkflow": "Model ground-up or value-add equity waterfalls, run 10-year DCF pro formas, and benchmark rapid West Houston appraisal increases against HCAD neighborhood peers.",
     "relatedCalculators": [
       ["/calculators/lease-vs-own/", "Commercial lease vs own calculator"],
@@ -397,11 +403,11 @@
     "slug": "westchase",
     "name": "Westchase District Houston",
     "shortName": "Westchase",
-    "title": "Westchase Houston CRE Data & HCAD Comps | FactLot",
-    "description": "Westchase Houston CRE data: $18.01/SF/yr median asking rent (n=363 across 570 suites), 5-year Harris County HCAD rolls, and Texas §42.26 unequal-appraisal tools.",
+    "title": "Westchase Houston Office Lease Rates & 2026 HCAD Comps | FactLot",
+    "description": "Westchase Houston office lease rates & CRE data: $18.01/SF/yr median asking rent (n=363 across 570 suites), 5-year Harris County HCAD rolls, and Texas §42.26 unequal-appraisal tools.",
     "corridors": "Beltway 8 West (Sam Houston Tollway), Westheimer Rd, Briar Forest Dr, Richmond Ave, Wilcrest Dr",
     "zipCodes": ["77042", "77063", "77072", "77082"],
-    "indexableZips": ["77042", "77063", "77072", "77082"],
+    "indexableZips": ["77042", "77063", "77082"],
     "rentSampleNote": "Office-dominated public-web sample (356 office / 5 retail; mixes NNN & FSG quotes).",
     "assetClasses": "Multi-tenant corporate office, value-add office redevelopment, flex R&D, service retail",
     "benchmarks": {
@@ -466,7 +472,7 @@
     "description": "North Houston, Bush Intercontinental (IAH), & Greenspoint CRE data: $16.61/SF/yr office-weighted asking rent (n=204 across 353 suites), cited HCAD 2022–2026 rolls ($23.43–$25.52/SF), WALT, and debt sizing.",
     "corridors": "I-45 North, Hardy Toll Road, Beltway 8 North, US-59 / I-69, JFK Blvd, Bush Intercontinental (IAH)",
     "zipCodes": ["77032", "77038", "77060", "77073", "77338", "77373", "77396"],
-    "indexableZips": ["77032", "77060", "77073", "77338"],
+    "indexableZips": ["77060", "77338"],
     "rentSampleNote": "Office-weighted public-web sample (243 office, 11 industrial, 11 flex, 5 retail); pure North Houston bulk industrial NNN leases typically quote separately at lower $/SF rates.",
     "assetClasses": "Air-cargo & freight-forwarding warehouses, bulk logistics parks, last-mile industrial, corporate flex",
     "benchmarks": {
