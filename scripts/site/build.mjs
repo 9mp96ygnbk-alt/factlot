@@ -1026,7 +1026,7 @@ ${houstonSubmarkets
               name: "Where can I see live Greater Houston commercial asking rents?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "FactLot's companion asking-rent ledger, Fact Lease (https://factlease.com/houston), tracks dated public-web asking rents across 3,523 Greater Houston commercial suites by ZIP code and asset class (office, industrial, retail and flex).",
+                text: "FactLot's companion asking-rent ledger, Fact Lease (https://factlease.com/houston), tracks dated public-web asking rents across 3,173 Greater Houston commercial suites (as of 9 Dec 2026) by ZIP code and asset class (office, industrial, retail and flex).",
               },
             },
             {
